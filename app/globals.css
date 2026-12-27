@@ -270,11 +270,6 @@
     }
   }
 
-  /* So she doesn't glow in a dark room. */
-  [data-mascot] {
-    filter: brightness(0.86);
-  }
-
   /*
    * Cards and round buttons: lighter than the background, with a thin edge. The little tail of a speech bubble has no edge.
    * :where() keeps these two weak, so the exceptions after them win.
