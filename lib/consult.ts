@@ -1,5 +1,5 @@
 import "server-only";
-import { sampleCheck, sampleDraft, sampleMode } from "./ai";
+import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
 import { hasOpenQuestion, linesSaid, nextCaptionIn, skipToEnd, syncClock } from "./clock";
 import { hasDangerWords } from "./safety";
 import { PLAN_SAID_AFTER, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
@@ -123,7 +123,10 @@ export const patientCan = {
     const part = c.asking.shift()!;
     const check: Check = sampleMode() ? sampleCheck(part, c.round, text) : { result: "checking", note: null, suggestion: null, sample: false };
     c.answers.push({ part, round: c.round, text, danger: hasDangerWords(text), check });
-    if (!c.asking.length) c.stage = "review";
+    if (!c.asking.length) {
+      c.stage = "review";
+      c.aiSince = Date.now();
+    }
   },
   /** Keeps a question from Chat, for Mia to share later. Asking twice saves it once. */
   save(c: Consult, text: string) {
@@ -157,6 +160,7 @@ export const doctorCan = {
     allow(canWrapUp(c, now));
     c.stage = "explain";
     c.draft = sampleMode() ? sampleDraft() : null;
+    c.aiSince = now;
     c.round = 1;
     c.asking = [...PARTS];
   },
@@ -185,6 +189,17 @@ export const doctorCan = {
     c.stage = "approved";
   },
 };
+
+/** AI work takes at most about 30 seconds. After this long it is not coming. */
+const AI_GIVES_UP = 60_000;
+
+/** So the doctor is never stuck: the labelled sample plan, and answers left for her to compare. */
+export function settleLate(c: Consult, now: number): void {
+  if (!c.aiSince || now - c.aiSince < AI_GIVES_UP) return;
+  c.draft ??= sampleDraft();
+  if (c.stage !== "review") return;
+  for (const a of c.answers) if (a.check.result === "checking") a.check = NOT_CHECKED;
+}
 
 const stillChecking = (c: Consult) => c.answers.some((a) => a.check.result === "checking");
 
@@ -266,6 +281,7 @@ export function patientView(c: Consult, now = Date.now()): PatientView {
 }
 
 export function doctorView(c: Consult, now = Date.now()): DoctorView {
+  settleLate(c, now);
   const open = c.questions.find((q) => q.status === "open");
   return {
     stage: c.stage,

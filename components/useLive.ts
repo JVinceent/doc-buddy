@@ -6,7 +6,7 @@ const EVERY = 2000;
 
 export type Live<V> = {
   view: V;
-  /** "gone" means the server no longer knows this consult. */
+  /** "lost" means it can't be reached right now. "gone" means the server no longer knows this consult. */
   link: "ok" | "lost" | "gone";
   /** Sends one action. True when the server accepted it. */
   act: (action: string, details?: Record<string, unknown>) => Promise<boolean>;
@@ -47,6 +47,8 @@ export function useLive<V extends { nextInMs: number | null }>(url: string, firs
             setLink("ok");
             if (news.nextInMs !== null) next = Math.min(EVERY, Math.max(50, news.nextInMs + 20));
           }
+        } else if (answer.status >= 500) {
+          setLink("lost"); // The server can't reach what it saved. What is on screen stays, and we ask again.
         } else if (body) {
           next = 50; // The consult has moved on, so catch up.
         }
