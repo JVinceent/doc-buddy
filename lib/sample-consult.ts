@@ -15,9 +15,9 @@ export const SAMPLE_CALL: { doctor: string; mia?: string; notes?: CallNote[] }[]
   },
   { doctor: "Thank you for telling me. Have you ever hurt yourself on purpose?", mia: "No po, Doc." },
   {
-    doctor: "Okay, this is our plan. One tablet every day, after breakfast. Keep taking it even when you feel okay. Don’t stop taking it without talking to me first.",
+    doctor: "Okay, this is our plan. Sertraline 50 mg, one tablet every day, after breakfast. Keep taking it even when you feel okay. Don’t stop taking it without talking to me first.",
     notes: [
-      { say: "Take 1 tablet", when: "Every day, after breakfast" },
+      { say: "Sertraline 50 mg", when: "1 tablet every day, after breakfast" },
       { say: "Keep taking it", when: "Even when you feel okay" },
       { say: "Do not stop taking it", when: "Without talking to Dra. Cruz" },
     ],
@@ -40,7 +40,7 @@ export const SAMPLE_REPLY =
 /** The plan this call should produce. `line` is where the doctor said it, counted from 1. */
 export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
   medicine: {
-    text: "1 tablet every day, after breakfast. Keep taking it even when you feel okay. Do not stop taking it without talking to Dra. Cruz.",
+    text: "Sertraline 50 mg, 1 tablet every day, after breakfast. Keep taking it even when you feel okay. Do not stop taking it without talking to Dra. Cruz.",
     line: 4,
   },
   help: {

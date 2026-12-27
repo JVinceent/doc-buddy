@@ -97,7 +97,7 @@ test("a word that asks nothing gets a kind reply, not an offer to save it", asyn
 
 test("the plan's own words answer the questions Doc Buddy suggests", async () => {
   const about = async (text) => (await chat(text)).body;
-  assert.match((await about("What did Doc say about my medicine?")).source.text, /^1 tablet every day/);
+  assert.match((await about("What did Doc say about my medicine?")).source.text, /^Sertraline 50 mg, 1 tablet every day/);
   assert.match((await about("When is my next visit?")).source.text, /two weeks/);
   assert.match((await about("Can I stop now that I feel okay?")).says, /talk to Dra\. Cruz before you stop/);
   assert.equal((await about("Can I drink alcohol?")).kind, "not-covered");

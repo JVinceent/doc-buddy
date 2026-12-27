@@ -93,6 +93,8 @@ Use only the doctor's own lines. Never add, guess or improve medical advice.
 medicine: how to take the medicine, and when it may be stopped. help: when to get help. visit: the next visit.
 For each part give:
 - text: a short version in simple English, speaking to the patient as "you". Keep every number, time and condition. Do not start with a name or a label. Where the doctor says "me", "I" or "we", say "Dra. Cruz", such as "Do not stop taking it without talking to Dra. Cruz."
+- For medicine, the first sentence is only the name, strength, amount and time, such as "Examplamine 10 mg, 2 tablets every night, after dinner." Leave the name out if the doctor did not say it, and never guess one. Every other instruction is a sentence of its own, such as "Keep taking it even when you feel okay."
+- For help, start with "Get help right away if" when that is what the doctor meant.
 - quote: the doctor's exact words it came from, copied character for character from one line.
 If the doctor did not say a part, use an empty string for both.`;
 

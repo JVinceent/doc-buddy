@@ -61,7 +61,7 @@ test("Mika gets no plan at any stage before approval, then a copy that stays the
   for (const step of steps) {
     assert.equal((await step()).status, 200);
     assert.deepEqual(await c.plan(), WAITING);
-    assert.doesNotMatch((await c.mia()).text, /SECRET|"check"|"result"|"draft"|"suggestion"|"notes"|Take 1 tablet|after breakfast/);
+    assert.doesNotMatch((await c.mia()).text, /SECRET|"check"|"result"|"draft"|"suggestion"|"notes"|[Ss]ertraline|after breakfast/);
   }
 
   assert.equal((await c.doctor({ action: "approve" })).status, 200);

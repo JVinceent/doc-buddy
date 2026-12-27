@@ -83,7 +83,7 @@ export function Notes({ patientKey, approved, visit, questions, sampleMode }: Pr
         <section className="relative">
           <div className="mx-6 border-t border-rule pt-[18px] pb-[26px]">
             <h2 className="text-[21px] leading-[28px]">What we agreed</h2>
-            <ul className="mt-2.5 flex flex-col gap-3.5">
+            <ul className="mt-3.5 flex flex-col gap-5">
               {points.map((point, i) => (
                 <PointLine key={i} point={point} last={i === points.length - 1} shown={shown} toggle={() => setShown(!shown)} openHelp={() => openHelp()} />
               ))}
@@ -130,14 +130,15 @@ function PointLine({ point, last, shown, toggle, openHelp }: { point: Point; las
     <li className={`relative pl-[23px] wrap-anywhere ${last ? "pr-[92px]" : ""}`}>
       <span aria-hidden="true" className="absolute top-[9px] left-px size-2 rounded-full bg-press" />
       <p className="font-title text-[19px] leading-[26px] font-bold tracking-[-0.01em]">{say}</p>
-      {when && <p className="leading-[25px]">{when}</p>}
+      {when && <p className="mt-0.5 leading-[25px]">{when}</p>}
       {hidden && (
-        <div className="-mt-1.5 -mb-2.5 flex flex-wrap items-center gap-x-3.5">
-          {shown && <p className="font-semibold">{hidden.text}</p>}
-          <button type="button" aria-pressed={shown} onClick={toggle} className={LINK}>
+        <>
+          {shown && <p className="mt-1 leading-[25px] font-semibold">{hidden.text}</p>}
+          {/* The button is 44px tall for her thumb, so it reaches a little past its words. */}
+          <button type="button" aria-pressed={shown} onClick={toggle} className={`${LINK} -mt-1.5 -mb-2.5`}>
             {shown ? "Hide" : hidden.label}
           </button>
-        </div>
+        </>
       )}
       {help && (
         <button type="button" onClick={openHelp} className={`${LINK} -mt-1.5 -mb-2.5`}>

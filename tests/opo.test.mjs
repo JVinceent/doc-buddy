@@ -34,8 +34,8 @@ test("the doctor sets the pace, and only she sees what is said and written down"
   await mia({ action: "resume" });
   await doctor({ action: "next", step: 1 });
   const { call } = (await doctor({ action: "next", step: 2 })).view;
-  assert.deepEqual(call.notes.map(({ say }) => say), ["Take 1 tablet", "Keep taking it", "Do not stop taking it"]);
-  assert.doesNotMatch(JSON.stringify((await mia()).view), /tablet|breakfast|hurt|dead/);
+  assert.deepEqual(call.notes.map(({ say }) => say), ["Sertraline 50 mg", "Keep taking it", "Do not stop taking it"]);
+  assert.doesNotMatch(JSON.stringify((await mia()).view), /sertraline|tablet|breakfast|hurt|dead/i);
   await doctor({ action: "next", step: 3 });
   const last = (await doctor({ action: "next", step: 4 })).view.call;
   assert.deepEqual([last.mia, last.done], ["Opo, Doc.", true]);

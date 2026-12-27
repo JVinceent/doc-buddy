@@ -62,7 +62,7 @@ test("a new consult gives notes in the same layout, once the doctor approves the
   const { before, page } = await visit();
   // Until then she reads the notes from the visit before.
   assert.match(before, /Show medicine name/);
-  const order = ["What we talked about", "What we agreed", "Take 1 tablet Every day, after breakfast", "Keep taking it Even when you feel okay", "Do not stop taking it Without talking to Dra. Cruz", "Get help right away If you feel worse, or think about hurting yourself", "See who to call", "For your next visit"];
+  const order = ["What we talked about", "What we agreed", "Take 1 tablet Every day, after breakfast Show medicine name", "Keep taking it Even when you feel okay", "Do not stop taking it Without talking to Dra. Cruz", "Get help right away If you feel worse, or think about hurting yourself", "See who to call", "For your next visit"];
   const places = order.map((title) => page.indexOf(title));
   assert.ok(places.every((at, i) => at > (places[i - 1] ?? -1)), `${JSON.stringify(places)} ${page}`);
 });
@@ -78,6 +78,11 @@ test("a sentence is split only when half of it can't mislead her, and a medicine
   assert.doesNotMatch(named, /sertraline/i);
   assert.match(named, /Stop taking it if you get a rash\./);
   assert.match(named, /When to get help Call me if you feel worse\./);
+  for (const medicine of ["You should take one tablet of sertraline 50 mg every day after breakfast.", "You take sertraline 50 mg, one tablet every day after breakfast."]) {
+    const { page } = await visit({ medicine });
+    assert.match(page, /Take one tablet Every day after breakfast Show medicine name/, medicine);
+    assert.doesNotMatch(page, /sertraline/i, medicine);
+  }
   for (const medicine of ["Stop sertraline 50 mg, 1 tablet every morning.", "1 tablet only if you can’t sleep.", "Lower escitalopram to 5 mg."]) {
     const { page } = await visit({ medicine });
     assert.match(page, /Your medicine Show details/, medicine);
