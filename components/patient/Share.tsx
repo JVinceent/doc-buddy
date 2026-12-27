@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import type { shareable } from "@/lib/care";
 import { shortDay } from "@/lib/day";
 import type { ShareChoice } from "@/lib/types";
 import { readKeys, watchKeys, type DemoKeys } from "../demoKeys";
+import { Go } from "../Go";
 import { Icon, Tick } from "../icons";
 import { StartDemo } from "../StartDemo";
 import { MOODS, SLEEPS } from "./MoodFace";
@@ -107,9 +107,9 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
               <Tick /> Makikita na ito ni Dra. Cruz.
             </p>
             <p className="mx-6 my-2">{NOT_SEEN}</p>
-            <Link href={`/p/${patientKey}/today`} className="btn-main">
+            <Go href={`/p/${patientKey}/today`} className="btn-main">
               Bumalik sa Ngayon
-            </Link>
+            </Go>
           </>
         )}
         {note && (
@@ -131,10 +131,10 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
       <p className="mx-6 mt-2 mb-3">{NOT_SEEN}</p>
 
       <div className="rounded-[28px] bg-white px-6 py-2">
-        <Link href={`/p/${patientKey}/reminders`} className={ROW}>
+        <Go href={`/p/${patientKey}/reminders`} className={ROW}>
           Mga paalala
           <Icon name="right" />
-        </Link>
+        </Go>
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className={ROW}>
           Iba pa
           <span className={more ? "rotate-180" : ""}>
@@ -163,9 +163,9 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
             )}
             <div className="flex flex-col items-start">
               {keys?.patientKey === patientKey && (
-                <Link href={`/d/${keys.doctorKey}/summary`} className="btn-text px-0">
+                <Go href={`/d/${keys.doctorKey}/summary`} className="btn-text px-0">
                   Buksan ang page ni Dra. Cruz
-                </Link>
+                </Go>
               )}
               <StartDemo label="Ulitin" className="btn-text px-0" />
             </div>

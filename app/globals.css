@@ -42,6 +42,16 @@
     text-wrap: pretty;
   }
 
+  /* Every tap shows at once: while it is pressed, and until the next page is here. */
+  a:active,
+  button:active:not(:disabled) {
+    opacity: 0.75;
+  }
+
+  a:has([data-going]) {
+    opacity: 0.6;
+  }
+
   :focus-visible {
     outline: 3px solid #012949;
     outline-offset: 2px;

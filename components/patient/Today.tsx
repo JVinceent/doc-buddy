@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { TodayView } from "@/lib/types";
 import { firstSentence } from "@/lib/words";
+import { Go } from "../Go";
 import { HelpButton, QuietHelp } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
 import { Mascot } from "../mascot/Mascot";
@@ -86,13 +86,13 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
             />
           </div>
           <header className="relative flex items-center justify-between px-5 pt-5">
-            <Link
+            <Go
               href={`/p/${patientKey}/share`}
               aria-label="Privacy at mga paalala"
               className={`flex size-11 items-center justify-center rounded-full bg-white text-press-dark ${tipping ? "invisible" : ""}`}
             >
               <Icon name="user" size={22} />
-            </Link>
+            </Go>
             <span data-tip="help">
               <HelpButton />
             </span>
@@ -191,9 +191,9 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
                 </p>
                 <div className="mt-auto flex flex-col gap-2">
                   {heavy && <QuietHelp />}
-                  <Link href={`/p/${patientKey}/chat`} className="btn-soft">
+                  <Go href={`/p/${patientKey}/chat`} className="btn-soft">
                     Kausapin si Doc Buddy
-                  </Link>
+                  </Go>
                 </div>
               </>
             )}
@@ -225,9 +225,9 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
           )}
         </div>
         <div className="relative flex flex-col items-center pt-2 pb-1">
-          <Link href={`/p/${patientKey}/pain`} className="btn-text">
+          <Go href={`/p/${patientKey}/pain`} className="btn-text">
             May masakit ba?
-          </Link>
+          </Go>
           <SampleMode on={sampleMode} className="-mt-2" />
         </div>
       </main>

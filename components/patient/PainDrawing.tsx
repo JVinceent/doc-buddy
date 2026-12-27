@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SIGNS, SINCE, needsHelpNow } from "@/lib/pain";
 import type { Pain } from "@/lib/types";
 import { BodyFigure, SPOTS } from "../BodyFigure";
+import { Go } from "../Go";
 import { HelpButton, useHelp } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
 import { Back } from "./Back";
@@ -229,9 +229,9 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                 {note?.state === "saved" && (
                   <>
                     <p className="mt-4">Naisulat ko na ito para kay Doc. Makikita niya lang ito kapag ibinahagi mo. Huwag mong hintayin ang sagot niya.</p>
-                    <Link href={`/p/${patientKey}/share`} className="btn-text mt-1">
+                    <Go href={`/p/${patientKey}/share`} className="btn-text mt-1">
                       Ibahagi kay Doc
-                    </Link>
+                    </Go>
                   </>
                 )}
                 {note?.state === "lost" && (
@@ -251,12 +251,12 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                   <h1 className="text-[26px] leading-[1.24]">Nakasulat na.</h1>
                 </div>
                 <p className="mt-3 mb-5 text-[18px]">Makikita ito ni Doc kapag ibinahagi mo. Kapag lumakas ang sakit, pindutin agad ang Tulong.</p>
-                <Link href={home} className="btn-main mt-auto">
+                <Go href={home} className="btn-main mt-auto">
                   Okay
-                </Link>
-                <Link href={`/p/${patientKey}/share`} className="btn-text mt-1">
+                </Go>
+                <Go href={`/p/${patientKey}/share`} className="btn-text mt-1">
                   Ibahagi kay Doc
-                </Link>
+                </Go>
               </>
             )}
           </div>

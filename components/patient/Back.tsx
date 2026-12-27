@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Go } from "../Go";
 import { Icon } from "../icons";
 
 const ROUND = "relative flex size-11 flex-none cursor-pointer items-center justify-center rounded-full bg-white text-press-dark";
@@ -7,9 +7,9 @@ const ROUND = "relative flex size-11 flex-none cursor-pointer items-center justi
 export function Back({ href, onClick, leave = false }: { href?: string; onClick?: () => void; leave?: boolean }) {
   return href ? (
     // "_top" leaves the /demo page too, instead of opening the first page inside it.
-    <Link href={href} target={leave ? "_top" : undefined} aria-label="Bumalik" className={ROUND}>
+    <Go href={href} target={leave ? "_top" : undefined} aria-label="Bumalik" className={ROUND}>
       <Icon name="back" />
-    </Link>
+    </Go>
   ) : (
     <button type="button" onClick={onClick} aria-label="Bumalik" className={ROUND}>
       <Icon name="back" />

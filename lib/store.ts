@@ -1,5 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
+import { after } from "next/server";
 import { freshConsult } from "./consult";
 import { EARLIER_PLAN } from "./sample-consult";
 import type { Consult } from "./types";
@@ -127,8 +128,8 @@ async function create(earlier: Consult["approved"]): Promise<Consult> {
   };
   const place = shelf();
   await place.add(consult);
-  // Old consults are never opened again, so a new demo can start even if this part fails.
-  await place.clearOld(now - ONE_DAY).catch(() => console.warn("Old consults could not be deleted this time."));
+  // Old consults are never opened again, so nobody waits for this part, and a new demo can start even if it fails.
+  after(() => place.clearOld(now - ONE_DAY).catch(() => console.warn("Old consults could not be deleted this time.")));
   return consult;
 }
 

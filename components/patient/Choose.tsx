@@ -1,17 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type DemoKeys, readKeys } from "../demoKeys";
 import { Face } from "../Face";
+import { Go } from "../Go";
 import { HelpButton } from "../help/HelpProvider";
 import { Icon } from "../icons";
 import { Mascot } from "../mascot/Mascot";
 import { PatientGone } from "./PatientGone";
 import { PatientNav } from "./PatientNav";
 
-const CHOICE = "flex min-h-[84px] w-full cursor-pointer touch-manipulation items-center gap-4 rounded-[28px] px-5 py-3 text-left leading-[1.35]";
+const CHOICE = "flex min-h-[84px] w-full cursor-pointer touch-manipulation items-center gap-4 rounded-[28px] px-5 py-3 text-left leading-[1.35] disabled:opacity-60";
 
 /** The Doc Buddy tab: ask Doc Buddy about the plan, or start a consult with the doctor. */
 export function Choose({ patientKey }: { patientKey: string }) {
@@ -49,10 +49,10 @@ export function Choose({ patientKey }: { patientKey: string }) {
         <section className="relative rounded-t-[32px] bg-white">
           <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 px-6 pt-8 pb-5 short:pt-5 short:pb-3">
             <h1 className="mb-2 text-[26px] leading-[1.24] tracking-[-0.01em]">Sino ang gusto mong kausapin?</h1>
-            <Link href={`/p/${patientKey}/chat`} className={`${CHOICE} bg-press text-white`}>
+            <Go href={`/p/${patientKey}/chat`} className={`${CHOICE} bg-press text-white`}>
               <Face className="size-12" />
               <Words title="Si Doc Buddy" note="Magtanong tungkol sa plano mo" />
-            </Link>
+            </Go>
             <button type="button" className={`${CHOICE} bg-pale text-press-dark`} disabled={state === "busy"} onClick={consult}>
               <span className="flex size-12 flex-none items-center justify-center rounded-full bg-white">
                 <Icon name="user" size={26} />

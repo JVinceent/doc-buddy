@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import { type Danger, dangerIn } from "@/lib/safety";
 import type { ChatReply } from "@/lib/types";
+import { Go } from "../Go";
 import { HelpButton, useHelp } from "../help/HelpProvider";
 import { Icon } from "../icons";
 import { type Feeling, Mascot } from "../mascot/Mascot";
@@ -141,9 +141,9 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
           <div className="mx-auto flex w-full max-w-[480px] flex-col gap-2 px-6 pt-7 pb-4 short:pb-2">
             {talk.you && <p className="bubble -mt-14 mb-1 max-h-[96px]! max-w-[85%]!">{talk.you}</p>}
             {talk.saved && (
-              <Link href={`/p/${patientKey}/share`} className={CHIP}>
+              <Go href={`/p/${patientKey}/share`} className={CHIP}>
                 Tingnan at ibahagi kay Doc
-              </Link>
+              </Go>
             )}
             {talk.canSave ? (
               <>
@@ -162,9 +162,9 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
                   </button>
                 ))}
                 {talking && (
-                  <Link href={`/p/${patientKey}/pain`} className={CHIP}>
+                  <Go href={`/p/${patientKey}/pain`} className={CHIP}>
                     May nararamdaman ako
-                  </Link>
+                  </Go>
                 )}
               </>
             )}
