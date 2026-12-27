@@ -137,6 +137,11 @@ export const patientCan = {
     syncClock(c, now);
   },
   skip,
+  /** The call is ending on her side too, so the rest of the captions count as said. */
+  wrapUp(c: Consult, now: number) {
+    skip(c, now);
+    wrapUp(c, now);
+  },
   ask(c: Consult, now: number, text: string) {
     allow((c.stage === "call" || c.stage === "explain") && !hasOpenQuestion(c));
     c.questions.push({
@@ -190,14 +195,7 @@ export const doctorCan = {
     question.moment = moment(c, now);
     syncClock(c, now);
   },
-  wrapUp(c: Consult, now: number) {
-    allow(canWrapUp(c, now));
-    c.stage = "explain";
-    c.draft = sampleMode() ? sampleDraft() : null;
-    c.aiSince = now;
-    c.round = 1;
-    c.asking = [...PARTS];
-  },
+  wrapUp,
   /** The doctor explains one part again, and Doc Buddy asks Mika about that part only. */
   repeat(c: Consult, part: string, text: string) {
     allow(c.stage === "review" && isPart(part) && !stillChecking(c));
@@ -242,6 +240,16 @@ const isPart = (part: string): part is Part => (PARTS as readonly string[]).incl
 function skip(c: Consult, now: number) {
   allow(c.stage === "call" && !c.patientPaused && !hasOpenQuestion(c));
   skipToEnd(c, now);
+}
+
+/** Ends the call and starts the three questions, from either side. */
+function wrapUp(c: Consult, now: number) {
+  allow(canWrapUp(c, now));
+  c.stage = "explain";
+  c.draft = sampleMode() ? sampleDraft() : null;
+  c.aiSince = now;
+  c.round = 1;
+  c.asking = [...PARTS];
 }
 
 function openQuestion(c: Consult, id: string): Question {
