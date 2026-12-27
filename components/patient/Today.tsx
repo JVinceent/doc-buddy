@@ -118,7 +118,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
           {/* Two lines: the greeting, then her name. "Good afternoon," is the longest and still clears Doc Buddy's hair. */}
           <h1 className="relative mt-8 ml-6 w-fit text-[24px] leading-[1.28] tracking-[-0.01em] whitespace-nowrap max-[380px]:text-[22px]">
             {greeting},
-            <span className="block text-[30px] leading-[1.2] max-[380px]:text-[27px]">{name}</span>
+            <span className="block text-[38px] leading-[1.15] max-[380px]:text-[34px]">{name}</span>
           </h1>
         </div>
 
