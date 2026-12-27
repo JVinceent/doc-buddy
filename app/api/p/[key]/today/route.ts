@@ -2,7 +2,7 @@ import { badRequest, handle, ok, unknownKey, waiting } from "@/lib/api";
 import { careCan, todayView } from "@/lib/care";
 import { changeConsult, findConsult } from "@/lib/store";
 
-/** Mia's notes for today. Before approval this sends nothing but "waiting". */
+/** Mika's notes for today. Before approval this sends nothing but "waiting". */
 export async function POST(request: Request, { params }: RouteContext<"/api/p/[key]/today">) {
   const { key } = await params;
   const consult = await findConsult("patient", key);

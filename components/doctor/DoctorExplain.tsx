@@ -9,22 +9,22 @@ import { PART_NAMES } from "./labels";
 import { Reply } from "./Reply";
 import { AnsweredQuestions, SavedQuestions } from "./SavedQuestions";
 
-/** While Mia explains the plan back. The doctor sees her words as they arrive. */
+/** While Mika explains the plan back. The doctor sees her words as they arrive. */
 export function DoctorExplain({ view, act }: { view: DoctorView; act: Live<DoctorView>["act"] }) {
   const question = view.openQuestion;
   return (
     <DoctorScreen
       sampleMode={view.sampleMode}
-      title={question ? "Mia has a question." : view.round > 1 ? "Doc Buddy is asking Mia once more." : "Mia is explaining the plan back."}
+      title={question ? "Mika has a question." : view.round > 1 ? "Doc Buddy is asking Mika once more." : "Mika is explaining the plan back."}
     >
       {question ? (
         <Reply key={question.id} question={question} act={act} />
       ) : (
-        <p className="card text-[18px]">Please stay on the call. You will see the result here when Mia is done.</p>
+        <p className="card text-[18px]">Please stay on the call. You will see the result here when Mika is done.</p>
       )}
       {view.review.length > 0 && (
         <section className="card mt-4" aria-live="polite">
-          <h2 className="text-[21px]">What Mia has said so far</h2>
+          <h2 className="text-[21px]">What Mika has said so far</h2>
           <ul className="mt-3 flex flex-col gap-4 text-[18px]">
             {view.review.map((item) => (
               <li key={item.part} className="wrap-anywhere">

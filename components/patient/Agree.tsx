@@ -13,7 +13,7 @@ export function Agree({ view, act }: { view: PatientView; act: Live<PatientView>
   if (view.patientAgreed === false) {
     return (
       <PatientScreen start={back} viewBox={CLOSE}>
-        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Salamat sa pagsabi, Mia.</h1>
+        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Salamat sa pagsabi, Mika.</h1>
         <p className="mt-2.5 text-[18px]">Hindi ako makikinig, at wala akong isinulat. Si Dra. Cruz pa rin ang kausap mo.</p>
       </PatientScreen>
     );
@@ -22,7 +22,7 @@ export function Agree({ view, act }: { view: PatientView; act: Live<PatientView>
   if (view.patientAgreed) {
     return (
       <PatientScreen start={back} viewBox={CLOSE} feeling="happy">
-        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Salamat, Mia!</h1>
+        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Salamat, Mika!</h1>
         <p className="mt-2.5 text-[18px]" role="status">
           Hinihintay na lang natin si Dra. Cruz.
         </p>

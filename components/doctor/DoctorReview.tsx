@@ -38,7 +38,7 @@ export function DoctorReview({ view, draft, act }: { view: DoctorView; draft: Dr
       {!open.length && (
         <div className="flex items-center gap-6">
           <Face feeling="happy" className="size-24" />
-          <p className="text-[19px]">Nothing reaches Mia until you approve it.</p>
+          <p className="text-[19px]">Nothing reaches Mika until you approve it.</p>
         </div>
       )}
 
@@ -87,14 +87,14 @@ const KNOWS: Record<Part, string> = {
 
 const SampleTag = () => <span className="rounded-full bg-rest px-2.5 py-0.5 text-[14px] whitespace-nowrap text-ink">Sample result</span>;
 
-/** She reads the whole plan before it goes to Mia, so this takes her to it. */
+/** She reads the whole plan before it goes to Mika, so this takes her to it. */
 function goToPlan() {
   const button = document.getElementById("approve");
   button?.scrollIntoView({ block: "center" });
   button?.focus();
 }
 
-/** What the doctor said beside what Mia said, and a line to explain it again. */
+/** What the doctor said beside what Mika said, and a line to explain it again. */
 function Compare({ item, named, main, act }: { item: ReviewPart; named: boolean; main: boolean; act: Act }) {
   const { suggestion, result, sample } = item.check;
   const [line, setLine] = useState(suggestion ?? "");
@@ -108,7 +108,7 @@ function Compare({ item, named, main, act }: { item: ReviewPart; named: boolean;
       {named && <h2 className="mb-3 text-[21px]">{PART_NAMES[item.part]}</h2>}
       <div className="grid gap-4 md:grid-cols-2">
         <Said title="You said" text={item.said || "Doc Buddy could not find your exact words for this part."} />
-        <Said title="Mia said back" text={`“${item.answer}”`}>
+        <Said title="Mika said back" text={`“${item.answer}”`}>
           {result !== "repeat" && <span className="rounded-full bg-page px-3 py-0.5 text-[14px] font-semibold">{checking ? "Checking" : "Not checked yet"}</span>}
           {sample && <SampleTag />}
         </Said>
@@ -141,7 +141,7 @@ function Compare({ item, named, main, act }: { item: ReviewPart; named: boolean;
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <button type="submit" className={main ? "btn-main" : "btn-soft min-h-14 rounded-[28px] bg-white disabled:text-quiet"} disabled={!words}>
-              Ask Mia again
+              Ask Mika again
             </button>
             {main && (
               <button type="button" className="btn-text" onClick={goToPlan}>
@@ -167,7 +167,7 @@ function Said({ title, text, children }: { title: string; text: string; children
   );
 }
 
-/** The plan Mia will get. Nothing here reaches her until the doctor approves it. */
+/** The plan Mika will get. Nothing here reaches her until the doctor approves it. */
 type PlanProps = { draft: Draft; asked: DoctorView["answered"]; askAgain: boolean; checking: boolean; act: Act };
 
 function Plan({ draft, asked, askAgain, checking, act }: PlanProps) {
@@ -178,8 +178,8 @@ function Plan({ draft, asked, askAgain, checking, act }: PlanProps) {
 
   return (
     <section className="card mt-10" aria-label="The plan">
-      <h2 className="text-[21px]">The plan Mia will get {draft.sample && <SampleTag />}</h2>
-      <p className="mt-1 text-[16px] text-quiet">Mia can’t see this until you approve it.</p>
+      <h2 className="text-[21px]">The plan Mika will get {draft.sample && <SampleTag />}</h2>
+      <p className="mt-1 text-[16px] text-quiet">Mika can’t see this until you approve it.</p>
 
       <dl className="mt-4 flex flex-col gap-4 text-[18px]">
         {PARTS.map((part) => (
@@ -212,7 +212,7 @@ function Plan({ draft, asked, askAgain, checking, act }: PlanProps) {
         ))}
         {asked.map((item, i) => (
           <div key={i} className="wrap-anywhere">
-            <dt className="text-[16px] font-semibold text-quiet">Mia asked: “{item.text}”</dt>
+            <dt className="text-[16px] font-semibold text-quiet">Mika asked: “{item.text}”</dt>
             <dd>{item.answer}</dd>
           </div>
         ))}

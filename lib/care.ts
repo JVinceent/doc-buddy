@@ -7,7 +7,7 @@ import { plain } from "./words";
 const MAX_PAINS = 50;
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-/** What Mia notes down after the call. All of it waits for approval, like the plan itself. */
+/** What Mika notes down after the call. All of it waits for approval, like the plan itself. */
 function today(c: Consult, now: number): Day {
   if (!approvedPlan(c)) throw new NotNow();
   const day = manilaDay(now);
@@ -38,7 +38,7 @@ export const careCan = {
     if (pain.urgent && c.pains.some((old) => old.urgent && same(old))) return;
     c.pains.push({ ...pain, at: now });
   },
-  /** The doctor gets this copy and nothing newer, until Mia shares again. Sharing nothing takes it back. */
+  /** The doctor gets this copy and nothing newer, until Mika shares again. Sharing nothing takes it back. */
   share(c: Consult, now: number, pick: ShareChoice) {
     if (!approvedPlan(c)) throw new NotNow();
     const all = shareable(c, now);
@@ -90,7 +90,7 @@ export function sharingNow(c: Consult): ShareChoice {
 
 export const remindersOf = (c: Consult): Reminders => c.reminders ?? { dose: true, mood: true, hide: false };
 
-/** Everything Mia could share. The page shows her this, and sharing copies the parts she picks. */
+/** Everything Mika could share. The page shows her this, and sharing copies the parts she picks. */
 export function shareable(c: Consult, now = Date.now()): { [K in keyof Shared]-?: NonNullable<Shared[K]> } {
   return {
     at: now,
@@ -110,7 +110,7 @@ export function todayView(c: Consult, now = Date.now()): TodayView | null {
   const start = manilaDay(approved.at);
   const remind = remindersOf(c);
   return {
-    hello: `${greeting(now)}, Mia`,
+    hello: `${greeting(now)}, Mika`,
     medicine: remind.hide ? null : approved.plan.medicine,
     dose: day?.dose ?? null,
     mood: day?.mood ?? null,

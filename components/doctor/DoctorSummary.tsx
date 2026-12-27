@@ -14,7 +14,7 @@ import { AREA_NAMES, SIGN_NAMES, SINCE_NAMES } from "./labels";
 
 const when = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
 
-/** One page of what Mia agreed to share. The heading and the questions come from fixed rules, not from an AI. */
+/** One page of what Mika agreed to share. The heading and the questions come from fixed rules, not from an AI. */
 export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: DoctorView }) {
   const { view, link } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
   const [pointed, setPointed] = useState<string | null>(null);
@@ -27,12 +27,12 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
 
   return (
     <DoctorScreen
-      title={shared ? headline(days, shared) : "Mia has not shared any notes yet."}
-      about={shared ? `Mia, 20. Shared ${when.format(shared.at)}` : undefined}
+      title={shared ? headline(days, shared) : "Mika has not shared any notes yet."}
+      about={shared ? `Mika, 20. Shared ${when.format(shared.at)}` : undefined}
       lead={days.length ? (pointed ?? "The 14 days before the next visit, with sample days filled in") : undefined}
       sampleMode={view.sampleMode}
     >
-      {urgent.length > 0 && <Pains title="Urgent" note="Help now opened for Mia when she noted this: 911 and the nearest ER first." pains={urgent} />}
+      {urgent.length > 0 && <Pains title="Urgent" note="Help now opened for Mika when she noted this: 911 and the nearest ER first." pains={urgent} />}
       {shared && days.length > 0 && <FortnightChart days={days} shared={shared} look={setPointed} />}
       {others.length > 0 && <Pains title="Where it hurt" pains={others} />}
 
@@ -40,7 +40,7 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
         <section className="mt-8 flex flex-wrap items-start gap-x-6 gap-y-5">
           <Face className="size-[72px]" />
           <div className="flex-[1_1_300px]">
-            <h2 className="text-[21px] leading-[1.3]">Worth asking Mia</h2>
+            <h2 className="text-[21px] leading-[1.3]">Worth asking Mika</h2>
             <ul className="mt-2.5 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
               {asks.map((text, i) => (
                 <li key={i} className="wrap-anywhere">

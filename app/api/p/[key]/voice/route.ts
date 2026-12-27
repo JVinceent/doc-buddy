@@ -5,7 +5,7 @@ import { MAX_TEXT, MAX_VOICE_BYTES } from "@/lib/limits";
 import { findConsult } from "@/lib/store";
 import { spendFrom } from "@/lib/work";
 
-/** Turns Mia's voice into text for her to check. The recording is never saved or logged. */
+/** Turns Mika's voice into text for her to check. The recording is never saved or logged. */
 export async function POST(request: Request, { params }: RouteContext<"/api/p/[key]/voice">) {
   const { key } = await params;
   const consult = await findConsult("patient", key);

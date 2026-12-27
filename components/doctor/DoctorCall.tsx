@@ -17,10 +17,10 @@ export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallVi
   return (
     <DoctorScreen
       sampleMode={view.sampleMode}
-      title={question ? "Mia has a question." : call.paused ? "Mia has paused Doc Buddy." : "On the call with Mia"}
+      title={question ? "Mika has a question." : call.paused ? "Mika has paused Doc Buddy." : "On the call with Mika"}
     >
       <div className="grid grid-cols-2 gap-4">
-        <Tile who="mia" name="Mia" speaking={speaker === "mia"} className="relative h-[200px] rounded-[24px]" />
+        <Tile who="mia" name="Mika" speaking={speaker === "mia"} className="relative h-[200px] rounded-[24px]" />
         <Tile who="doctor" name="You" speaking={speaker === "doctor"} className="relative h-[200px] rounded-[24px]" />
       </div>
 
@@ -30,11 +30,11 @@ export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallVi
         <section className="card mt-4">
           <div aria-live="polite" className="min-h-[96px]">
             {call.paused ? (
-              <p className="caption">The captions wait until Mia is ready.</p>
+              <p className="caption">The captions wait until Mika is ready.</p>
             ) : (
               call.caption && (
                 <>
-                  <p className="text-[16px] font-semibold text-quiet">{call.caption.who === "doctor" ? "You" : "Mia"}</p>
+                  <p className="text-[16px] font-semibold text-quiet">{call.caption.who === "doctor" ? "You" : "Mika"}</p>
                   <p className="caption">{call.caption.text}</p>
                 </>
               )
@@ -42,7 +42,7 @@ export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallVi
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <button type="button" className="btn-main" disabled={!view.canWrapUp} onClick={() => act("wrapUp")}>
-              Wrap up with Mia
+              Wrap up with Mika
             </button>
             {!stopped && !call.done && (
               <button type="button" className="btn-text" onClick={() => act("skip")}>

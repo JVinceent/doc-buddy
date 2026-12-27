@@ -1,7 +1,7 @@
 import { HelpButton } from "../help/HelpProvider";
 import { Back } from "./Back";
 
-/** Mia's settings pages: a way back, a title and white cards on the paint. */
+/** Mika's settings pages: a way back, a title and white cards on the paint. */
 export function SettingsScreen({ title, back, children }: { title: string; back: string | (() => void); children: React.ReactNode }) {
   return (
     <main className="paint min-h-svh">

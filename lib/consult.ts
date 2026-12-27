@@ -33,7 +33,7 @@ const MAX_QUESTIONS = 100;
 /** AI calls for one consult: at most 15, and at most 8 of them in Chat. */
 const MAX_CALLS = 15;
 const MAX_CHAT_CALLS = 8;
-/** Before approval, speech stops here, so there is always enough left to check Mia's answers. */
+/** Before approval, speech stops here, so there is always enough left to check Mika's answers. */
 const SPEECH_STOPS_AT = 10;
 
 export type CallKind = "text" | "chat" | "speech";
@@ -47,7 +47,7 @@ export function takeCall(c: Consult, kind: CallKind): boolean {
   return true;
 }
 
-/** What has been said, with the doctor's answers to Mia's questions at the end. */
+/** What has been said, with the doctor's answers to Mika's questions at the end. */
 export function callSoFar(c: Consult, now: number): Line[] {
   const lines = SAMPLE_CALL.slice(0, linesSaid(c, now)).map(({ who, text }) => ({ who, text }));
   const answers = c.questions.flatMap((q): Line[] =>
@@ -56,7 +56,7 @@ export function callSoFar(c: Consult, now: number): Line[] {
   return [...lines, ...answers];
 }
 
-/** Mia can speak wherever she can write. */
+/** Mika can speak wherever she can write. */
 export const canSpeak = (c: Consult) => c.stage === "call" || c.stage === "explain" || c.stage === "approved";
 
 /** Changes whenever the consult moves on. */
@@ -65,10 +65,10 @@ function moment(c: Consult, now: number): string {
   return c.stage === "explain" ? askingId(c) : c.stage;
 }
 
-/** Which question Mia is on, so an answer can never land on a different one. */
+/** Which question Mika is on, so an answer can never land on a different one. */
 const askingId = (c: Consult) => `${c.round}-${c.asking[0]}`;
 
-/** What Doc Buddy says. She asks for help with her notes, and never tests Mia. */
+/** What Doc Buddy says. She asks for help with her notes, and never tests Mika. */
 export const ASKS: Record<Part, string> = {
   medicine: "Paano mo iinumin ang gamot mo, at hanggang kailan?",
   help: "Kailan ka hihingi agad ng tulong?",
@@ -128,7 +128,7 @@ export const patientCan = {
       c.aiSince = Date.now();
     }
   },
-  /** Keeps a question from Chat, for Mia to share later. Asking twice saves it once. */
+  /** Keeps a question from Chat, for Mika to share later. Asking twice saves it once. */
   save(c: Consult, text: string) {
     allow(c.stage === "approved" && c.questions.length < MAX_QUESTIONS);
     if (c.questions.some((q) => q.status === "saved" && sameWords(q.text, text))) return;
@@ -164,7 +164,7 @@ export const doctorCan = {
     c.round = 1;
     c.asking = [...PARTS];
   },
-  /** The doctor explains one part again, and Doc Buddy asks Mia about that part only. */
+  /** The doctor explains one part again, and Doc Buddy asks Mika about that part only. */
   repeat(c: Consult, part: string, text: string) {
     allow(c.stage === "review" && isPart(part) && !stillChecking(c));
     c.stage = "explain";
@@ -216,7 +216,7 @@ function openQuestion(c: Consult, id: string): Question {
   return question;
 }
 
-/** Mia can't explain a plan she hasn't heard, so all of it must have been said. */
+/** Mika can't explain a plan she hasn't heard, so all of it must have been said. */
 function canWrapUp(c: Consult, now: number): boolean {
   return c.stage === "call" && !c.patientPaused && !hasOpenQuestion(c) && linesSaid(c, now) >= PLAN_SAID_AFTER;
 }
@@ -248,7 +248,7 @@ function askingView(c: Consult): PatientView["asking"] {
   const again = c.round > 1;
   const total = again ? 1 : PARTS.length;
   const number = total - c.asking.length + 1;
-  const opening = again ? "Linawin natin, para tama ang sulat ko." : number === 1 ? "Mia, bago matapos ang call, tulungan mo ako." : "Salamat, nasulat ko na.";
+  const opening = again ? "Linawin natin, para tama ang sulat ko." : number === 1 ? "Mika, bago matapos ang call, tulungan mo ako." : "Salamat, nasulat ko na.";
   return {
     id: askingId(c),
     opening,
@@ -259,7 +259,7 @@ function askingView(c: Consult): PatientView["asking"] {
   };
 }
 
-/** The approved copy, or null while Mia still has to wait. This is the only way to it. */
+/** The approved copy, or null while Mika still has to wait. This is the only way to it. */
 export function approvedPlan(c: Consult): Approved | null {
   return c.stage === "approved" ? c.approved : null;
 }
@@ -270,7 +270,7 @@ function helpFor(texts: string[]): Danger | null {
   return texts.some((text) => dangerIn(text) === "body") ? "body" : "self";
 }
 
-/** Everything Mia's side may know. Build it field by field, and never pass the consult through. */
+/** Everything Mika's side may know. Build it field by field, and never pass the consult through. */
 export function patientView(c: Consult, now = Date.now()): PatientView {
   return {
     stage: c.stage,

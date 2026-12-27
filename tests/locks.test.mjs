@@ -26,7 +26,7 @@ async function newConsult() {
 
 const WAITING = { status: 403, text: '{"status":"waiting"}' };
 
-test("Mia gets no plan at any stage before approval, then a copy that stays the same", async () => {
+test("Mika gets no plan at any stage before approval, then a copy that stays the same", async () => {
   const c = await newConsult();
   const steps = [
     () => c.mia({ action: "agree" }),
@@ -58,7 +58,7 @@ test("Mia gets no plan at any stage before approval, then a copy that stays the 
   assert.deepEqual(await c.plan(), first);
 });
 
-test("the doctor can't approve before Mia has explained the plan back", async () => {
+test("the doctor can't approve before Mika has explained the plan back", async () => {
   const c = await newConsult();
   const refused = async () => assert.equal((await c.doctor({ action: "approve" })).status, 409);
   await refused();
@@ -82,7 +82,7 @@ test("one side's key opens nothing on the other side", async () => {
   assert.ok(!(await c.doctor()).text.includes(c.patientKey));
 });
 
-test("Mia's notes wait for approval, and the doctor sees only what she shares", async () => {
+test("Mika's notes wait for approval, and the doctor sees only what she shares", async () => {
   const c = await newConsult();
   const note = (page, body) => ask(`/api/p/${c.patientKey}/${page}`, body);
   const pick = (on) => ({ doses: false, moods: false, pains: false, questions: false, ...on });
@@ -112,7 +112,7 @@ test("Mia's notes wait for approval, and the doctor sees only what she shares", 
   assert.match(await seen(), /"shared":null/);
 });
 
-test("a strong or dangerous pain opens Help now, and reaches the doctor first once Mia shares it", async () => {
+test("a strong or dangerous pain opens Help now, and reaches the doctor first once Mika shares it", async () => {
   const c = await newConsult();
   await c.mia({ action: "agree" });
   await c.doctor({ action: "agree" });

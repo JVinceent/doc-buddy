@@ -116,7 +116,7 @@ function reallySaid(call: Line[], quote: string): boolean {
   return words !== "" && call.some(({ who, text }) => who === "doctor" && ` ${plain(text)} `.includes(` ${words} `));
 }
 
-/* ---------- Checking what Mia said back ---------- */
+/* ---------- Checking what Mika said back ---------- */
 
 export const NOT_CHECKED: Check = { result: "unchecked", note: null, suggestion: null, sample: false };
 
@@ -134,12 +134,12 @@ export type ToCheck = {
   /** What Doc Buddy asked her. Left out on a second try, where only the repeated line counts. */
   question?: string;
   answer: string;
-  /** After the doctor explained it again: her new words, and what Mia said before. */
+  /** After the doctor explained it again: her new words, and what Mika said before. */
   explainedAgain?: string;
   earlierAnswer?: string;
 };
 
-const CHECK_RULES = `A patient, Mia, explains her doctor's plan back in Taglish. For each part, compare her answer with what the doctor said.
+const CHECK_RULES = `A patient, Mika, explains her doctor's plan back in Taglish. For each part, compare her answer with what the doctor said.
 Judge only what the question asked for. When she is asked when to get help, naming the signs is enough, because getting help is already in the question.
 result is "clear" only when her answer shows she understood the main points of that part, in any words. Small differences in wording are fine.
 result is "repeat" when an important point is unclear, left out or different, when she forgot, when she only agrees ("Opo"), or when she adds something the doctor never said. A different number of tablets, or stopping the medicine without talking to the doctor, is always "repeat".

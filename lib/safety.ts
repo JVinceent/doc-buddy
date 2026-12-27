@@ -5,7 +5,7 @@ import { plain } from "./words";
  *
  * NEEDS A REAL DOCTOR'S CHECK. No doctor has reviewed this list yet.
  *
- * These are fixed rules. They run before anything else reads Mia's words, and they
+ * These are fixed rules. They run before anything else reads Mika's words, and they
  * lean towards offering help: "hindi ko sasaktan ang sarili ko" matches too.
  * They can't know every way to say it. In tests with new phrases they caught about half,
  * so the Tulong button is on every screen and must stay there.

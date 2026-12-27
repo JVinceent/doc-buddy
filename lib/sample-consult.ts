@@ -1,11 +1,11 @@
 import type { Line, Part } from "./types";
 
 /**
- * A made-up consult. Mia and Dra. Cruz are not real people.
+ * A made-up consult. Mika and Dra. Cruz are not real people.
  * Needs a real doctor's check: the medicine, coffee and warning lines.
  */
 export const SAMPLE_CALL: (Line & { ms: number })[] = [
-  { who: "doctor", text: "Hi Mia, kumusta ka nitong mga nakaraang linggo?", ms: 3000 },
+  { who: "doctor", text: "Hi Mika, kumusta ka nitong mga nakaraang linggo?", ms: 3000 },
   { who: "mia", text: "Lagi po akong pagod, Doc. Mga isang buwan na po.", ms: 3000 },
   {
     who: "doctor",
@@ -50,7 +50,7 @@ export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
 const FIRST_TRY = "Isa po araw-araw, pagkatapos ng almusal. Tapos ititigil ko po pag okay na ako?";
 const SECOND_TRY = "Ah, sige po. Hindi ko po ititigil nang hindi kayo kausap.";
 
-/** What Mia can put in the box with one tap: the first time, and after hearing it again. */
+/** What Mika can put in the box with one tap: the first time, and after hearing it again. */
 export const SAMPLE_ANSWERS: Record<Part, { first: string; again: string }> = {
   medicine: { first: FIRST_TRY, again: SECOND_TRY },
   help: {
@@ -67,7 +67,7 @@ const STOPPING = {
 } as const;
 const CLEAR = { result: "clear", note: null, suggestion: null } as const;
 
-/** Saved results. They only stand in when Mia's words are the same as `text`. */
+/** Saved results. They only stand in when Mika's words are the same as `text`. */
 export const SAMPLE_RESULTS: {
   part: Part;
   text: string;

@@ -50,7 +50,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** On every one of Mia's screens. Without JavaScript it is still a link to the same help. */
+/** On every one of Mika's screens. Without JavaScript it is still a link to the same help. */
 export function HelpButton() {
   const show = useHelp();
   // The tips come before any consult, so they have no key. Help never looks it up.

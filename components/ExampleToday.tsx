@@ -19,7 +19,7 @@ export function ExampleToday() {
               <HelpButton />
             </span>
           </header>
-          <h1 className="relative mt-6 ml-6 w-[190px] text-[26px] leading-[1.24] tracking-[-0.01em]">Magandang umaga, Mia</h1>
+          <h1 className="relative mt-6 ml-6 w-[190px] text-[26px] leading-[1.24] tracking-[-0.01em]">Magandang umaga, Mika</h1>
         </div>
 
         <div className="relative mx-4 flex flex-col gap-4">

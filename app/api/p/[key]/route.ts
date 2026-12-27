@@ -29,7 +29,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/p/[k
     const name = String(body.action);
     if (!Object.hasOwn(ACTIONS, name)) return badRequest();
     const consult = await changeConsult("patient", key, (c) => ACTIONS[name](c, Date.now(), body));
-    // One request checks the whole round, once Mia has given her last answer.
+    // One request checks the whole round, once Mika has given her last answer.
     if (name === "answer" && consult?.stage === "review" && !sampleMode()) after(() => checkRound(key));
     return consult ? ok(patientView(consult)) : unknownKey();
   });

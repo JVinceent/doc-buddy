@@ -44,7 +44,7 @@ export function RemindersPage({ patientKey, first, medicine }: { patientKey: str
         <div className="leading-[1.35]">
           <p className="text-[15px] text-quiet">Sa Ngayon</p>
           <p aria-live="polite" className="mt-0.5 text-[18px] font-semibold wrap-anywhere">
-            {now.dose && !now.hide ? firstSentence(medicine)[0] : now.dose || now.mood ? "Hi Mia, may sandali ka ba?" : "Walang paalala"}
+            {now.dose && !now.hide ? firstSentence(medicine)[0] : now.dose || now.mood ? "Hi Mika, may sandali ka ba?" : "Walang paalala"}
           </p>
         </div>
       </section>

@@ -3,7 +3,7 @@ import type { Danger } from "./safety";
 export type Who = "doctor" | "mia";
 export type Line = { who: Who; text: string };
 
-/** `approved` is the only stage in which Mia can read the plan. */
+/** `approved` is the only stage in which Mika can read the plan. */
 export type Stage = "agree" | "call" | "explain" | "review" | "approved";
 
 export const PARTS = ["medicine", "help", "visit"] as const;
@@ -19,13 +19,13 @@ export type Question = {
   answer: string | null;
   /** Her words matched a danger rule. Only the doctor's page shows this. */
   danger: boolean;
-  /** Saved by Mia in Chat. The doctor sees it only once Mia shares it. */
+  /** Saved by Mika in Chat. The doctor sees it only once Mika shares it. */
   fromChat?: boolean;
   /** Where the consult was when this was settled, so the answer shows until things move on. */
   moment: string | null;
 };
 
-/** Never shown to Mia. "unchecked" means the doctor compares the words herself. */
+/** Never shown to Mika. "unchecked" means the doctor compares the words herself. */
 export type Result = "clear" | "repeat" | "unchecked" | "checking";
 export type Check = {
   result: Result;
@@ -56,7 +56,7 @@ export type Approved = {
   at: number;
 };
 
-/** Mia's own notes for one day. Nothing here is a score. */
+/** Mika's own notes for one day. Nothing here is a score. */
 export type Dose = { value: "taken" | "later"; at: number };
 export type Day = {
   /** In the Philippines, as "2026-12-27". */
@@ -88,7 +88,7 @@ export type Pain = {
   urgent?: boolean;
 };
 
-/** What Mia chose to show the doctor, copied when she tapped "share". null means she left it out. */
+/** What Mika chose to show the doctor, copied when she tapped "share". null means she left it out. */
 export type Shared = {
   at: number;
   doses: { day: string; taken: boolean }[] | null;
@@ -123,7 +123,7 @@ export type Consult = {
   version: number;
   stage: Stage;
   doctorAgreed: boolean;
-  /** null means Mia has not chosen yet. */
+  /** null means Mika has not chosen yet. */
   patientAgreed: boolean | null;
 
   /** The captions are worked out from these times, so both sides stay together. */
@@ -147,7 +147,7 @@ export type Consult = {
   repeated: string | null;
   approved: Approved | null;
 
-  /** What Mia notes down after the call. */
+  /** What Mika notes down after the call. */
   days: Day[];
   pains: Pain[];
   shared: Shared | null;
@@ -210,12 +210,12 @@ export type DoctorView = {
   openQuestion: { id: string; text: string; danger: boolean; sampleAnswer: string | null } | null;
   answered: { text: string; answer: string; danger: boolean }[];
   saved: { text: string; danger: boolean }[];
-  /** Mia's latest answer to each part, once she has given one. */
+  /** Mika's latest answer to each part, once she has given one. */
   review: ReviewPart[];
   round: number;
   draft: Draft | null;
   approved: Approved | null;
-  /** Only what Mia agreed to share. */
+  /** Only what Mika agreed to share. */
   shared: Shared | null;
   nextInMs: number | null;
 };

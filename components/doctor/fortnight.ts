@@ -10,7 +10,7 @@ const SAMPLE_MOODS = [2, 2, 1, 2, 2, 2, 3, 2, 3, 3, 3, 3, 4];
 const SAMPLE_HOURS = [5, 4, 4.5, 5, 5, 5.5, 5, 6, 5.5, 6, 5.5, 6, 6];
 const DAYS = 14;
 
-/** Mia picks a range, so her own days are drawn at one point in it and named by the range. */
+/** Mika picks a range, so her own days are drawn at one point in it and named by the range. */
 const HER_HOURS = [4, 5.5, 7];
 const HER_NAMES = ["4 or less", "5 or 6", "7+"];
 
@@ -49,9 +49,9 @@ export function fortnight(shared: Shared, approvedAt: number): OneDay[] {
 
 const average = (all: number[]) => all.reduce((sum, one) => sum + one, 0) / all.length;
 
-/** Fixed rules, no AI. What Mia noted herself comes before any trend. No diagnosis and no cause. */
+/** Fixed rules, no AI. What Mika noted herself comes before any trend. No diagnosis and no cause. */
 export function headline(days: OneDay[], shared: Shared): string {
-  if (shared.pains?.some((pain) => pain.urgent)) return "Mia noted something urgent.";
+  if (shared.pains?.some((pain) => pain.urgent)) return "Mika noted something urgent.";
   const hers = days.filter((one) => !one.sample).at(-1);
   const said: string[] = [];
 
@@ -67,7 +67,7 @@ export function headline(days: OneDay[], shared: Shared): string {
   else if (hours.length >= 7) said.push(average(hours.slice(-7)) < 6.5 ? "Sleep is still short." : "Sleep is steady.");
 
   if (!said.length && shared.doses) said.push(`Medicine noted on ${days.filter((one) => one.taken).length} of ${DAYS} days.`);
-  return said.join(" ") || "What Mia shared with you";
+  return said.join(" ") || "What Mika shared with you";
 }
 
 const painAsk = ({ area, at, urgent }: Pain) => {
@@ -88,7 +88,7 @@ export function worthAsking(days: OneDay[], shared: Shared | null, saved: Doctor
   if (hers?.mood && hers.mood <= 2) asks.push(`How is she feeling now? She noted a mood of ${hers.mood} of 5 today.`);
   if (hers?.sleep?.hours === HER_HOURS[0]) asks.push("How is she sleeping? She noted 4 hours or less last night.");
   if (hers?.taken === false) asks.push("Did she take her medicine later today? She noted “later”.");
-  for (const text of [...saved.map((q) => q.text), ...(shared?.questions ?? [])]) asks.push(`Mia wants to ask: “${text}”`);
+  for (const text of [...saved.map((q) => q.text), ...(shared?.questions ?? [])]) asks.push(`Mika wants to ask: “${text}”`);
   if (asks.length < 3 && days.some((one) => one.sample && one.taken === false)) {
     asks.push("Sample days: what happens on Saturdays? The days with no medicine were Saturdays.");
   }

@@ -11,7 +11,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-export function DoctorScreen({ title, about = "Consult with Mia, 20", lead, sampleMode, children }: Props) {
+export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sampleMode, children }: Props) {
   return (
     <main lang="en" className="min-h-svh bg-page px-[clamp(20px,4vw,48px)] pt-8 pb-12">
       <div className="mx-auto max-w-[960px]">

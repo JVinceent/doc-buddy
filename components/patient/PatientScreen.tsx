@@ -19,7 +19,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** The frame of Mia's screens: paint behind, Doc Buddy in the middle, a white card below. */
+/** The frame of Mika's screens: paint behind, Doc Buddy in the middle, a white card below. */
 export function PatientScreen({ start, end = <HelpButton />, feeling = "welcome", viewBox = "410 -83 1248 1280", scene, sheet = 404, sampleMode, children }: Props) {
   return (
     <main className="paint flex min-h-svh flex-col overflow-hidden">

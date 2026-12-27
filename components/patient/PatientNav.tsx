@@ -8,7 +8,7 @@ const PLACES = [
   { at: "plan", name: "Plano", icon: "plan", iconOn: "planFull" },
 ] as const;
 
-/** The menu below Mia's pages. Without a key it is only a picture of the menu. */
+/** The menu below Mika's pages. Without a key it is only a picture of the menu. */
 export function PatientNav({ patientKey, on }: { patientKey: string | null; on: "today" | "chat" | "plan" }) {
   return (
     <nav aria-label="Menu" className="h-[88px] flex-none bg-white short:h-[72px]">

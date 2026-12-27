@@ -15,12 +15,12 @@ export function DemoView() {
     return (
       <div className="mx-auto mt-10 max-w-[420px] rounded-[28px] bg-white p-6">
         <h1 className="text-[26px] leading-tight">Simulan natin ang demo.</h1>
-        <p className="mt-2 mb-6 text-[18px]">Gagawa ako ng bagong tawag nina Mia at Dra. Cruz.</p>
+        <p className="mt-2 mb-6 text-[18px]">Gagawa ako ng bagong tawag nina Mika at Dra. Cruz.</p>
         <StartDemo />
       </div>
     );
   }
-  // A new demo starts fresh, on Mia's side.
+  // A new demo starts fresh, on Mika's side.
   return <BothSides key={saved} keys={JSON.parse(saved) as DemoKeys} />;
 }
 
@@ -36,10 +36,10 @@ function BothSides({ keys }: { keys: DemoKeys }) {
     <div className="max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:z-10 max-lg:flex max-lg:h-dvh max-lg:flex-col max-lg:bg-page lg:mt-4">
       {small && <Switch doctorKey={keys.doctorKey} side={side} pick={setSide} alone={side === "mia" ? mia : doctor} />}
       <div className="relative min-h-0 flex-1 lg:flex lg:gap-6">
-        <section aria-label="Mia's phone" className={`lg:w-[376px] lg:flex-none ${place("mia")}`}>
-          <SideTitle name="Mia" href={mia} />
+        <section aria-label="Mika's phone" className={`lg:w-[376px] lg:flex-none ${place("mia")}`}>
+          <SideTitle name="Mika" href={mia} />
           <div className="max-lg:h-full lg:rounded-[36px] lg:bg-ink lg:p-2">
-            <iframe src={mia} title="Mia's phone" allow="microphone" className="block h-full w-full bg-pale lg:h-[740px] lg:w-[360px] lg:rounded-[28px]" />
+            <iframe src={mia} title="Mika's phone" allow="microphone" className="block h-full w-full bg-pale lg:h-[740px] lg:w-[360px] lg:rounded-[28px]" />
           </div>
         </section>
         <section aria-label="Dra. Cruz's page" className={`min-w-0 lg:flex-1 ${place("doctor")}`}>
@@ -59,7 +59,7 @@ function watchWidth(tell: () => void) {
   return () => width.removeEventListener("change", tell);
 }
 
-const NAMES: Record<Side, string> = { mia: "Mia", doctor: "Dra. Cruz" };
+const NAMES: Record<Side, string> = { mia: "Mika", doctor: "Dra. Cruz" };
 const NOTHING_YET: { stage?: undefined; nextInMs: null } = { nextInMs: null };
 
 /** Two buttons, and a dot on the side the story is waiting for. */

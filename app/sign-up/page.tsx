@@ -13,7 +13,7 @@ export default function SignUp() {
         Ano ang itatawag ko&nbsp;sa&nbsp;’yo?
       </h1>
       <p aria-labelledby="nick" className="mt-5 flex h-[60px] items-center rounded-[20px] bg-page px-5 text-[20px] font-semibold">
-        Mia
+        Mika
       </p>
       <p className="mt-2.5 ml-1 text-[16px] text-quiet">Palayaw lang, sapat na.</p>
       <div className="mt-auto pt-6 pb-1">

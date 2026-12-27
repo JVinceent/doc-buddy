@@ -4,7 +4,7 @@ import { approvedPlan } from "@/lib/consult";
 import { changeConsult, findConsult } from "@/lib/store";
 
 /**
- * Copies what Mia picked to the doctor's side. Nothing else she notes down ever goes there.
+ * Copies what Mika picked to the doctor's side. Nothing else she notes down ever goes there.
  * `keep` only saves her switches and takes back what she turned off. `erase` deletes her notes.
  */
 export async function POST(request: Request, { params }: RouteContext<"/api/p/[key]/share">) {

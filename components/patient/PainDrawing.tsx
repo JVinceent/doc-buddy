@@ -36,7 +36,7 @@ type Report = Omit<Pain, "at" | "urgent">;
 type Step = "where" | "level" | "since" | "signs" | "saved" | "urgent";
 const BACK: Partial<Record<Step, Step>> = { level: "where", since: "level", signs: "since", urgent: "where" };
 
-/** Mia marks where it hurts on Doc Buddy, then answers three short questions. */
+/** Mika marks where it hurts on Doc Buddy, then answers three short questions. */
 export function PainDrawing({ patientKey }: { patientKey: string }) {
   const router = useRouter();
   const openHelp = useHelp();
@@ -122,7 +122,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
   if (gone) return <PatientGone />;
   const back = BACK[step];
   const first = step === "where";
-  // Her face follows what Mia says. The sad face is only for strong pain.
+  // Her face follows what Mika says. The sad face is only for strong pain.
   const feeling = first ? "welcome" : step === "saved" ? "happy" : level >= 7 || step === "urgent" ? "sad" : level >= 4 ? "listen" : "welcome";
 
   return (

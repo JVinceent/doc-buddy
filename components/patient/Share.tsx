@@ -18,7 +18,7 @@ const ROW = "flex min-h-[60px] w-full cursor-pointer items-center justify-betwee
 
 type Props = { patientKey: string; notes: ReturnType<typeof shareable>; first: ShareChoice; sharedAt: number | null };
 
-/** Mia picks what the doctor may see, looks at the exact lines, and only then sends them. */
+/** Mika picks what the doctor may see, looks at the exact lines, and only then sends them. */
 export function Share({ patientKey, notes, first, sharedAt }: Props) {
   const router = useRouter();
   const [pick, setPick] = useState(first);

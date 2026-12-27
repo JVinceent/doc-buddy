@@ -233,7 +233,7 @@ function Medicine({ text }: { text: string | null }) {
   if (text === null) {
     return (
       <>
-        <h2 className="mt-0.5 text-[24px] leading-[1.25]">Hi Mia, may sandali ka ba?</h2>
+        <h2 className="mt-0.5 text-[24px] leading-[1.25]">Hi Mika, may sandali ka ba?</h2>
         <p className="mt-1 mb-5">Oras na ng gamot mo. Nasa Plano ang detalye.</p>
       </>
     );
