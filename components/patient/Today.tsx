@@ -220,7 +220,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
               </div>
               <div className="mt-auto flex flex-col gap-2">
                 {heavy && <QuietHelp />}
-                <Go href={`/p/${patientKey}/chat`} className="btn-soft">
+                <Go href={`/p/${patientKey}/chat`} className="btn-soft lit">
                   Talk to Doc Buddy
                 </Go>
               </div>

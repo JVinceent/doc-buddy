@@ -322,6 +322,16 @@
     color: var(--night);
   }
 
+  /* Soft blue by day, and the same light blue as the main button at night. */
+  .lit {
+    background: var(--color-press);
+    color: var(--night);
+
+    & .text-quiet {
+      color: #24405f;
+    }
+  }
+
   .text-danger {
     color: #ffada6;
   }

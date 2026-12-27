@@ -327,7 +327,7 @@ function Bubble({ reply, hello, newest }: { reply?: Reply; hello: boolean; newes
         </p>
       )}
       {reply?.source && (
-        <blockquote className="-mx-1.5 mt-2.5 mb-0.5 rounded-[18px] bg-pale px-3.5 py-[11px]">
+        <blockquote className="-mx-1.5 mt-2.5 mb-0.5 lit rounded-[18px] bg-pale px-3.5 py-[11px]">
           <p>{reply.source.text}</p>
           <footer className="mt-1 text-[14px] leading-snug text-quiet">
             {reply.sample && "Sample result. "}From your plan. {reply.source.label}
