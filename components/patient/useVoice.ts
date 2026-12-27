@@ -19,6 +19,8 @@ export type Voice = {
   blocked: boolean;
   start: () => Promise<void>;
   stop: () => void;
+  /** Puts away an old note. */
+  clear: () => void;
 };
 
 const never = () => () => {};
@@ -106,5 +108,5 @@ export function useVoice(patientKey: string, heard: (words: string) => void): Vo
     else setNote(words === "" ? NO_WORDS : NOT_NOW);
   }
 
-  return { step, left, note, blocked, start, stop };
+  return { step, left, note, blocked, start, stop, clear: () => setNote(null) };
 }

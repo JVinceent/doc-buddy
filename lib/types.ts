@@ -64,6 +64,16 @@ export type Day = {
   dose: Dose | null;
   /** 1 is heavy, 5 is light. */
   mood: number | null;
+  /** Hours slept: 1 is 4 or less, 2 is 5 or 6, 3 is 7 or more. */
+  sleep?: number | null;
+};
+
+/** What Today shows. These never leave the page. */
+export type Reminders = {
+  dose: boolean;
+  mood: boolean;
+  /** Keep the medicine's details off Today, in case someone else sees the screen. */
+  hide: boolean;
 };
 
 export type Pain = {
@@ -85,10 +95,25 @@ export type Shared = {
   moods: { day: string; level: number }[] | null;
   pains: Pain[] | null;
   questions: string[] | null;
+  /** Goes with the moods. */
+  sleeps?: { day: string; hours: number }[] | null;
 };
+/** `moods` covers her sleep too. */
 export type ShareChoice = Record<"doses" | "moods" | "pains" | "questions", boolean>;
 
-export type TodayView = { hello: string; medicine: string; visit: string; by: string; dose: Dose | null; mood: number | null };
+export type TodayView = {
+  hello: string;
+  /** null while she keeps it hidden. */
+  medicine: string | null;
+  dose: Dose | null;
+  mood: number | null;
+  sleep: number | null;
+  /** Days since the plan was approved, counting that day as 1. */
+  dayNumber: number;
+  /** About when the next visit is. null when the plan does not say "two weeks". */
+  back: string | null;
+  remind: Reminders;
+};
 
 export type Consult = {
   patientKey: string;
@@ -126,6 +151,9 @@ export type Consult = {
   days: Day[];
   pains: Pain[];
   shared: Shared | null;
+  /** What she last chose to share or keep to herself. */
+  sharing?: { at: number; pick: ShareChoice };
+  reminders?: Reminders;
 
   /** When the AI work the doctor is waiting for began. */
   aiSince: number | null;
