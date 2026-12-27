@@ -133,14 +133,13 @@ test("a strong or dangerous pain opens Help now, and reaches the doctor first on
   assert.deepEqual(pains.map((one) => [one.area, one.urgent]), [["chest", true], ["head", true], ["head", true], ["head", false]]);
 });
 
-test("a body emergency in the call shows a quiet offer of help, not a takeover", async () => {
+test("a body emergency in the call goes to the doctor, and Mika stays in the call", async () => {
   const c = await newConsult();
   await c.mia({ action: "agree" });
   await c.doctor({ action: "agree" });
   await c.mia({ action: "ask", text: "Doc, nahihirapan akong huminga" });
   const mia = JSON.parse((await c.mia()).text);
   assert.equal(mia.stage, "call");
-  assert.equal(mia.offerHelp, "body");
   assert.equal(JSON.parse((await c.doctor()).text).openQuestion.danger, true);
 });
 

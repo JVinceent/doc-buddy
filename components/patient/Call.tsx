@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { CallNote, CallView, PatientView } from "@/lib/types";
-import { HelpButton, QuietHelp } from "../help/HelpProvider";
+import { HelpButton } from "../help/HelpProvider";
 import type { Live } from "../useLive";
 import { AskDoc, AskedCard, SAVED_LINE } from "./AskDoc";
 import { PatientScreen } from "./PatientScreen";
@@ -73,7 +73,6 @@ export function Call({ view, call, act }: Props) {
           {newest >= 0 && !view.openQuestion && <NewestNote note={call.notes[newest]} number={newest} />}
 
           <div className="mt-auto flex flex-col gap-1.5 pt-5 short:pt-2">
-            {view.offerHelp && <QuietHelp about={view.offerHelp} />}
             {!view.openQuestion && (
               <>
                 {newest >= 0 && (

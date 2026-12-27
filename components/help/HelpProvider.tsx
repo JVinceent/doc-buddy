@@ -69,11 +69,11 @@ export function HelpButton() {
   );
 }
 
-/** The quiet offer, shown when her words may mean she needs help now. */
-export function QuietHelp({ about = "self" }: { about?: Danger }) {
+/** The quiet offer on Home after a heavy mood. Never in a consult: she is already with her doctor, who sees the danger note instead. */
+export function QuietHelp() {
   const show = useHelp();
   return (
-    <button type="button" onClick={() => show(about)} className="btn-soft w-full">
+    <button type="button" onClick={() => show()} className="btn-soft w-full">
       Do you need help now?
     </button>
   );

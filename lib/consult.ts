@@ -1,7 +1,7 @@
 import "server-only";
 import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
 import { hasOpenQuestion, linesSaid, nextChangeIn, notesTaken, sayAgain, skipToEnd, syncClock } from "./clock";
-import { type Danger, dangerIn, hasDangerWords } from "./safety";
+import { hasDangerWords } from "./safety";
 import { PLAN_SAID_AFTER, SAMPLE_AGAIN, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY, earlierPlan } from "./sample-consult";
 import {
   type Approved,
@@ -331,12 +331,6 @@ export function approvedPlan(c: Consult): Approved | null {
   return plan?.story && !plan.talked ? earlierPlan(plan.at + 5 * 86_400_000) : plan;
 }
 
-/** Which Help now to offer quietly. A body emergency comes first. */
-function helpFor(texts: string[]): Danger | null {
-  if (!texts.length) return null;
-  return texts.some((text) => dangerIn(text) === "body") ? "body" : "self";
-}
-
 /** Everything Mika's side may know. Build it field by field, and never pass the consult through. */
 export function patientView(c: Consult, now = Date.now()): PatientView {
   return {
@@ -350,7 +344,6 @@ export function patientView(c: Consult, now = Date.now()): PatientView {
     sampleQuestion: SAMPLE_QUESTION,
     openQuestion: c.questions.find((q) => q.status === "open")?.text ?? null,
     savedQuestion: justSettled(c, now, "saved")?.text ?? null,
-    offerHelp: helpFor([...c.questions, ...c.answers].filter((said) => said.danger).map((said) => said.text)),
     hasPlan: approvedPlan(c) !== null,
     nextInMs: nextChangeIn(c, now),
   };

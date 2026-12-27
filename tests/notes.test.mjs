@@ -107,10 +107,12 @@ test("one tap asks the doctor to explain a note again, and only a note she has s
   await doctor({ action: "skip" });
   for (const note of [5, -1, 0.5, "x", undefined]) assert.equal((await mia({ action: "unsure", note })).status, 409);
 
-  assert.equal((await mia({ action: "unsure", note: 3 })).body.offerHelp, null);
+  assert.equal((await mia({ action: "unsure", note: 3 })).status, 200);
   const { openQuestion } = await (await fetch(`${SITE}/api/d/${doctorKey}`)).json();
   assert.equal(openQuestion.unsure, "Get help right away if you feel worse, or think about hurting yourself.");
   assert.ok(openQuestion.sampleAnswer);
+  // The words are the doctor's own, so they are no sign of danger.
+  assert.equal(openQuestion.danger, false);
   // Doc Buddy waits while the doctor explains.
   assert.equal((await mia({ action: "wrapUp" })).status, 409);
   await doctor({ action: "reply", id: openQuestion.id, text: "Tell someone right away." });

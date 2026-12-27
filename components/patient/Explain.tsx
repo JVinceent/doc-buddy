@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PARTS, type Part, type PatientView } from "@/lib/types";
-import { HelpButton, QuietHelp } from "../help/HelpProvider";
+import { HelpButton } from "../help/HelpProvider";
 import { Tick } from "../icons";
 import { Mascot } from "../mascot/Mascot";
 import type { Live } from "../useLive";
@@ -65,7 +65,7 @@ function OneQuestion({ view, asking, act }: Props) {
 
   const toDoc = aside === "ask" && !view.openQuestion;
   const busy = toDoc || view.openQuestion !== null;
-  const full = busy || typed !== null || view.doctorSays.length > 0 || view.offerHelp !== null;
+  const full = busy || typed !== null || view.doctorSays.length > 0;
   const askDoc = (
     <button type="button" className="btn-text" onClick={() => setAside("ask")}>
       Ask Doc a question
@@ -148,11 +148,6 @@ function OneQuestion({ view, asking, act }: Props) {
           />
           {typed.step === "write" && <div className="mt-1 flex justify-center">{askDoc}</div>}
         </>
-      )}
-      {view.offerHelp && (
-        <div className="mt-2">
-          <QuietHelp about={view.offerHelp} />
-        </div>
       )}
     </PatientScreen>
   );

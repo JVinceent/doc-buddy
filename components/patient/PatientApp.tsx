@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { PatientView } from "@/lib/types";
-import { QuietHelp } from "../help/HelpProvider";
 import { useLive } from "../useLive";
 import { Agree } from "./Agree";
 import { Call } from "./Call";
@@ -53,10 +52,9 @@ function Screen({ patientKey, view, act }: { patientKey: string } & Pick<ReturnT
   return (
     <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
       <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Thanks, I wrote it down.</h1>
-      <p className="mt-2 mb-4 text-[18px]" role="status">
+      <p className="mt-2 text-[18px]" role="status">
         Doc is checking your plan now. Please stay here, Mika.
       </p>
-      {view.offerHelp && <QuietHelp about={view.offerHelp} />}
     </PatientScreen>
   );
 }

@@ -218,8 +218,6 @@ export type PatientView = {
   openQuestion: string | null;
   /** The last question she chose to answer another time, until the consult moves on. */
   savedQuestion: string | null;
-  /** Show the quiet "do you need help now?" button. */
-  offerHelp: Danger | null;
   /** She has an approved plan already, so she can leave the consult and go back to her pages. */
   hasPlan: boolean;
   /** Milliseconds until the next caption, so both sides ask at the same moment. */
