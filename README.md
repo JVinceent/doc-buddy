@@ -26,6 +26,8 @@ Some patients say "Opo" (yes) out of shyness when they have not understood, and 
 5. **After the call.** The patient gets her plan, which her phone can read aloud, Chat, a daily check-in for medicine, mood and sleep, and a drawing to mark where it hurts.
 6. **Before the next visit.** She sees her notes and chooses what to share. The doctor gets one page with 14 days and what is worth asking. She can take it back or erase her notes.
 
+Mika's screens have a light and a dark mode. By default they turn dark from 6 PM to 6 AM. She can choose Auto, Light or Dark from the menu button on Home.
+
 ### Safety rules in the code
 
 - The server sends the patient no plan until the doctor approves it. During a new consult she still has her earlier approved plan, and nothing from the new one.

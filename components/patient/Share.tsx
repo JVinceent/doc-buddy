@@ -9,6 +9,7 @@ import { readKeys, watchKeys, type DemoKeys } from "../demoKeys";
 import { Go } from "../Go";
 import { Icon, Tick } from "../icons";
 import { StartDemo } from "../StartDemo";
+import { LookPicker } from "./LookPicker";
 import { MOODS, SLEEPS } from "./MoodFace";
 import { painLine } from "./painNames";
 import { PatientGone } from "./PatientGone";
@@ -172,6 +173,8 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
           </div>
         )}
       </div>
+
+      <LookPicker />
 
       <button type="button" className="btn-main mt-2" disabled={busy || !going.length} onClick={() => setPage("look")}>
         Review and share

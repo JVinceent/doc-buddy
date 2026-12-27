@@ -13,6 +13,12 @@ export const addDays = (day: string, count: number) => new Date(Date.parse(day) 
 
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
+/** From 6 PM to 6 AM in the Philippines. */
+export function isNight(at = Date.now()): boolean {
+  const hour = Number(HOUR.format(at));
+  return hour >= 18 || hour < 6;
+}
+
 export function greeting(at: number): string {
   const hour = Number(HOUR.format(at));
   if (hour < 12) return "Good morning";

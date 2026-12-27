@@ -33,7 +33,7 @@
   /* Phones fill the strip behind the gesture bar with this colour, so it matches the bottom of the screen. */
   body:has(.paint) {
     /* The middle color of the paint. */
-    background: #aedbf4;
+    background: #bbe1f7;
   }
 
   body:has([data-ends-white]) {
@@ -68,7 +68,7 @@
   }
 }
 
-/* Behind the patient's screens: the paint texture at 45% strength over pale blue. Text straight on it is ink or dark blue, so it stays readable. */
+/* Behind the patient's screens: the paint texture at 35% strength over pale blue. Text straight on it is ink or dark blue, so it stays readable. */
 @utility paint {
   position: relative;
   isolation: isolate;
@@ -80,7 +80,7 @@
     inset: 0;
     z-index: -1;
     background: url("/paint.webp") center / cover;
-    opacity: 0.45;
+    opacity: 0.35;
     pointer-events: none;
   }
 }
@@ -239,4 +239,97 @@
   border-radius: 28px;
   background: #fff;
   padding: 24px 28px;
+}
+
+/*
+ * Mika's screens in dark mode. The names stay the same and only the colors change.
+ * These rules sit outside every layer, so they win over the class names on the page.
+ */
+[data-look="dark"] {
+  --color-page: #1b3355;
+  --color-pale: #3a5e92;
+  --color-press: #8bcbff;
+  --color-press-dark: #e3f1ff;
+  --color-done: #2fa567;
+  --color-ink: #eaf2fb;
+  --color-quiet: #c9d7e8;
+  --color-rest: #3f5a80;
+  --night: #091529;
+  --night-card: #294871;
+  --night-edge: #4a6fa5;
+  --night-menu: #12233f;
+  color: var(--color-ink);
+  color-scheme: dark;
+
+  .paint {
+    background: var(--night);
+
+    &::before {
+      opacity: 0.13;
+    }
+  }
+
+  /* Cards and round buttons: lighter than the background, with a thin edge. The little tail of a speech bubble has no edge. */
+  .bg-white:not([role="switch"] *) {
+    background: var(--night-card);
+  }
+
+  .bg-white:is([class*="rounded-["], .rounded-full, .btn-soft):not(.rotate-45, [role="switch"] *) {
+    box-shadow: inset 0 0 0 1.5px var(--night-edge);
+  }
+
+  .bg-white[class*="rounded-[28px]"] {
+    box-shadow:
+      inset 0 0 0 1.5px var(--night-edge),
+      0 14px 34px rgb(0 0 0 / 55%),
+      0 0 28px rgb(90 169 255 / 12%);
+  }
+
+  .bg-white[class*="rounded-t-"] {
+    box-shadow: inset 0 1.5px 0 var(--night-edge);
+  }
+
+  nav.bg-white {
+    background: var(--night-menu);
+    box-shadow: inset 0 1.5px 0 #2c4870;
+  }
+
+  /* The bar to the next visit. */
+  .h-3.bg-white {
+    background: var(--color-rest);
+    box-shadow: none;
+  }
+
+  /* Light blue buttons need dark words. */
+  .btn-main:not(:disabled, .bg-danger),
+  .bg-press:not(:disabled),
+  .bg-ink,
+  .bubble {
+    color: var(--night);
+  }
+
+  .text-danger {
+    color: #ffada6;
+  }
+
+  [role="switch"] .bg-press {
+    background: #2f86d6;
+  }
+
+  :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+/* The strip behind the gesture bar again. */
+body:has([data-look="dark"]) {
+  background: #091529;
+}
+
+body:has([data-look="dark"] [data-ends-white]) {
+  background: #294871;
+}
+
+body:has([data-look="dark"] nav[data-ends-white]) {
+  background: #12233f;
 }

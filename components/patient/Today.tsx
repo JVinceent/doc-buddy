@@ -235,7 +235,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
 
         <Visit visit={visit} />
         <div className="relative flex flex-col items-center pt-2 pb-1">
-          <Go href={`/p/${patientKey}/pain`} className="btn-text text-press-dark">
+          <Go href={`/p/${patientKey}/pain`} className="btn-soft mt-3 mb-2 bg-white px-6">
             Does anything hurt?
           </Go>
           <SampleMode on={sampleMode} className="-mt-2" />
