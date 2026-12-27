@@ -92,3 +92,22 @@ test("the doctor's Home shows today's visit, follows the consult, and opens only
   assert.ok((await page(doctorKey)).html.includes("Continue the consult"));
   assert.ok(!(await page(patientKey)).html.includes("Start consult"));
 });
+
+test("the doctor can open Mika's last 14 days at every step of the consult", async () => {
+  const { patientKey, doctorKey } = await (await fetch(`${SITE}/api/demo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
+  const post = (path, body) => fetch(SITE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const offered = async (when) => assert.ok((await (await fetch(`${SITE}/d/${doctorKey}`)).text()).includes("Mika’s last 14 days</button>"), when);
+  await offered("before the call");
+  await post(`/api/p/${patientKey}`, { action: "agree" });
+  await post(`/api/d/${doctorKey}`, { action: "agree" });
+  await offered("in the call");
+  for (let step = 0; step < 5; step += 1) await post(`/api/d/${doctorKey}`, { action: "next", step });
+  await post(`/api/d/${doctorKey}`, { action: "wrapUp" });
+  await offered("while Mika explains");
+  for (const part of ["medicine", "help", "visit"]) {
+    const { asking } = await (await fetch(`${SITE}/api/p/${patientKey}`)).json();
+    await post(`/api/p/${patientKey}`, { action: "answer", id: asking.id, text: "Opo" });
+    await post(`/api/d/${doctorKey}`, { action: "moveOn", part });
+  }
+  await offered("before approving");
+});

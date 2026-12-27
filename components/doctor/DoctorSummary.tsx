@@ -17,8 +17,19 @@ const when = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", 
 /** One page of what Mika agreed to share. The heading and the questions come from fixed rules, not from an AI. */
 export function DoctorSummary({ doctorKey, first, fromHome }: { doctorKey: string; first: DoctorView; fromHome: boolean }) {
   const { view, link } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
-  const [pointed, setPointed] = useState<string | null>(null);
   if (link === "gone") return <DoctorGone />;
+  return (
+    <SummaryScreen view={view}>
+      <Link href={`/d/${doctorKey}${fromHome ? "/home" : ""}`} className="btn-text mt-2 -ml-2">
+        {fromHome ? "Back to Home" : "Back"}
+      </Link>
+    </SummaryScreen>
+  );
+}
+
+/** The summary itself, on its own page or over the consult. `corner` takes the place of the visit's time at the top right. */
+export function SummaryScreen({ view, corner, children }: { view: DoctorView; corner?: React.ReactNode; children?: React.ReactNode }) {
+  const [pointed, setPointed] = useState<string | null>(null);
   const { shared, saved } = view;
   const urgent = shared?.pains?.filter((pain) => pain.urgent) ?? [];
   const others = shared?.pains?.filter((pain) => !pain.urgent) ?? [];
@@ -28,7 +39,7 @@ export function DoctorSummary({ doctorKey, first, fromHome }: { doctorKey: strin
   return (
     <DoctorScreen
       title={shared ? headline(days, shared) : "Mika has not shared any notes yet."}
-      about={shared ? `Mika, 20. ${shared.story ? "Today at 4:00 PM" : `Shared ${when.format(shared.at)}`}` : undefined}
+      about={corner ?? (shared ? `Mika, 20. ${shared.story ? "Today at 4:00 PM" : `Shared ${when.format(shared.at)}`}` : undefined)}
       lead={days.length ? (pointed ?? "The 14 days since the last visit") : undefined}
       sampleMode={view.sampleMode}
     >
@@ -55,9 +66,7 @@ export function DoctorSummary({ doctorKey, first, fromHome }: { doctorKey: strin
       <p className="mt-8 text-[15px] text-quiet">
         From Mika’s own answers, shared with permission. This is not a diagnosis.
       </p>
-      <Link href={`/d/${doctorKey}${fromHome ? "/home" : ""}`} className="btn-text mt-2 -ml-2">
-        {fromHome ? "Back to Home" : "Back"}
-      </Link>
+      {children}
     </DoctorScreen>
   );
 }

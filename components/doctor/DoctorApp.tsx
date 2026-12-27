@@ -11,13 +11,14 @@ import { DoctorReview } from "./DoctorReview";
 import { DoctorScreen } from "./DoctorScreen";
 import { PART_NAMES } from "./labels";
 import { AnsweredQuestions, SavedQuestions } from "./SavedQuestions";
+import { SummaryProvider } from "./SummaryProvider";
 
 export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: DoctorView }) {
   const { view, link, act } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
   if (link === "gone") return <DoctorGone />;
 
   return (
-    <>
+    <SummaryProvider view={view}>
       {view.stage === "agree" && <DoctorAgree view={view} doctorKey={doctorKey} agree={() => act("agree")} />}
       {view.stage === "call" && view.call && <DoctorCall view={view} call={view.call} act={act} />}
       {view.stage === "explain" && <DoctorExplain view={view} act={act} />}
@@ -58,7 +59,7 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
           The connection dropped. Trying again.
         </p>
       )}
-    </>
+    </SummaryProvider>
   );
 }
 
@@ -99,11 +100,6 @@ function DoctorAgree({ view, doctorKey, agree }: { view: DoctorView; doctorKey: 
           </button>
         )}
       </div>
-      {view.shared && (
-        <Link href={`/d/${doctorKey}/summary`} className="btn-text mt-4">
-          See Mika’s last 14 days
-        </Link>
-      )}
     </DoctorScreen>
   );
 }

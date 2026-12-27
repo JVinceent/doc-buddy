@@ -20,7 +20,7 @@ Some patients say "Opo" (yes) out of shyness when they have not understood, and 
 ## How it works
 
 1. **Agree.** The patient and the doctor both agree before Doc Buddy takes notes.
-2. **The doctor explains.** Doc Buddy writes the plan down on the doctor's page. The patient's phone only says "I'm listening", and she can type or say a question for the doctor.
+2. **The doctor explains.** Doc Buddy writes the plan down on the doctor's page. "Mika's last 14 days" stays at the top, so the doctor can open the summary at any point and talk about it. The patient's phone only says "I'm listening", and she can type or say a question for the doctor.
 3. **"Opo, Doc."** The doctor taps "Ask Mika to explain". Doc Buddy asks about the medicine, when to get help and the next visit, one at a time.
 4. **The mix-up shows at once.** The doctor sees her own words beside the patient's, with a line she could say to clear it up, and Doc Buddy asks again. A plain "Opo" never counts as an explanation. After the last part, the doctor reads the whole plan, edits it if needed and approves it.
 5. **After the call.** The patient gets her plan, which her phone can read aloud, Chat, a daily check-in for medicine, mood and sleep, and a drawing to mark where it hurts.

@@ -81,7 +81,7 @@ export function DoctorHome({ doctorKey, hello, first }: { doctorKey: string; hel
             <>
               <h3 className="text-[16px] font-semibold text-quiet">Her last 14 days</h3>
               <p className={`mt-1 text-[18px] ${urgent ? "font-semibold text-danger" : ""}`}>{headline(fortnight(shared), shared)}</p>
-              <Go href={`/d/${doctorKey}/summary?from=home`} className="btn-text mt-2 -ml-2">
+              <Go href={`/d/${doctorKey}/summary?from=home`} className="btn-soft mt-4">
                 See the full summary
               </Go>
             </>

@@ -1,7 +1,9 @@
+import { useId } from "react";
 import { Brand } from "../Brand";
 import { LookButtons } from "../LookButtons";
 import { SampleMode } from "../SampleMode";
 import { Steps } from "../Steps";
+import { SummaryButton } from "./SummaryProvider";
 
 type Props = {
   title: string;
@@ -16,14 +18,16 @@ type Props = {
 };
 
 export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sampleMode, step, children }: Props) {
+  const look = useId();
   return (
     <main lang="en" className="desk min-h-svh px-[clamp(20px,4vw,48px)] pt-8 pb-12">
       <div className="mx-auto max-w-[960px]">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <Brand large />
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <SampleMode on={sampleMode} />
             <div className="text-quiet">{about}</div>
+            <SummaryButton />
           </div>
         </header>
         {step !== undefined && (
@@ -41,10 +45,10 @@ export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sam
         )}
         {children}
         <footer className="mt-14 flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-          <p id="look" className="text-[15px] text-quiet">
+          <p id={look} className="text-[15px] text-quiet">
             Light or dark mode
           </p>
-          <LookButtons labelledBy="look" className="w-[260px] bg-white" />
+          <LookButtons labelledBy={look} className="w-[260px] bg-white" />
         </footer>
       </div>
     </main>
