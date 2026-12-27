@@ -4,7 +4,7 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
-Press "Log in" and choose Mika to open her day, or Dra. Cruz to start a consult on the doctor's side. "Get started" opens Mika's day after a sample sign-up screen and three tips. To play both sides of a consult as Mika, tap the Doc Buddy tab, then "Your doctor". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Start over" starts the story again. It is in "More", under the round button at the top left of Home.
+Press "Log in" twice to open Mika's day. Her email and password are already filled in. To start a consult on the doctor's side, change the email to `dra.cruz@example.com` and keep the password, which is `docbuddy` for both. "Get started" opens Mika's day after a sample sign-up screen and three tips. To play both sides of a consult as Mika, tap the Doc Buddy tab, then "Your doctor". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Start over" starts the story again. It is in "More", under the round button at the top left of Home.
 
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 
@@ -40,7 +40,7 @@ Some patients say "Opo" (yes) out of shyness when they have not understood, and 
 
 - **All health data is made up.** Mika and Dra. Cruz are not real people. Please do not enter real health information.
 - The video call is a set of captions from one sample consult. There is no live video, and Doc Buddy does not listen to a real call.
-- Log in and sign-up are samples. The name, email and password are already filled in and can't be changed. Nothing in them is checked, saved or sent.
+- Log in and sign-up are samples with no real accounts behind them. Log in only knows Mika and Dra. Cruz. It checks the email and password in the browser, and never sends or saves what is typed.
 - The demo starts with a made-up plan and medicine, as if Dra. Cruz had approved it at an earlier visit. A consult replaces it only after she approves the new plan.
 - The doctor's 14-day chart has only the days since the plan was approved from the patient. The earlier days are made up, and the chart says so. The heading above it also uses those days.
 - With no AI key, the app runs in sample mode and says so on the screen.
