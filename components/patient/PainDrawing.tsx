@@ -3,30 +3,25 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { needsHelpNow } from "@/lib/pain";
+import { SINCE, needsHelpNow } from "@/lib/pain";
 import type { Pain } from "@/lib/types";
+import { BodyFigure, SPOTS } from "../BodyFigure";
 import { DemoLabel } from "../DemoLabel";
 import { HelpButton, useHelp } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
-import { Mascot } from "../mascot/Mascot";
+import { AREA_NAMES, SINCE_NAMES } from "./painNames";
 import { PatientGone } from "./PatientGone";
 
 type Area = Pain["area"];
 
-/** Where each mark sits on the drawing: from the middle, from the top, and its size. */
-const SPOTS: { area: Exclude<Area, "whole">; name: string; x: number; y: number; size: number; label: string }[] = [
-  { area: "head", name: "Ulo", x: 0, y: 59, size: 56, label: "left-2 top-[50px]" },
-  { area: "arm", name: "Braso", x: -48, y: 237, size: 34, label: "left-2 top-[164px]" },
-  { area: "back", name: "Likod", x: 0, y: 235, size: 164, label: "left-2 top-[296px]" },
-  { area: "chest", name: "Dibdib", x: 0, y: 212, size: 44, label: "right-2 top-[136px]" },
-  { area: "belly", name: "Tiyan", x: 0, y: 269, size: 50, label: "right-2 top-[284px]" },
-  { area: "leg", name: "Binti", x: 0, y: 346, size: 46, label: "right-2 top-[344px]" },
-];
-const SINCE: { since: Pain["since"]; name: string }[] = [
-  { since: "now", name: "Ngayon lang" },
-  { since: "today", name: "Kanina" },
-  { since: "yesterday", name: "Kahapon" },
-  { since: "days", name: "Ilang araw na" },
+/** The name buttons beside the drawing. */
+const LABELS: [Area, string][] = [
+  ["head", "left-2 top-[50px]"],
+  ["arm", "left-2 top-[164px]"],
+  ["back", "left-2 top-[296px]"],
+  ["chest", "right-2 top-[136px]"],
+  ["belly", "right-2 top-[284px]"],
+  ["leg", "right-2 top-[344px]"],
 ];
 const SIGNS = ["Hirap akong huminga", "Hinimatay ako o parang hihimatayin", "Namamanhid o nanghihina ang kalahati ng katawan ko"];
 
@@ -94,7 +89,6 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
   if (gone) return <PatientGone />;
   const back = BACK[step];
   const first = step === "where";
-  const spot = SPOTS.find((one) => one.area === area);
   const round = "flex size-12 items-center justify-center rounded-full bg-white text-press-dark";
 
   return (
@@ -117,14 +111,12 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
       <div className={`relative mx-auto w-full max-w-[390px] flex-none ${first ? "mt-5 h-[400px]" : "mt-2 h-[290px] overflow-hidden"}`}>
         {/* While she answers, the drawing moves up so the mark stays in view above the card. */}
         <div onClick={first ? tap : undefined} className={`absolute inset-x-0 top-0 h-[381px] ${first ? "cursor-pointer" : area === "head" ? "" : "-translate-y-[95px]"}`}>
-          {!first && spot?.area === "back" && <Mark spot={spot} />}
-          <Mascot feeling={step === "saved" ? "happy" : first ? "welcome" : "listen"} viewBox="380 120 1288 1812" className="pointer-events-none absolute inset-0" />
-          {!first && spot && spot.area !== "back" && <Mark spot={spot} />}
+          <BodyFigure area={first ? null : area} feeling={step === "saved" ? "happy" : first ? "welcome" : "listen"} />
         </div>
         {first &&
-          SPOTS.map(({ area: place, name, label }) => (
-            <button key={place} type="button" onClick={() => choose(place)} className={`btn-soft absolute w-[72px] bg-white px-0 text-[15px] ${label}`}>
-              {name}
+          LABELS.map(([place, look]) => (
+            <button key={place} type="button" onClick={() => choose(place)} className={`btn-soft absolute w-[72px] bg-white px-0 text-[15px] ${look}`}>
+              {AREA_NAMES[place]}
             </button>
           ))}
       </div>
@@ -166,15 +158,15 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   {SINCE.map((one) => (
                     <button
-                      key={one.since}
+                      key={one}
                       type="button"
                       className="btn-soft min-h-14 rounded-[28px]"
                       onClick={() => {
-                        setSince(one.since);
+                        setSince(one);
                         setStep("signs");
                       }}
                     >
-                      {one.name}
+                      {SINCE_NAMES[one]}
                     </button>
                   ))}
                 </div>
@@ -217,9 +209,12 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                   <Tick />
                   <h1 className="text-[26px] leading-[1.24]">Nakasulat na.</h1>
                 </div>
-                <p className="mt-3 mb-5 text-[18px]">Kapag lumakas ang sakit, pindutin agad ang Tulong.</p>
+                <p className="mt-3 mb-5 text-[18px]">Makikita ito ni Doc kapag ibinahagi mo. Kapag lumakas ang sakit, pindutin agad ang Tulong.</p>
                 <Link href={home} className="btn-main mt-auto">
                   Okay
+                </Link>
+                <Link href={`/p/${patientKey}/share`} className="btn-text mt-1">
+                  Ibahagi kay Doc
                 </Link>
               </>
             )}
@@ -228,15 +223,5 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
         </section>
       )}
     </main>
-  );
-}
-
-function Mark({ spot: { x, y, size } }: { spot: (typeof SPOTS)[number] }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute rounded-full bg-danger/75"
-      style={{ width: size, height: size, left: `calc(50% + ${x - size / 2}px)`, top: y - size / 2 }}
-    />
   );
 }

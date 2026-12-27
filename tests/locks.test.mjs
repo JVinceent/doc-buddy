@@ -81,3 +81,48 @@ test("one side's key opens nothing on the other side", async () => {
   assert.ok(!(await c.mia()).text.includes(c.doctorKey));
   assert.ok(!(await c.doctor()).text.includes(c.patientKey));
 });
+
+test("Mia's notes wait for approval, and the doctor sees only what she shares", async () => {
+  const c = await newConsult();
+  const note = (page, body) => ask(`/api/p/${c.patientKey}/${page}`, body);
+  const pick = (on) => ({ doses: false, moods: false, pains: false, questions: false, ...on });
+  const pain = { area: "belly", level: 3, since: "today", signs: false };
+  for (const [page, body] of [["today", { mood: 2 }], ["pain", pain], ["share", pick({ moods: true })]]) {
+    assert.deepEqual(await note(page, body), WAITING);
+  }
+
+  await c.mia({ action: "agree" });
+  await c.doctor({ action: "agree" });
+  await c.doctor({ action: "skip" });
+  await c.doctor({ action: "wrapUp" });
+  for (let i = 0; i < 3; i += 1) await c.answer("Opo");
+  await c.doctor({ action: "approve" });
+
+  await note("today", { mood: 2, dose: "taken" });
+  await note("pain", pain);
+  await note("chat", { action: "save", text: "PRIVATE-QUESTION" });
+  const seen = async () => (await c.doctor()).text;
+  assert.match(await seen(), /"shared":null/);
+  assert.doesNotMatch(await seen(), /PRIVATE-QUESTION|belly/);
+
+  await note("share", pick({ moods: true }));
+  assert.deepEqual(JSON.parse(await seen()).shared.moods.map((one) => one.level), [2]);
+  assert.match(await seen(), /"doses":null,"moods":\[.*\],"pains":null,"questions":null/);
+  await note("share", pick({}));
+  assert.match(await seen(), /"shared":null/);
+});
+
+test("a strong or dangerous pain opens Help now and is not saved", async () => {
+  const c = await newConsult();
+  await c.mia({ action: "agree" });
+  await c.doctor({ action: "agree" });
+  await c.doctor({ action: "skip" });
+  await c.doctor({ action: "wrapUp" });
+  for (let i = 0; i < 3; i += 1) await c.answer("Opo");
+  await c.doctor({ action: "approve" });
+  const pain = async (body) => JSON.parse((await ask(`/api/p/${c.patientKey}/pain`, { area: "head", level: 2, since: "now", signs: false, ...body })).text).kind;
+  assert.equal(await pain({ area: "chest", level: 1 }), "help");
+  assert.equal(await pain({ level: 8 }), "help");
+  assert.equal(await pain({ signs: true }), "help");
+  assert.equal(await pain({}), "saved");
+});

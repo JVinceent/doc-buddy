@@ -147,9 +147,14 @@ export function Today({ patientKey, first, sampleMode }: Props) {
             <Tile name="Mood" value={mood ? MOODS[mood - 1] : null} open={() => setStep("mood")} />
           </section>
 
-          <Link href={`/p/${patientKey}/pain`} className="btn-soft min-h-14 rounded-[28px] bg-white">
-            May masakit ba sa ’yo?
-          </Link>
+          <div className="grid grid-cols-2 gap-3">
+            <Link href={`/p/${patientKey}/pain`} className="btn-soft min-h-14 rounded-[28px] bg-white px-3">
+              May masakit ba?
+            </Link>
+            <Link href={`/p/${patientKey}/share`} className="btn-soft min-h-14 rounded-[28px] bg-white px-3">
+              Ibahagi kay Doc
+            </Link>
+          </div>
 
           <div className="px-2 text-[16px]">
             <p className="wrap-anywhere">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type DoctorView, PARTS } from "@/lib/types";
 import { Tick } from "../icons";
 import { useLive } from "../useLive";
@@ -23,6 +24,14 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
       {view.stage === "review" && <DoctorReview view={view} draft={view.draft} act={act} />}
       {view.stage === "approved" && view.approved && (
         <DoctorScreen title="Approved. Mia has the plan." sampleMode={view.sampleMode}>
+          <section className="card mb-4 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
+            <p className="text-[18px]">{view.shared ? "Mia has shared her notes with you." : "Mia has not shared any notes yet."}</p>
+            {view.shared && (
+              <Link href={`/d/${doctorKey}/summary`} className="btn-main">
+                Open the summary
+              </Link>
+            )}
+          </section>
           <dl className="card flex flex-col gap-4 text-[18px]">
             {PARTS.map((part) => (
               <div key={part} className="wrap-anywhere">
