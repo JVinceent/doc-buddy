@@ -1,12 +1,15 @@
 import { notFound, redirect } from "next/navigation";
 import { approvedPlan } from "@/lib/consult";
 import { findConsult } from "@/lib/store";
+import type { Consult } from "@/lib/types";
 
-/** For My Plan and Chat: the approved copy, or back to the waiting page. */
-export async function approvedOrBack(key: string) {
+/** For every page after approval: the consult, or back to the waiting page. Server only. */
+export async function approvedConsult(key: string): Promise<Consult> {
   const consult = await findConsult("patient", key);
   if (!consult) notFound();
-  const approved = approvedPlan(consult);
-  if (!approved) redirect(`/p/${key}`);
-  return approved;
+  if (!approvedPlan(consult)) redirect(`/p/${key}`);
+  return consult;
 }
+
+/** The approved copy itself. */
+export const approvedOrBack = async (key: string) => approvedPlan(await approvedConsult(key))!;
