@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ShareChoice, Shared } from "@/lib/types";
-import { DemoLabel } from "../DemoLabel";
 import { HelpButton } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
 import { MOODS } from "./MoodFace";
@@ -117,7 +116,6 @@ export function Share({ patientKey, notes, before }: { patientKey: string; notes
           {step === "retry" && <p className="mt-3 px-2">Hindi ko pa naipadala. Pakisubukan ulit.</p>}
           {nothing && <p className="mt-3 px-2">Wala ka pang naisulat. Magsimula sa Ngayon.</p>}
         </div>
-        <DemoLabel className="mt-4 text-center" />
       </div>
     </main>
   );

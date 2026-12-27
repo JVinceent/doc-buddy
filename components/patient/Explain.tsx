@@ -20,7 +20,7 @@ export function Explain({ view, asking, act }: Props) {
   return (
     <PatientScreen
       sampleMode={view.sampleMode}
-      title={
+      start={
         asking.total > 1 ? (
           <span role="img" aria-label={`${asking.number} sa ${asking.total}`} className="flex w-[150px] gap-1.5">
             {Array.from({ length: asking.total }, (_, i) => (

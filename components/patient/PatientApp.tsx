@@ -9,7 +9,7 @@ import { Agree } from "./Agree";
 import { Call } from "./Call";
 import { Explain } from "./Explain";
 import { PatientGone } from "./PatientGone";
-import { PatientScreen } from "./PatientScreen";
+import { Name, PatientScreen } from "./PatientScreen";
 
 export function PatientApp({ patientKey, first }: { patientKey: string; first: PatientView }) {
   const live = useLive<PatientView>(`/api/p/${patientKey}`, first);
@@ -41,14 +41,14 @@ function Screen({ view, act }: Pick<ReturnType<typeof useLive<PatientView>>, "vi
   if (view.stage === "explain" && view.asking) return <Explain view={view} asking={view.asking} act={act} />;
   if (view.stage === "approved") {
     return (
-      <PatientScreen title="Doc Buddy" feeling="happy" sampleMode={view.sampleMode}>
+      <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
         <h2 className="text-[26px] leading-[1.24]">Ayos, Mia!</h2>
         <p className="mt-2 text-[18px]">Inaprubahan na ni Dra. Cruz ang plano mo.</p>
       </PatientScreen>
     );
   }
   return (
-    <PatientScreen title="Doc Buddy" feeling="happy" sampleMode={view.sampleMode}>
+    <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
       <h2 className="text-[26px] leading-[1.24]">Salamat, nasulat ko na.</h2>
       <p className="mt-2 mb-4 text-[18px]" role="status">
         Tinitingnan na ni Doc ang plano mo. Dito ka lang muna, Mia.

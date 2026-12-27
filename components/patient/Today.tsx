@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { TodayView } from "@/lib/types";
-import { DemoLabel } from "../DemoLabel";
 import { HelpButton, QuietHelp } from "../help/HelpProvider";
 import { Tick } from "../icons";
 import { Mascot } from "../mascot/Mascot";
+import { SampleMode } from "../SampleMode";
 import { MOODS, MoodFace } from "./MoodFace";
 import { PatientGone } from "./PatientGone";
 import { PatientNav } from "./PatientNav";
@@ -162,7 +162,7 @@ export function Today({ patientKey, first, sampleMode }: Props) {
             </p>
             <p className="mt-2 text-quiet">Dito lang sa page ang paalalang ito. Hindi ako nagpapadala ng notification.</p>
           </div>
-          <DemoLabel sampleMode={sampleMode} className="px-2" />
+          <SampleMode on={sampleMode} className="px-2" />
         </div>
       </main>
       <div className="sticky bottom-0 z-10">

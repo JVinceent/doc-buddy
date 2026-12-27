@@ -61,7 +61,7 @@ export function HelpButton() {
         event.preventDefault();
         show();
       }}
-      className="btn-soft gap-2 bg-white px-[18px] text-[15px]"
+      className="btn-soft min-h-11 flex-none gap-2 rounded-[22px] bg-white px-[18px] text-[15px] whitespace-nowrap"
     >
       <Icon name="help" />
       Tulong

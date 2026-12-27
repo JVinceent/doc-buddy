@@ -1,7 +1,7 @@
 import type { Approved } from "@/lib/types";
-import { DemoLabel } from "../DemoLabel";
 import { HelpButton } from "../help/HelpProvider";
 import { Icon } from "../icons";
+import { SampleMode } from "../SampleMode";
 import { Face, PatientNav } from "./PatientNav";
 
 const when = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
@@ -55,7 +55,7 @@ export function MyPlan({ patientKey, approved, sampleMode }: { patientKey: strin
           <p className="px-2 text-[16px]">
             Inaprubahan ni {by}, {when.format(at)}
           </p>
-          <DemoLabel sampleMode={sampleMode} className="px-2" />
+          <SampleMode on={sampleMode} className="px-2" />
         </div>
       </main>
       <div className="sticky bottom-0 z-10">

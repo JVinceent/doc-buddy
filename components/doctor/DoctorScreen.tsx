@@ -1,5 +1,5 @@
 import { Brand } from "../Brand";
-import { DemoLabel } from "../DemoLabel";
+import { SampleMode } from "../SampleMode";
 
 export function DoctorScreen({ title, sampleMode, children }: { title: string; sampleMode?: boolean; children: React.ReactNode }) {
   return (
@@ -9,7 +9,7 @@ export function DoctorScreen({ title, sampleMode, children }: { title: string; s
           <Brand />
           <div className="text-right">
             <p className="text-quiet">Consult with Mia, 20</p>
-            <DemoLabel sampleMode={sampleMode} />
+            <SampleMode on={sampleMode} />
           </div>
         </header>
         <h1 className="mt-8 mb-6 text-[clamp(26px,3.4vw,36px)] leading-[1.2] tracking-[-0.015em]" aria-live="polite">

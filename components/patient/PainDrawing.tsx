@@ -6,7 +6,6 @@ import { useState } from "react";
 import { SIGNS, SINCE, needsHelpNow } from "@/lib/pain";
 import type { Pain } from "@/lib/types";
 import { BodyFigure, SPOTS } from "../BodyFigure";
-import { DemoLabel } from "../DemoLabel";
 import { HelpButton, useHelp } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
 import { AREA_NAMES, SIGN_NAMES, SINCE_NAMES } from "./painNames";
@@ -151,7 +150,6 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
           <button type="button" className="btn-text text-press-dark" onClick={() => choose("whole")}>
             Buong katawan
           </button>
-          <DemoLabel />
         </div>
       ) : (
         <section aria-live="polite" className="relative flex flex-1 rounded-t-[32px] bg-white">
@@ -259,7 +257,6 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                 </Link>
               </>
             )}
-            <DemoLabel className="mt-3 text-center" />
           </div>
         </section>
       )}

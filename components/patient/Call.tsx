@@ -19,11 +19,11 @@ export function Call({ view, call, act }: Props) {
   return (
     <PatientScreen
       sampleMode={view.sampleMode}
-      title={
-        <>
+      start={
+        <h1 className="ml-1 flex items-center gap-2.5 text-[20px] leading-tight">
           <span aria-hidden="true" className={`size-2.5 rounded-full ${call.paused ? "bg-rest" : "bg-done"}`} />
           <span aria-live="polite">{call.paused ? "Naka-pause ako" : "Nakikinig ako"}</span>
-        </>
+        </h1>
       }
       scene={
         <div className="relative mx-auto mt-3 flex min-h-[190px] w-full max-w-[480px] flex-1 flex-col px-4">

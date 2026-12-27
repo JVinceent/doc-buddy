@@ -3,7 +3,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { type Side, turnOf } from "@/lib/turn";
 import type { DoctorView } from "@/lib/types";
-import { DemoLabel } from "./DemoLabel";
 import { type DemoKeys, readKeys, watchKeys } from "./demoKeys";
 import { StartDemo } from "./StartDemo";
 import { useLive } from "./useLive";
@@ -90,13 +89,10 @@ function Switch({ doctorKey, side, pick, alone }: { doctorKey: string; side: Sid
         {turn && turn !== side ? `Si ${NAMES[turn]} naman` : ""}
       </p>
       <div className="flex items-center justify-between gap-2">
-        <DemoLabel className="text-[12px]! max-[340px]:hidden" />
-        <div className="flex gap-1">
-          <a href={alone} target="_blank" rel="noopener" className="btn-text text-[13px]!">
-            Buksan mag-isa
-          </a>
-          <StartDemo label="Ulitin" className="btn-text text-[13px]!" />
-        </div>
+        <a href={alone} target="_blank" rel="noopener" className="btn-text min-h-11! text-[14px]!">
+          Buksan mag-isa
+        </a>
+        <StartDemo label="Ulitin" className="btn-text min-h-11! text-[14px]!" />
       </div>
     </div>
   );

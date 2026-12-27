@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 import type { DocBuddy } from "./doc-buddy.js";
 
-export type Feeling = "welcome" | "listen" | "happy";
+/** "sad" is only for strong pain. */
+export type Feeling = "welcome" | "listen" | "happy" | "sad";
 
 type Props = {
   feeling?: Feeling;

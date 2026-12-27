@@ -6,10 +6,10 @@ import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import { type Danger, dangerIn } from "@/lib/safety";
 import type { ChatReply } from "@/lib/types";
-import { DemoLabel } from "../DemoLabel";
 import { HelpButton, useHelp } from "../help/HelpProvider";
 import { Icon } from "../icons";
 import { type Feeling, Mascot } from "../mascot/Mascot";
+import { SampleMode } from "../SampleMode";
 import { PatientGone } from "./PatientGone";
 import { PatientNav } from "./PatientNav";
 import { VoiceButton } from "./VoiceButton";
@@ -185,7 +185,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
                 }}
               />
             )}
-            <DemoLabel sampleMode={sampleMode} className="mt-1 text-center" />
+            <SampleMode on={sampleMode} className="mt-1 text-center" />
           </div>
         </section>
       </main>

@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import { DemoLabel } from "../DemoLabel";
 import { Icon } from "../icons";
 import { Mascot } from "../mascot/Mascot";
 
@@ -59,7 +58,6 @@ export function HelpNow({ body = false, close, done }: { body?: boolean; close: 
             </Fragment>
           ))}
           {done}
-          <DemoLabel className="text-center" />
         </div>
       </div>
     </div>
