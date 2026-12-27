@@ -209,6 +209,10 @@ const NOT_READY =
 const NO_ANSWER_NOW =
   "I can’t answer right now, so I won’t guess. Check Plan, or I can save your question for Dra. Cruz. If you’re feeling very low right now, tap Help.";
 
+/** Only "uhmm", "ok", "hi" or "salamat po", with no question in it. */
+const SMALL_TALK =
+  /^(?:(?:u+h*m*|h+m+|a+h+|o+h+|o+k+(?:ay|ie)?|k|sige|hi+|hello+|hey+|oo|opo|po|yes|yep|yeah|thanks|thank you|ty|(?:maraming )?salamat|(?:ha){2,}h?)(?: |$))+$/;
+
 /** Doc Buddy quotes the approved text word for word, so she can never disagree with it. */
 function quote({ plan, by }: Approved, part: Part, stopping: boolean): ChatReply {
   // Said out loud only while the approved text still says it.
@@ -250,6 +254,7 @@ If she asks whether she may stop the medicine and the plan talks about stopping,
 
 /** Answers from the approved copy only. The AI picks where to look, and never writes the answer. */
 export async function answerFromPlan(approved: Approved, text: string, spend: Spend): Promise<ChatReply> {
+  if (SMALL_TALK.test(plain(text))) return { kind: "here", says: "Take your time. I’m here." };
   if (sampleMode()) return sampleAnswer(approved, text) ?? save(NOT_READY);
 
   const { plan, asked, by } = approved;

@@ -9,6 +9,7 @@ import { readKeys, watchKeys, type DemoKeys } from "../demoKeys";
 import { Go } from "../Go";
 import { Icon, Tick } from "../icons";
 import { StartDemo } from "../StartDemo";
+import { forgetChat } from "./keptChat";
 import { LookPicker } from "./LookPicker";
 import { MOODS, SLEEPS } from "./MoodFace";
 import { painLine } from "./painNames";
@@ -74,6 +75,7 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
 
   async function erase() {
     if (!(await save({ erase: true }))) return;
+    forgetChat();
     setSure(false);
     setNote("Your notes are erased. Your plan is still here.");
   }

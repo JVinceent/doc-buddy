@@ -246,4 +246,6 @@ export type ChatReply =
   | { kind: "help"; about: Danger }
   | { kind: "plan"; says: string; source: { label: string; text: string }; sample: boolean }
   | { kind: "not-covered"; says: string }
+  /** Nothing was asked, so there is nothing to look up or save. */
+  | { kind: "here"; says: string }
   | { kind: "saved"; says: string };

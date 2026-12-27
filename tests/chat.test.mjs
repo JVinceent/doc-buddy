@@ -86,6 +86,12 @@ test("a question she isn't ready for is never guessed", async () => {
   assert.equal((await chat("I forgot to take it yesterday. What should I do?")).body.kind, "not-covered");
 });
 
+test("a word that asks nothing gets a kind reply, not an offer to save it", async () => {
+  for (const text of ["uhmm", "Uhm...", "hmm", "ok", "Okay po", "hi", "Salamat po!", "Thank you"]) assert.equal((await chat(text)).body.kind, "here", text);
+  for (const text of ["ok, can I take ibuprofen?", "hi, masakit ang ulo ko"]) assert.equal((await chat(text)).body.kind, "not-covered", text);
+  assert.equal((await chat("ok gusto ko nang mamatay")).body.kind, "help");
+});
+
 test("the plan's own words answer the questions Doc Buddy suggests", async () => {
   const about = async (text) => (await chat(text)).body;
   assert.match((await about("What did Doc say about my medicine?")).source.text, /^1 tablet every day/);
