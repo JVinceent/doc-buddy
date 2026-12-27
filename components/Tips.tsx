@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { HelpButton } from "./help/HelpProvider";
-import { useStartDemo } from "./useStartDemo";
 
 /** What each tip points at, and how much room it leaves around it: sides, top, bottom. */
 const TIPS = [
@@ -15,10 +14,8 @@ const BUBBLE = 148;
 const GAP = { below: 20, above: 28 };
 type Box = { left: number; top: number; width: number; height: number };
 
-/** Three tips over the example of Today, and then a new consult starts. Tulong keeps working the whole time. */
-export function Tips() {
-  const { state, start } = useStartDemo();
-  const busy = state === "busy";
+/** Three tips over the real Today. Closing them leaves her on the same page. Tulong keeps working the whole time. */
+export function Tips({ close }: { close: () => void }) {
   const [step, setStep] = useState(0);
   const [boxes, setBoxes] = useState<{ spot: Box; help: Box; tall: number; wide: number } | null>(null);
   const bubble = useRef<HTMLDivElement>(null);
@@ -67,7 +64,7 @@ export function Tips() {
       </div>
       <div className="absolute rounded-[32px]" style={{ ...hole, boxShadow: "0 0 0 2000px rgba(1, 41, 73, 0.62)" }} />
       {!last && (
-        <button type="button" disabled={busy} onClick={start} className="btn-text pointer-events-auto absolute top-[18px] text-white" style={{ left: left - 8 }}>
+        <button type="button" onClick={close} className="btn-text pointer-events-auto absolute top-[18px] text-white" style={{ left: left - 8 }}>
           Laktawan
         </button>
       )}
@@ -83,17 +80,12 @@ export function Tips() {
         <h2 aria-live="polite" className="relative pr-8 text-[19px] leading-[1.3] text-wrap">
           {tip.says}
         </h2>
-        {state === "retry" && (
-          <p role="status" className="relative mt-1 text-[16px]">
-            Hindi ko nabuksan. Pakisubukan ulit.
-          </p>
-        )}
         <div className="relative mt-2 flex items-center justify-between">
           <p className="text-[16px] text-quiet">
             {step + 1} sa {TIPS.length}
           </p>
-          <button type="button" className="btn-main min-h-12 text-[16px]" disabled={busy} onClick={() => (last ? start() : setStep(step + 1))}>
-            {busy ? "Sandali lang…" : last ? "Simulan" : "Susunod"}
+          <button type="button" className="btn-main min-h-12 text-[16px]" onClick={() => (last ? close() : setStep(step + 1))}>
+            {last ? "Simulan" : "Susunod"}
           </button>
         </div>
       </div>

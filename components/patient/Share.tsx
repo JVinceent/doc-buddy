@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { shareable } from "@/lib/care";
 import { shortDay } from "@/lib/day";
 import type { ShareChoice } from "@/lib/types";
+import { readKeys, watchKeys, type DemoKeys } from "../demoKeys";
 import { Icon, Tick } from "../icons";
+import { StartDemo } from "../StartDemo";
 import { MOODS, SLEEPS } from "./MoodFace";
 import { painLine } from "./painNames";
 import { PatientGone } from "./PatientGone";
@@ -28,6 +30,8 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
   const [more, setMore] = useState(false);
   const [sure, setSure] = useState(false);
   const [gone, setGone] = useState(false);
+  // Only the tab that started the demo holds the doctor's key.
+  const keys = JSON.parse(useSyncExternalStore(watchKeys, readKeys, () => null) ?? "null") as DemoKeys | null;
 
   const groups: { kind: keyof ShareChoice; name: string; lines: string[] }[] = [
     { kind: "doses", name: "Gamot", lines: notes.doses.map((one) => `${shortDay(one.day)}: ${one.taken ? "Nainom na" : "Mamaya pa"}`) },
@@ -157,6 +161,14 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
                 Burahin ang mga sulat ko
               </button>
             )}
+            <div className="flex flex-col items-start">
+              {keys?.patientKey === patientKey && (
+                <Link href={`/d/${keys.doctorKey}/summary`} className="btn-text px-0">
+                  Buksan ang page ni Dra. Cruz
+                </Link>
+              )}
+              <StartDemo label="Ulitin" className="btn-text px-0" />
+            </div>
           </div>
         )}
       </div>

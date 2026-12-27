@@ -4,7 +4,7 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
-Press "Subukan ang demo" to play both sides of the consult. "Magsimula" does the same after a sample sign-up screen and three tips. A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is.
+Press "Subukan ang demo" to open Mika's day. "Magsimula" does the same after a sample sign-up screen and three tips. To play both sides of a consult, tap the Doc Buddy tab, then "Ang doktor mo". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Ulitin" starts the story again. It is in "Iba pa", under the round button at the top left of Ngayon.
 
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 
@@ -28,7 +28,7 @@ Some patients say "Opo" out of shyness when they have not understood, and then h
 
 ### Safety rules in the code
 
-- The server sends the patient no plan until the doctor approves it.
+- The server sends the patient no plan until the doctor approves it. During a new consult she still has her earlier approved plan, and nothing from the new one.
 - The patient and the doctor have separate random keys, and one key does not open the other side.
 - Fixed rules look for danger words before Chat sends anything to the AI: self-harm, chest pain, trouble breathing and fainting. A match opens Help now, and the message is not sent to the AI.
 - For chest pain, trouble breathing or fainting, Help now shows 911 and the nearest ER first, with the crisis lines below.
@@ -41,7 +41,7 @@ Some patients say "Opo" out of shyness when they have not understood, and then h
 - **All health data is made up.** Mika and Dra. Cruz are not real people. Please do not enter real health information.
 - The video call is a set of captions from one sample consult. There is no live video, and Doc Buddy does not listen to a real call.
 - Sign-up is a sample. The name is already filled in, and nothing is saved or sent.
-- The Today screen behind the tips is a fixed example with a made-up medicine. The real one shows only what the doctor approved.
+- The demo starts with a made-up plan and medicine, as if Dra. Cruz had approved it at an earlier visit. A consult replaces it only after she approves the new plan.
 - The doctor's 14-day chart has only the days since the plan was approved from the patient. The earlier days are made up, and the chart says so. The heading above it also uses those days.
 - With no AI key, the app runs in sample mode and says so on the screen.
 
@@ -84,7 +84,7 @@ Open http://localhost:3000. This works without any account, in sample mode.
 - Consults cannot be opened after one day. They are deleted the next time someone starts a demo.
 - Reminders appear inside the page only. There are no notifications.
 - Reading the plan aloud uses the phone's own voice. A device without a Filipino voice may read it with another accent, or say that it has no voice.
-- Each consult has a limit of 15 AI calls, and the free AI service has its own daily limit.
+- Each demo has a limit of 25 AI calls, and the free AI service has its own daily limit.
 
 ## License
 

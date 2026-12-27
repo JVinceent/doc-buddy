@@ -1,4 +1,4 @@
-import type { Line, Part } from "./types";
+import type { Approved, Line, Part } from "./types";
 
 /**
  * A made-up consult. Mika and Dra. Cruz are not real people.
@@ -45,6 +45,19 @@ export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
     line: 6,
   },
   visit: { text: "Video call ulit kay Dra. Cruz pagkalipas ng dalawang linggo.", line: 7 },
+};
+
+/** The demo's made-up plan from an earlier visit, so Today, Plano and Chat work before the consult. */
+export const EARLIER_PLAN: Approved = {
+  plan: {
+    medicine: "Sertraline 50 mg, 1 tableta tuwing umaga, pagkatapos mag-almusal. Ituloy kahit okay ka na.",
+    help: "Humingi agad ng tulong kung naiisip mong saktan ang sarili mo, sobrang balisa ka o hindi mapakali, o ilang gabi ka nang halos walang tulog.",
+    visit: "Miyerkules, Dec 23, 4:00 PM, online.",
+  },
+  asked: [],
+  by: "Dra. Cruz",
+  at: Date.parse("2026-12-09T16:00:00+08:00"),
+  story: { day: 5, hello: "Magandang umaga", medicine: "Sertraline 50 mg, 1 tableta, pagkatapos mag-almusal" },
 };
 
 const FIRST_TRY = "Isa po araw-araw, pagkatapos ng almusal. Tapos ititigil ko po pag okay na ako?";

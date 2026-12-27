@@ -7,9 +7,9 @@ import { Back } from "./Back";
 import { PatientScreen } from "./PatientScreen";
 
 const CLOSE = "528 -38 1051 1186";
-const back = <Back href="/" leave />;
 
-export function Agree({ view, act }: { view: PatientView; act: Live<PatientView>["act"] }) {
+export function Agree({ patientKey, view, act }: { patientKey: string; view: PatientView; act: Live<PatientView>["act"] }) {
+  const back = <Back href={view.hasPlan ? `/p/${patientKey}/talk` : "/"} leave />;
   if (view.patientAgreed === false) {
     return (
       <PatientScreen start={back} viewBox={CLOSE}>

@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type Side, turnOf } from "@/lib/turn";
 import type { DoctorView } from "@/lib/types";
 import { type DemoKeys, readKeys, watchKeys } from "./demoKeys";
 import { StartDemo } from "./StartDemo";
 import { useLive } from "./useLive";
 
-/** Laptop: both sides next to each other. Phone: one side at a time, with a switch on top. */
+/** The consult, from the first question until approval. Laptop: both sides next to each other. Phone: one side at a time, with a switch on top. */
 export function DemoView() {
   const saved = useSyncExternalStore(watchKeys, readKeys, () => undefined);
   if (saved === undefined) return null;
@@ -29,12 +30,28 @@ function BothSides({ keys }: { keys: DemoKeys }) {
   const small = useSyncExternalStore(watchWidth, isSmall, () => false);
   const mia = `/p/${keys.patientKey}`;
   const doctor = `/d/${keys.doctorKey}`;
+  const { view } = useLive<DoctorView | typeof NOTHING_YET>(`/api/d/${keys.doctorKey}`, NOTHING_YET);
+  const { stage } = view;
+  const router = useRouter();
+  const wasOpen = useRef(false);
+
+  // The consult ends here. Mika goes back to her Today, after a moment to see that the plan was approved.
+  useEffect(() => {
+    if (!stage) return;
+    if (stage !== "approved") {
+      wasOpen.current = true;
+      return;
+    }
+    const timer = setTimeout(() => router.replace(`${mia}/today`), wasOpen.current ? 2500 : 0);
+    return () => clearTimeout(timer);
+  }, [stage, mia, router]);
+
   // On a phone the side out of sight is only hidden, so it keeps its place and anything typed.
   const place = (own: Side) => `max-lg:absolute max-lg:inset-0 ${side === own ? "" : "max-lg:invisible"}`;
 
   return (
     <div className="max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:z-10 max-lg:flex max-lg:h-dvh max-lg:flex-col max-lg:bg-page lg:mt-4">
-      {small && <Switch doctorKey={keys.doctorKey} side={side} pick={setSide} alone={side === "mia" ? mia : doctor} />}
+      {small && stage && stage !== "approved" && <Switch turn={turnOf(view)} side={side} pick={setSide} alone={side === "mia" ? mia : doctor} />}
       <div className="relative min-h-0 flex-1 lg:flex lg:gap-6">
         <section aria-label="Mika's phone" className={`lg:w-[376px] lg:flex-none ${place("mia")}`}>
           <SideTitle name="Mika" href={mia} />
@@ -63,9 +80,7 @@ const NAMES: Record<Side, string> = { mia: "Mika", doctor: "Dra. Cruz" };
 const NOTHING_YET: { stage?: undefined; nextInMs: null } = { nextInMs: null };
 
 /** Two buttons, and a dot on the side the story is waiting for. */
-function Switch({ doctorKey, side, pick, alone }: { doctorKey: string; side: Side; pick: (side: Side) => void; alone: string }) {
-  const { view } = useLive<DoctorView | typeof NOTHING_YET>(`/api/d/${doctorKey}`, NOTHING_YET);
-  const turn = view.stage ? turnOf(view) : null;
+function Switch({ turn, side, pick, alone }: { turn: Side | null; side: Side; pick: (side: Side) => void; alone: string }) {
   return (
     <div className="flex-none bg-white px-3 pt-2">
       <div role="group" aria-label="Sino ka sa demo?" className="flex gap-1 rounded-[26px] bg-page p-1">

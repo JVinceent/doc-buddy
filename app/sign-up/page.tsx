@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Back } from "@/components/patient/Back";
 import { PatientScreen } from "@/components/patient/PatientScreen";
+import { StartDemo } from "@/components/StartDemo";
 
 export const metadata: Metadata = { title: "Magsimula" };
 
-/** A sample only. The name can't be changed, and nothing here is saved or sent. */
+/** A sample only. The name can't be changed, and nothing here is saved or sent. Mika's Today opens next, with three tips over it. */
 export default function SignUp() {
   return (
     <PatientScreen start={<Back href="/" />} end={null} sheet={444}>
@@ -17,9 +17,7 @@ export default function SignUp() {
       </p>
       <p className="mt-2.5 ml-1 text-[16px] text-quiet">Palayaw lang, sapat na.</p>
       <div className="mt-auto pt-6 pb-1">
-        <Link href="/tips" className="btn-main">
-          Susunod
-        </Link>
+        <StartDemo label="Susunod" tips />
       </div>
     </PatientScreen>
   );

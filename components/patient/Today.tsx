@@ -9,6 +9,7 @@ import { HelpButton, QuietHelp } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
 import { Mascot } from "../mascot/Mascot";
 import { SampleMode } from "../SampleMode";
+import { Tips } from "../Tips";
 import { MOODS, MoodFace, SLEEPS } from "./MoodFace";
 import { PatientGone } from "./PatientGone";
 import { PatientNav } from "./PatientNav";
@@ -25,16 +26,23 @@ function nextStep({ dose, mood, sleep, remind }: TodayView): Step {
   return "done";
 }
 
-type Props = { patientKey: string; first: TodayView; sampleMode: boolean };
+type Props = { patientKey: string; first: TodayView; tips: boolean; sampleMode: boolean };
 
 /** The medicine, then one tap each for her mood and sleep. She is never scolded for a dose she has not taken. */
-export function Today({ patientKey, first, sampleMode }: Props) {
+export function Today({ patientKey, first, tips, sampleMode }: Props) {
   const router = useRouter();
   const [view, setView] = useState(first);
   const [step, setStep] = useState<Step>(nextStep(first));
   const [busy, setBusy] = useState(false);
   const [lost, setLost] = useState(false);
   const [gone, setGone] = useState(false);
+  const [tipping, setTipping] = useState(tips);
+
+  function closeTips() {
+    setTipping(false);
+    // So the tips stay closed when she opens this page again.
+    window.history.replaceState(null, "", window.location.pathname);
+  }
 
   async function note(what: { dose?: "taken" | "later" | null; mood?: number; sleep?: number }) {
     if (busy) return;
@@ -66,8 +74,8 @@ export function Today({ patientKey, first, sampleMode }: Props) {
   const heavy = mood !== null && mood <= 2;
   const noted = dose !== null || mood !== null || sleep !== null;
 
-  return (
-    <div className="paint flex min-h-svh flex-col overflow-clip">
+  const page = (
+    <div inert={tipping} className="paint flex min-h-svh flex-col overflow-clip">
       <main className="mx-auto w-full max-w-[480px] flex-1">
         <div className="relative h-[232px]">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[240px] overflow-hidden">
@@ -81,11 +89,13 @@ export function Today({ patientKey, first, sampleMode }: Props) {
             <Link
               href={`/p/${patientKey}/share`}
               aria-label="Privacy at mga paalala"
-              className="flex size-11 items-center justify-center rounded-full bg-white text-press-dark"
+              className={`flex size-11 items-center justify-center rounded-full bg-white text-press-dark ${tipping ? "invisible" : ""}`}
             >
               <Icon name="user" size={22} />
             </Link>
-            <HelpButton />
+            <span data-tip="help">
+              <HelpButton />
+            </span>
           </header>
           <h1 className="relative mt-6 ml-6 w-[190px] text-[26px] leading-[1.24] tracking-[-0.01em]">{view.hello}</h1>
         </div>
@@ -94,13 +104,13 @@ export function Today({ patientKey, first, sampleMode }: Props) {
           <section aria-live="polite" className="flex min-h-[256px] flex-col rounded-[28px] bg-white p-6">
             {step === "dose" && !taken && (
               <>
-                <p className="text-[16px] text-quiet">{dose ? "Okay lang. Nandito ito kapag ready ka na." : "Gamot mo ngayon"}</p>
+                <p className="text-[16px] text-quiet">{dose ? "Okay lang. Nandito ito kapag ready ka na." : "Gamot ngayong umaga"}</p>
                 <Medicine text={view.medicine} />
-                <div className="mt-auto">
-                  <button type="button" className="btn-main w-full" disabled={busy} onClick={() => note({ dose: "taken" })}>
+                <div data-tip="dose" className="mt-auto -mb-3.5 flex flex-col gap-0.5">
+                  <button type="button" className="btn-main" disabled={busy} onClick={() => note({ dose: "taken" })}>
                     Nainom ko na
                   </button>
-                  <button type="button" className="btn-text -mb-3.5 w-full" disabled={busy} onClick={() => note({ dose: "later" })}>
+                  <button type="button" className="btn-text min-h-11!" disabled={busy} onClick={() => note({ dose: "later" })}>
                     Mamaya pa
                   </button>
                 </div>
@@ -206,7 +216,7 @@ export function Today({ patientKey, first, sampleMode }: Props) {
             <p>
               Ika-{dayNumber} araw{back && ` sa ${DAYS}`}
             </p>
-            <p>{back ? `Balik kay Doc: mga ${back}` : "Balik kay Doc: nasa Plano"}</p>
+            <p>{back ? `Balik kay Doc: ${back}` : "Balik kay Doc: nasa Plano"}</p>
           </div>
           {back && (
             <div aria-hidden="true" className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-white">
@@ -225,6 +235,12 @@ export function Today({ patientKey, first, sampleMode }: Props) {
         <PatientNav patientKey={patientKey} on="today" />
       </div>
     </div>
+  );
+  return (
+    <>
+      {page}
+      {tipping && <Tips close={closeTips} />}
+    </>
   );
 }
 

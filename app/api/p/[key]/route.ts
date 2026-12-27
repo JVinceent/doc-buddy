@@ -7,6 +7,7 @@ import type { Consult } from "@/lib/types";
 import { checkRound } from "@/lib/work";
 
 const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
+  start: (c) => patientCan.start(c),
   agree: (c, now) => patientCan.agree(c, now),
   decline: (c) => patientCan.decline(c),
   pause: (c, now) => patientCan.pause(c, now),

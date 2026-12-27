@@ -54,6 +54,8 @@ export type Approved = {
   asked: { question: string; answer: string }[];
   by: string;
   at: number;
+  /** Only on the demo's made-up earlier plan: how the story opens on Today. */
+  story?: { day: number; hello: string; medicine: string };
 };
 
 /** Mika's own notes for one day. Nothing here is a score. */
@@ -110,7 +112,7 @@ export type TodayView = {
   sleep: number | null;
   /** Days since the plan was approved, counting that day as 1. */
   dayNumber: number;
-  /** About when the next visit is. null when the plan does not say "two weeks". */
+  /** "Dec 23", or "mga Dec 23" when the plan only says two weeks. null when it says neither. */
   back: string | null;
   remind: Reminders;
 };
@@ -146,6 +148,8 @@ export type Consult = {
   /** What the doctor said to start this round. */
   repeated: string | null;
   approved: Approved | null;
+  /** The plan Mika already had when this consult began. She keeps it while the new one waits for the doctor. */
+  earlier?: Approved | null;
 
   /** What Mika notes down after the call. */
   days: Day[];
@@ -187,6 +191,8 @@ export type PatientView = {
   savedQuestion: string | null;
   /** Show the quiet "do you need help now?" button. */
   offerHelp: Danger | null;
+  /** She has an approved plan already, so she can leave the consult and go back to her pages. */
+  hasPlan: boolean;
   /** Milliseconds until the next caption, so both sides ask at the same moment. */
   nextInMs: number | null;
 };

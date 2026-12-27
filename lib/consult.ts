@@ -30,11 +30,11 @@ const ANSWER_HOLD = 5000;
 
 const MAX_QUESTIONS = 100;
 
-/** AI calls for one consult: at most 15, and at most 8 of them in Chat. */
-const MAX_CALLS = 15;
+/** AI calls for one demo: at most 25, and at most 8 of them in Chat. */
+const MAX_CALLS = 25;
 const MAX_CHAT_CALLS = 8;
 /** Before approval, speech stops here, so there is always enough left to check Mika's answers. */
-const SPEECH_STOPS_AT = 10;
+const SPEECH_STOPS_AT = 18;
 
 export type CallKind = "text" | "chat" | "speech";
 
@@ -57,7 +57,7 @@ export function callSoFar(c: Consult, now: number): Line[] {
 }
 
 /** Mika can speak wherever she can write. */
-export const canSpeak = (c: Consult) => c.stage === "call" || c.stage === "explain" || c.stage === "approved";
+export const canSpeak = (c: Consult) => c.stage === "call" || c.stage === "explain" || approvedPlan(c) !== null;
 
 /** Changes whenever the consult moves on. */
 function moment(c: Consult, now: number): string {
@@ -77,6 +77,27 @@ export const ASKS: Record<Part, string> = {
 
 /* ---------- What each side can do ---------- */
 
+/** How every consult begins: nobody has agreed, nothing is written and nothing is approved. */
+export const freshConsult = () =>
+  ({
+    stage: "agree",
+    doctorAgreed: false,
+    patientAgreed: null,
+    startedAt: null,
+    pausedSince: null,
+    resumeAt: null,
+    pausedMs: 0,
+    skippedMs: 0,
+    patientPaused: false,
+    draft: null,
+    round: 0,
+    asking: [],
+    answers: [],
+    repeated: null,
+    approved: null,
+    aiSince: null,
+  }) satisfies Partial<Consult>;
+
 function startWhenBothAgree(c: Consult, now: number) {
   if (!c.doctorAgreed || c.patientAgreed !== true) return;
   c.stage = "call";
@@ -84,6 +105,16 @@ function startWhenBothAgree(c: Consult, now: number) {
 }
 
 export const patientCan = {
+  /**
+   * Starts another consult after the last one was approved or declined. One that is going on just goes on.
+   * She keeps the plan she has, and the new one waits for approval like any other.
+   */
+  start(c: Consult) {
+    if (c.stage !== "approved" && c.patientAgreed !== false) return;
+    if (c.stage === "approved") c.earlier = c.approved;
+    c.questions = c.questions.filter((q) => q.fromChat);
+    Object.assign(c, freshConsult());
+  },
   agree(c: Consult, now: number) {
     allow(c.stage === "agree" && c.patientAgreed === null);
     c.patientAgreed = true;
@@ -130,7 +161,7 @@ export const patientCan = {
   },
   /** Keeps a question from Chat, for Mika to share later. Asking twice saves it once. */
   save(c: Consult, text: string) {
-    allow(c.stage === "approved" && c.questions.length < MAX_QUESTIONS);
+    allow(approvedPlan(c) !== null && c.questions.length < MAX_QUESTIONS);
     if (c.questions.some((q) => q.status === "saved" && sameWords(q.text, text))) return;
     c.questions.push({ id: String(c.questions.length + 1), text, status: "saved", answer: null, danger: false, fromChat: true, moment: null });
   },
@@ -259,9 +290,9 @@ function askingView(c: Consult): PatientView["asking"] {
   };
 }
 
-/** The approved copy, or null while Mika still has to wait. This is the only way to it. */
+/** The approved copy, or null while Mika still has to wait. This is the only way to it. During a new consult it is her earlier plan. */
 export function approvedPlan(c: Consult): Approved | null {
-  return c.stage === "approved" ? c.approved : null;
+  return c.stage === "approved" ? c.approved : (c.earlier ?? null);
 }
 
 /** Which Help now to offer quietly. A body emergency comes first. */
@@ -284,6 +315,7 @@ export function patientView(c: Consult, now = Date.now()): PatientView {
     openQuestion: c.questions.find((q) => q.status === "open")?.text ?? null,
     savedQuestion: justSettled(c, now, "saved")?.text ?? null,
     offerHelp: helpFor([...c.questions, ...c.answers].filter((said) => said.danger).map((said) => said.text)),
+    hasPlan: approvedPlan(c) !== null,
     nextInMs: nextCaptionIn(c, now),
   };
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { NotNow, approvedPlan } from "./consult";
 import { addDays, daysBetween, greeting, manilaDay, shortDay } from "./day";
-import type { Consult, Day, Dose, Pain, Reminders, ShareChoice, Shared, TodayView } from "./types";
+import type { Approved, Consult, Day, Dose, Pain, Reminders, ShareChoice, Shared, TodayView } from "./types";
 import { plain } from "./words";
 
 const MAX_PAINS = 50;
@@ -102,22 +102,27 @@ export function shareable(c: Consult, now = Date.now()): { [K in keyof Shared]-?
   };
 }
 
+/** "Dec 23" when the plan has that date. When it only says two weeks, about that long after approval. */
+function backOn({ plan, at }: Approved): string | null {
+  const date = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/.exec(plan.visit)?.[0];
+  if (date) return date;
+  return /\b(two|2|dalawang) (weeks|linggo)\b/.test(plain(plan.visit)) ? `mga ${shortDay(addDays(manilaDay(at), 14))}` : null;
+}
+
 /** null until the doctor has approved the plan. */
 export function todayView(c: Consult, now = Date.now()): TodayView | null {
   const approved = approvedPlan(c);
   if (!approved) return null;
   const day = c.days.find((one) => one.day === manilaDay(now));
-  const start = manilaDay(approved.at);
   const remind = remindersOf(c);
   return {
-    hello: `${greeting(now)}, Mika`,
-    medicine: remind.hide ? null : approved.plan.medicine,
+    hello: `${approved.story?.hello ?? greeting(now)}, Mika`,
+    medicine: remind.hide ? null : (approved.story?.medicine ?? approved.plan.medicine),
     dose: day?.dose ?? null,
     mood: day?.mood ?? null,
     sleep: day?.sleep ?? null,
-    dayNumber: daysBetween(start, manilaDay(now)) + 1,
-    // The plan has no exact date, so this is only "about" two weeks, and only when the doctor said two weeks.
-    back: /\b(two|2|dalawang) (weeks|linggo)\b/.test(plain(approved.plan.visit)) ? shortDay(addDays(start, 14)) : null,
+    dayNumber: approved.story?.day ?? daysBetween(manilaDay(approved.at), manilaDay(now)) + 1,
+    back: backOn(approved),
     remind,
   };
 }

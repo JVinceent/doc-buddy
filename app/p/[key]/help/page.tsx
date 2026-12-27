@@ -4,7 +4,7 @@ import { Icon } from "@/components/icons";
 
 /** Help now never looks the key up, so it opens for anyone, with any key. */
 export default async function Help({ params }: PageProps<"/p/[key]/help">) {
-  const back = `/p/${encodeURIComponent((await params).key)}`;
+  const back = `/p/${encodeURIComponent((await params).key)}/today`;
   return (
     <main>
       <HelpNow
