@@ -7,12 +7,13 @@ import type { Consult } from "@/lib/types";
 import { writeDraft } from "@/lib/work";
 
 const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
-  agree: (c, now) => doctorCan.agree(c, now),
-  skip: (c, now) => doctorCan.skip(c, now),
-  reply: (c, now, body) => doctorCan.reply(c, now, textFrom(body, "id"), textFrom(body)),
-  later: (c, now, body) => doctorCan.later(c, now, textFrom(body, "id")),
+  agree: (c) => doctorCan.agree(c),
+  next: (c, _now, body) => doctorCan.next(c, Number(body.step)),
+  reply: (c, _now, body) => doctorCan.reply(c, textFrom(body, "id"), textFrom(body)),
+  later: (c, _now, body) => doctorCan.later(c, textFrom(body, "id")),
   wrapUp: (c, now) => doctorCan.wrapUp(c, now),
   repeat: (c, _now, body) => doctorCan.repeat(c, textFrom(body, "part"), textFrom(body)),
+  moveOn: (c, _now, body) => doctorCan.moveOn(c, textFrom(body, "part")),
   edit: (c, _now, body) =>
     doctorCan.edit(
       c,

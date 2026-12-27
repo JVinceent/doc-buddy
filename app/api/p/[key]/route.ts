@@ -1,22 +1,18 @@
 import { after } from "next/server";
 import { type Body, badRequest, handle, ok, textFrom, unknownKey } from "@/lib/api";
-import { sampleMode } from "@/lib/ai";
 import { patientCan, patientView } from "@/lib/consult";
 import { changeConsult, findConsult } from "@/lib/store";
 import type { Consult } from "@/lib/types";
-import { checkRound, writeDraft } from "@/lib/work";
+import { checkAnswer } from "@/lib/work";
 
-const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
+const ACTIONS: Record<string, (c: Consult, body: Body) => void> = {
   start: (c) => patientCan.start(c),
-  agree: (c, now) => patientCan.agree(c, now),
+  agree: (c) => patientCan.agree(c),
   decline: (c) => patientCan.decline(c),
-  pause: (c, now) => patientCan.pause(c, now),
-  resume: (c, now) => patientCan.resume(c, now),
-  skip: (c, now) => patientCan.skip(c, now),
-  wrapUp: (c, now) => patientCan.wrapUp(c, now),
-  ask: (c, now, body) => patientCan.ask(c, now, textFrom(body)),
-  unsure: (c, now, body) => patientCan.unsure(c, now, Number(body.note)),
-  answer: (c, _now, body) => patientCan.answer(c, textFrom(body, "id"), textFrom(body)),
+  pause: (c) => patientCan.pause(c),
+  resume: (c) => patientCan.resume(c),
+  ask: (c, body) => patientCan.ask(c, textFrom(body)),
+  answer: (c, body) => patientCan.answer(c, textFrom(body, "id"), textFrom(body)),
 };
 
 export async function GET(_request: Request, { params }: RouteContext<"/api/p/[key]">) {
@@ -31,10 +27,8 @@ export async function POST(request: Request, { params }: RouteContext<"/api/p/[k
   return handle(request, async (body) => {
     const name = String(body.action);
     if (!Object.hasOwn(ACTIONS, name)) return badRequest();
-    const consult = await changeConsult("patient", key, (c) => ACTIONS[name](c, Date.now(), body));
-    // One request checks the whole round, once Mika has given her last answer.
-    if (name === "answer" && consult?.stage === "review" && !sampleMode()) after(() => checkRound(key));
-    if (name === "wrapUp" && consult && !consult.draft) after(() => writeDraft(consult.doctorKey));
+    const consult = await changeConsult("patient", key, (c) => ACTIONS[name](c, body));
+    if (name === "answer" && consult?.answers.at(-1)?.check.result === "checking") after(() => checkAnswer(key));
     return consult ? ok(patientView(consult)) : unknownKey();
   });
 }

@@ -22,8 +22,6 @@ export type Question = {
   danger: boolean;
   /** Saved by Mika in Chat. The doctor sees it only once Mika shares it. */
   fromChat?: boolean;
-  /** She tapped "I'm not sure about this" under this note, counted from 0. */
-  note?: number;
   /** Where the consult was when this was settled, so the answer shows until things move on. */
   moment: string | null;
 };
@@ -152,24 +150,20 @@ export type Consult = {
   /** null means Mika has not chosen yet. */
   patientAgreed: boolean | null;
 
-  /** The captions are worked out from these times, so both sides stay together. */
-  startedAt: number | null;
-  pausedSince: number | null;
-  resumeAt: number | null;
-  pausedMs: number;
-  skippedMs: number;
+  /** How far into the call they are. Only the doctor moves it. Older consults have none. */
+  step?: number;
   patientPaused: boolean;
 
   questions: Question[];
 
   /** The plan as the doctor is still working on it. null while it is being written. */
   draft: Draft | null;
-  /** Each time the doctor explains something again, a new round starts. */
+  /** Her try at the part Doc Buddy is asking about now. Each time the doctor explains it again, a new one starts. */
   round: number;
-  /** The parts Doc Buddy still has to ask about in this round. */
+  /** The parts still to go over. The first one is asked about, or waits for the doctor, now. */
   asking: Part[];
   answers: Answer[];
-  /** What the doctor said to start this round. */
+  /** What the doctor said to start this try. */
   repeated: string | null;
   approved: Approved | null;
   /** The plan Mika already had when this consult began. She keeps it while the new one waits for the doctor. */
@@ -192,15 +186,16 @@ export type Consult = {
 /** One thing for Mika to do, in a few words, written down as the doctor says it. */
 export type CallNote = { say: string; when: string };
 
+/** Only the doctor sees this. */
 export type CallView = {
-  said: Line[];
-  caption: Line | null;
-  /** The parts of the plan Dra. Cruz has said so far. */
-  heard: Part[];
-  /** What Doc Buddy has written down so far. Mika sees only the newest one. Empty until something belongs in the plan. */
+  step: number;
+  /** What was said last. */
+  doctor: string;
+  mia: string | null;
+  /** What Doc Buddy has written down so far. */
   notes: CallNote[];
+  /** The whole plan has been said. */
   done: boolean;
-  paused: boolean;
 };
 
 export type PatientView = {
@@ -208,10 +203,10 @@ export type PatientView = {
   sampleMode: boolean;
   doctorAgreed: boolean;
   patientAgreed: boolean | null;
-  call: CallView | null;
-  /** What Doc Buddy is asking her to explain now. */
-  asking: { id: string; opening: string; words: string; number: number; total: number; sample: string } | null;
-  /** What Dra. Cruz has just said during the explain-back: the part she explained again, or an answer. */
+  paused: boolean;
+  /** What Doc Buddy is asking her to explain now. null while the doctor goes over her answer. */
+  asking: { id: string; opening: string; words: string; first: boolean; sample: string } | null;
+  /** What Dra. Cruz has just told her through Doc Buddy: the part she explained again, or an answer. */
   doctorSays: string[];
   sampleQuestion: string;
   /** The question Dra. Cruz has in front of her now. */
@@ -229,6 +224,8 @@ export type ReviewPart = {
   /** The doctor's exact words from the call, or "" when they could not be found. */
   said: string;
   answer: string;
+  /** Her words before the doctor explained it again. */
+  before: string | null;
   danger: boolean;
   check: Check;
 };
@@ -239,16 +236,16 @@ export type DoctorView = {
   doctorAgreed: boolean;
   patientAgreed: boolean | null;
   call: CallView | null;
-  canWrapUp: boolean;
-  /** `unsure` is the line Mika tapped "I'm not sure about this" under. */
-  openQuestion: { id: string; text: string; danger: boolean; unsure: string | null; sampleAnswer: string | null } | null;
-  answered: { text: string; answer: string; danger: boolean }[];
+  paused: boolean;
+  openQuestion: { id: string; text: string; danger: boolean; sampleAnswer: string | null } | null;
+  questions: { text: string; answer: string; danger: boolean }[];
   saved: { text: string; danger: boolean }[];
   /** Mika's latest answer to each part, once she has given one. */
   review: ReviewPart[];
-  round: number;
-  /** The part Mika has just explained once more. */
-  askedAgain: Part | null;
+  /** The part Doc Buddy is on now. */
+  asking: Part | null;
+  /** Mika has answered it, so it is being checked or waits for the doctor. */
+  answered: boolean;
   /** The next visit, such as "Jan 5 at 4:00 PM". */
   visitWhen: string | null;
   draft: Draft | null;

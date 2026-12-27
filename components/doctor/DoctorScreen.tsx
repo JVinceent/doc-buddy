@@ -1,6 +1,7 @@
 import { Brand } from "../Brand";
 import { LookButtons } from "../LookButtons";
 import { SampleMode } from "../SampleMode";
+import { Steps } from "../Steps";
 
 type Props = {
   title: string;
@@ -9,10 +10,12 @@ type Props = {
   /** One quiet line under the title. */
   lead?: string;
   sampleMode?: boolean;
+  /** During a consult: which of the three steps this is, counted from 0. */
+  step?: number;
   children: React.ReactNode;
 };
 
-export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sampleMode, children }: Props) {
+export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sampleMode, step, children }: Props) {
   return (
     <main lang="en" className="desk min-h-svh px-[clamp(20px,4vw,48px)] pt-8 pb-12">
       <div className="mx-auto max-w-[960px]">
@@ -23,7 +26,12 @@ export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sam
             <p className="text-quiet">{about}</p>
           </div>
         </header>
-        <h1 className={`${lead ? "mt-10 mb-2.5" : "mt-14 mb-7"} text-[clamp(26px,3.4vw,36px)] leading-[1.2] tracking-[-0.015em]`} aria-live="polite">
+        {step !== undefined && (
+          <div className="mt-9">
+            <Steps side="doctor" now={step} />
+          </div>
+        )}
+        <h1 className={`${lead ? "mt-10 mb-2.5" : step !== undefined ? "mt-9 mb-7" : "mt-14 mb-7"} text-[clamp(26px,3.4vw,36px)] leading-[1.2] tracking-[-0.015em]`} aria-live="polite">
           {title}
         </h1>
         {lead && (

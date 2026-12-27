@@ -10,3 +10,6 @@ export function Said({ title, text, children }: { title: string; text: string; c
     </div>
   );
 }
+
+/** A saved result, not a live check. */
+export const SampleTag = () => <span className="rounded-full bg-rest px-2.5 py-0.5 text-[14px] whitespace-nowrap text-ink">Sample result</span>;

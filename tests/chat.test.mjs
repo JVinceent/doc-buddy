@@ -16,10 +16,13 @@ async function approved(edit) {
   const doctor = (body) => send(`/api/d/${doctorKey}`, body);
   await mia({ action: "agree" });
   await doctor({ action: "agree" });
-  await doctor({ action: "skip" });
+  for (let step = 0; step < 4; step += 1) await doctor({ action: "next", step });
   await doctor({ action: "wrapUp" });
-  let view = await (await fetch(`${SITE}/api/p/${patientKey}`)).json();
-  while (view.asking) view = (await mia({ action: "answer", id: view.asking.id, text: "Opo" })).body;
+  for (const part of ["medicine", "help", "visit"]) {
+    const { asking } = await (await fetch(`${SITE}/api/p/${patientKey}`)).json();
+    await mia({ action: "answer", id: asking.id, text: "Opo" });
+    await doctor({ action: "moveOn", part });
+  }
   if (edit) await doctor({ action: "edit", ...edit });
   await doctor({ action: "approve" });
   return (text, action = "ask") => send(`/api/p/${patientKey}/chat`, { action, text });

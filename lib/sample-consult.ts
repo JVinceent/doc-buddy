@@ -1,84 +1,48 @@
 import { addDays, manilaDay } from "./day";
-import type { Approved, CallNote, Line, Part, Shared } from "./types";
+import type { Approved, CallNote, Part, Shared } from "./types";
 
 /**
- * A made-up consult. Mika and Dra. Cruz are not real people.
+ * A made-up consult. Mika and Dra. Cruz are not real people. The doctor moves it along, one exchange at a time.
  * Needs a real doctor's check: the medicine, coffee and warning lines.
- * `notes` is what Doc Buddy writes down, and how long after the line starts. Each says the same as the line. Change both together.
- * `again` is what the doctor could say when Mika isn't sure about it.
+ * `notes` is what Doc Buddy writes on the doctor's page. Each says the same as the line. Change both together.
  */
-export const SAMPLE_CALL: (Line & { ms: number; notes?: (CallNote & { after: number; again: string })[] })[] = [
-  { who: "doctor", text: "Hi Mika, how have you been these past few weeks?", ms: 3000 },
-  { who: "mia", text: "I’m always tired, Doc. It’s been about a month.", ms: 3000 },
+export const SAMPLE_CALL: { doctor: string; mia?: string; notes?: CallNote[] }[] = [
+  { doctor: "Hi Mika, how have you been these past few weeks?", mia: "I’m always tired, Doc. It’s been about a month." },
+  { doctor: "Thank you for telling me. I ask everyone this: do you ever think about hurting yourself?", mia: "No, Doc." },
   {
-    who: "doctor",
-    text: "Thank you for telling me. I ask everyone this: do you ever think about hurting yourself?",
-    ms: 3000,
-  },
-  { who: "mia", text: "No, Doc.", ms: 3000 },
-  {
-    who: "doctor",
-    text: "Okay, this is our plan. One tablet every day, after breakfast. Keep taking it even when you feel okay. Don’t stop taking it without talking to me first.",
-    // Long enough to read each note before the next one takes its place.
-    ms: 12_000,
+    doctor: "Okay, this is our plan. One tablet every day, after breakfast. Keep taking it even when you feel okay. Don’t stop taking it without talking to me first.",
     notes: [
-      { after: 600, say: "Take 1 tablet", when: "Every day, after breakfast", again: "One tablet only, once a day. Eat breakfast first, then take it." },
-      {
-        after: 4400,
-        say: "Keep taking it",
-        when: "Even when you feel okay",
-        again: "On days when you feel okay, still take it. We’ll decide together when to stop.",
-      },
-      {
-        after: 8200,
-        say: "Do not stop taking it",
-        when: "Without talking to Dra. Cruz",
-        again: "If you want to stop, talk to me first. We’ll plan it together.",
-      },
+      { say: "Take 1 tablet", when: "Every day, after breakfast" },
+      { say: "Keep taking it", when: "Even when you feel okay" },
+      { say: "Do not stop taking it", when: "Without talking to Dra. Cruz" },
     ],
   },
   {
-    who: "doctor",
-    text: "If you feel worse, or think about hurting yourself, get help right away.",
-    ms: 6000,
-    notes: [
-      {
-        after: 1200,
-        say: "Get help right away",
-        when: "If you feel worse, or think about hurting yourself",
-        again: "Don’t wait for our next visit. Tap Help in Doc Buddy to see who to call, any time.",
-      },
-    ],
+    doctor: "If you feel worse, or think about hurting yourself, get help right away.",
+    notes: [{ say: "Get help right away", when: "If you feel worse, or think about hurting yourself" }],
   },
   {
-    who: "doctor",
-    text: "Come back after two weeks, at 4:00 PM, for another video call. Do you understand?",
-    ms: 6000,
-    notes: [
-      { after: 1200, say: "Next video call", when: "After two weeks, at 4:00 PM", again: "We’ll talk again two weeks from now, at 4:00 PM, on a video call like this one." },
-    ],
+    doctor: "Come back after two weeks, at 4:00 PM, for another video call. Do you understand?",
+    mia: "Opo, Doc.",
+    notes: [{ say: "Next video call", when: "After two weeks, at 4:00 PM" }],
   },
-  { who: "mia", text: "Yes, Doc.", ms: 3000 },
 ];
-
-/** The whole plan has been said once this many lines have played. */
-export const PLAN_SAID_AFTER = 7;
 
 export const SAMPLE_QUESTION = "Can I drink coffee?";
 export const SAMPLE_REPLY =
   "Good question! One cup in the morning is okay. Avoid it at night so you can sleep.";
 
-/** The plan this call should produce. `line` is where the doctor said it. */
+/** The plan this call should produce. `line` is where the doctor said it, counted from 1. */
 export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
   medicine: {
     text: "1 tablet every day, after breakfast. Keep taking it even when you feel okay. Do not stop taking it without talking to Dra. Cruz.",
-    line: 5,
+    line: 3,
   },
   help: {
     text: "Get help right away if you feel worse, or think about hurting yourself.",
-    line: 6,
+    line: 4,
   },
-  visit: { text: "Another video call with Dra. Cruz after two weeks, at 4:00 PM.", line: 7 },
+  visit: { text: "Another video call with Dra. Cruz after two weeks, at 4:00 PM.", line: 5 },
 };
 
 /** The recap for the call above, and for the made-up visit before it. It leaves out the question about hurting herself: an old "no" on her phone could reassure someone wrongly. */
@@ -134,6 +98,13 @@ export const SAMPLE_ANSWERS: Record<Part, { first: string; again: string }> = {
     again: "If I feel worse, or if I think about hurting myself.",
   },
   visit: { first: "After two weeks, at 4 PM, on a video call.", again: "After two weeks, at 4 PM, on a video call." },
+};
+
+/** What the doctor can say when Mika only says "Opo". It asks again and explains nothing, so her next answer counts as a first try. */
+export const ASK_AGAIN: Record<Part, string> = {
+  medicine: "Okay lang kung hindi ka sigurado. Paano mo iinumin ang gamot, at hanggang kailan?",
+  help: "Okay lang kung hindi ka sigurado. Kailan ka hihingi ng tulong agad?",
+  visit: "Okay lang kung hindi ka sigurado. Kailan tayo mag-uusap ulit?",
 };
 
 /** The line the doctor can say when Mika plans to stop. */

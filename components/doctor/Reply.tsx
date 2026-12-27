@@ -25,10 +25,10 @@ export function Reply({ question, act }: { question: NonNullable<DoctorView["ope
       }}
     >
       <div className="grid gap-4 md:grid-cols-2">
-        <Said title={question.unsure ? "Mika isn’t sure about this" : "Mika asked"} text={question.unsure ?? `“${question.text}”`} />
+        <Said title="Mika asked" text={`“${question.text}”`} />
         <div className="flex flex-col rounded-[28px] bg-white px-8 pt-7 pb-8 max-sm:px-6">
           <label htmlFor="answer" className="min-h-6 text-[16px] font-semibold text-quiet">
-            {question.unsure ? "Say it another way" : "Your answer"}
+            Your answer
           </label>
           <textarea
             id="answer"

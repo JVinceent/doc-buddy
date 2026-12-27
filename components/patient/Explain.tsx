@@ -1,35 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PARTS, type Part, type PatientView } from "@/lib/types";
+import type { PatientView } from "@/lib/types";
 import { HelpButton } from "../help/HelpProvider";
-import { Tick } from "../icons";
 import { Mascot } from "../mascot/Mascot";
+import { Steps } from "../Steps";
 import type { Live } from "../useLive";
-import { AskDoc, AskedCard, SAVED_LINE } from "./AskDoc";
+import { AskDoc, AskedCard, DocSays, SAVED_LINE } from "./AskDoc";
 import { Back } from "./Back";
-import { PatientScreen } from "./PatientScreen";
+import { Name, PatientScreen } from "./PatientScreen";
 import { Speak } from "./Speak";
 import { useCanRecord } from "./useVoice";
 import { type Writing, WriteBox } from "./WriteBox";
 
 type Props = { view: PatientView; asking: NonNullable<PatientView["asking"]>; act: Live<PatientView>["act"] };
-
-const PART_NAMES: Record<Part, string> = { medicine: "Medicine", help: "When to get help", visit: "Next visit" };
-
-/** The parts of the plan Doc covered. Names only, because the notes themselves would answer the question for her. */
-function Covered() {
-  return (
-    <ul className="mt-8 flex flex-col gap-[18px] text-[18px] short:mt-4 short:gap-2">
-      {PARTS.map((part) => (
-        <li key={part} className="flex items-center gap-3.5">
-          <Tick />
-          {PART_NAMES[part]}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** Doc Buddy asks one thing at a time, and thanks her each time. She never sees how it went. */
 export function Explain(props: Props) {
@@ -38,63 +22,36 @@ export function Explain(props: Props) {
 }
 
 function OneQuestion({ view, asking, act }: Props) {
-  /** Beside the question: "Ask Doc a question", or a look back at what the call covered. */
-  const [aside, setAside] = useState<"ask" | "call" | null>(null);
+  const [toAsk, setToAsk] = useState(false);
   const [writing, setWriting] = useState<Writing | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const canRecord = useCanRecord() && !view.sampleMode && note === null;
   // With no microphone or no AI to write her words down, typing opens straight away.
   const typed = writing ?? (canRecord ? null : { step: "write" as const, text: "" });
 
-  if (aside === "call" && !view.openQuestion) {
-    return (
-      <PatientScreen start={<Back onClick={() => setAside(null)} />} sheet={460} feeling="listen" viewBox="331 -160 1389 1367" sampleMode={view.sampleMode}>
-        <p className="caption">This is what Doc covered in the call. Do you want to ask anything?</p>
-        <Covered />
-        <div className="mt-auto flex flex-col gap-1.5 pt-5">
-          <button type="button" className="btn-text" onClick={() => setAside("ask")}>
-            Ask Doc a question
-          </button>
-          <button type="button" className="btn-main" onClick={() => setAside(null)}>
-            Back to the question
-          </button>
-        </div>
-      </PatientScreen>
-    );
-  }
-
-  const toDoc = aside === "ask" && !view.openQuestion;
+  const toDoc = toAsk && !view.openQuestion;
   const busy = toDoc || view.openQuestion !== null;
   const full = busy || typed !== null || view.doctorSays.length > 0;
   const askDoc = (
-    <button type="button" className="btn-text" onClick={() => setAside("ask")}>
+    <button type="button" className="btn-text" onClick={() => setToAsk(true)}>
       Ask Doc a question
     </button>
   );
 
+  const checking = typed?.step === "check";
+  const canGoBack = toDoc || checking || (writing !== null && canRecord);
+
   function back() {
-    if (toDoc) setAside(null);
-    else if (typed?.step === "check") setWriting({ step: "write", text: typed.text });
-    else if (writing && canRecord) setWriting(null);
-    else setAside("call");
+    if (toDoc) setToAsk(false);
+    else if (checking) setWriting({ step: "write", text: typed.text });
+    else setWriting(null);
   }
 
   return (
     <PatientScreen
       sampleMode={view.sampleMode}
       sheet={320}
-      start={
-        <div className="flex flex-1 items-center gap-4">
-          <Back onClick={back} />
-          {asking.total > 1 && (
-            <span role="img" aria-label={`Question ${asking.number} of ${asking.total}`} className="flex flex-1 gap-1.5">
-              {Array.from({ length: asking.total }, (_, i) => (
-                <i key={i} className={`h-2 flex-1 rounded ${i < asking.number - 1 ? "bg-done" : "bg-white"}`} />
-              ))}
-            </span>
-          )}
-        </div>
-      }
+      start={canGoBack && !view.openQuestion ? <Back onClick={back} /> : <Name />}
       end={<HelpButton />}
       scene={
         <>
@@ -104,25 +61,25 @@ function OneQuestion({ view, asking, act }: Props) {
             <h1 className="relative text-[22px] leading-[1.24] tracking-[-0.01em]">{asking.words}</h1>
           </div>
           {/* She is smaller while the card below is full, so the buttons stay on the screen. */}
-          <div className="relative -mt-0.5 flex-none" style={{ height: `clamp(110px, calc(100svh - ${full ? 660 : 570}px), ${full ? 184 : 274}px)` }}>
-            <ThankingMascot thanks={asking.number > 1} />
+          <div className="relative -mt-0.5 flex-none" style={{ height: `clamp(110px, calc(100svh - ${full ? 700 : 610}px), ${full ? 184 : 274}px)` }}>
+            <ThankingMascot thanks={!asking.first} />
           </div>
         </>
       }
     >
+      {!busy && (
+        <div className="mb-5 flex-none short:mb-3">
+          <Steps side="mia" now={1} />
+        </div>
+      )}
       {view.doctorSays.length > 0 && !busy && (
-        <div aria-live="polite" className="mb-3 max-h-[190px] flex-none overflow-y-auto">
-          <p className="text-[16px] font-semibold text-quiet">Dra. Cruz</p>
-          {view.doctorSays.map((line, i) => (
-            <p key={i} className="caption text-[19px]!">
-              “{line}”
-            </p>
-          ))}
+        <div aria-live="polite" className="mb-3 flex-none">
+          <DocSays lines={view.doctorSays} />
         </div>
       )}
       {view.savedQuestion && !busy && <p className="mb-4 text-[18px]">{SAVED_LINE}</p>}
       {view.openQuestion && <AskedCard text={view.openQuestion} />}
-      {toDoc && <AskDoc sample={view.sampleQuestion} voice={!view.sampleMode} send={(text) => act("ask", { text })} close={() => setAside(null)} />}
+      {toDoc && <AskDoc sample={view.sampleQuestion} voice={!view.sampleMode} send={(text) => act("ask", { text })} close={() => setToAsk(false)} />}
 
       {!busy && typed === null && (
         <Speak heard={(text) => setWriting({ step: "check", text })} blocked={setNote}>

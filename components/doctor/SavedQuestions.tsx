@@ -17,7 +17,7 @@ export function SavedQuestions({ saved }: { saved: DoctorView["saved"] }) {
   );
 }
 
-export function AnsweredQuestions({ answered }: { answered: DoctorView["answered"] }) {
+export function AnsweredQuestions({ answered }: { answered: DoctorView["questions"] }) {
   if (!answered.length) return null;
   return (
     <section className="card mt-4">

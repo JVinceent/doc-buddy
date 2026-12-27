@@ -21,7 +21,7 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
       {view.stage === "agree" && <DoctorAgree view={view} doctorKey={doctorKey} agree={() => act("agree")} />}
       {view.stage === "call" && view.call && <DoctorCall view={view} call={view.call} act={act} />}
       {view.stage === "explain" && <DoctorExplain view={view} act={act} />}
-      {view.stage === "review" && <DoctorReview view={view} draft={view.draft} act={act} />}
+      {view.stage === "review" && <DoctorReview view={view} act={act} />}
       {view.stage === "approved" && view.approved && (
         <DoctorScreen title="Approved. Mika has the plan." sampleMode={view.sampleMode}>
           <section className="card mb-4 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
@@ -48,7 +48,7 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
               </div>
             ))}
           </dl>
-          <AnsweredQuestions answered={view.answered} />
+          <AnsweredQuestions answered={view.questions} />
           <SavedQuestions saved={view.saved} />
         </DoctorScreen>
       )}

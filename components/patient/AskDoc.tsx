@@ -31,4 +31,18 @@ export function AskedCard({ text }: { text: string }) {
   );
 }
 
+/** Dra. Cruz's own words, sent to Mika. */
+export function DocSays({ lines }: { lines: string[] }) {
+  return (
+    <div className="max-h-[190px] overflow-y-auto">
+      <p className="text-[16px] font-semibold text-quiet">Dra. Cruz</p>
+      {lines.map((line, i) => (
+        <p key={i} className="caption text-[19px]!">
+          “{line}”
+        </p>
+      ))}
+    </div>
+  );
+}
+
 export const SAVED_LINE = "Doc will answer your question another day. It’s saved.";

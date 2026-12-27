@@ -21,7 +21,21 @@ async function newConsult() {
     const { asking } = JSON.parse((await mia()).text);
     return mia({ action: "answer", id: asking.id, text });
   };
-  return { patientKey, doctorKey, mia, doctor, answer, plan: () => ask(`/api/p/${patientKey}/plan`) };
+  /** The whole call, up to the three questions. */
+  const call = async () => {
+    await mia({ action: "agree" });
+    await doctor({ action: "agree" });
+    for (let step = 0; step < 4; step += 1) await doctor({ action: "next", step });
+    return doctor({ action: "wrapUp" });
+  };
+  /** Mika only says "Opo" and the doctor settles each part with her. */
+  const settle = async () => {
+    for (const part of ["medicine", "help", "visit"]) {
+      await answer("Opo");
+      await doctor({ action: "moveOn", part });
+    }
+  };
+  return { patientKey, doctorKey, mia, doctor, answer, call, settle, plan: () => ask(`/api/p/${patientKey}/plan`) };
 }
 
 const WAITING = { status: 403, text: '{"status":"waiting"}' };
@@ -31,20 +45,23 @@ test("Mika gets no plan at any stage before approval, then a copy that stays the
   const steps = [
     () => c.mia({ action: "agree" }),
     () => c.doctor({ action: "agree" }),
-    () => c.doctor({ action: "skip" }),
+    ...[0, 1, 2, 3].map((step) => () => c.doctor({ action: "next", step })),
     () => c.doctor({ action: "wrapUp" }),
     () => c.answer("Opo"),
+    () => c.doctor({ action: "repeat", part: "medicine", text: "Araw-araw." }),
     () => c.answer("Opo"),
+    () => c.doctor({ action: "moveOn", part: "medicine" }),
     () => c.answer("Opo"),
+    () => c.doctor({ action: "moveOn", part: "help" }),
+    () => c.answer("Opo"),
+    () => c.doctor({ action: "moveOn", part: "visit" }),
     () => c.doctor({ action: "edit", medicine: "SECRET-1", help: "SECRET-2", visit: "SECRET-3" }),
-    () => c.doctor({ action: "repeat", part: "visit", text: "Dalawang linggo." }),
-    () => c.answer("Opo"),
   ];
   assert.deepEqual(await c.plan(), WAITING);
   for (const step of steps) {
     assert.equal((await step()).status, 200);
     assert.deepEqual(await c.plan(), WAITING);
-    assert.doesNotMatch((await c.mia()).text, /SECRET|"check"|"result"|"draft"|"suggestion"/);
+    assert.doesNotMatch((await c.mia()).text, /SECRET|"check"|"result"|"draft"|"suggestion"|"notes"|Take 1 tablet|after breakfast/);
   }
 
   assert.equal((await c.doctor({ action: "approve" })).status, 200);
@@ -62,17 +79,15 @@ test("the doctor can't approve before Mika has explained the plan back", async (
   const c = await newConsult();
   const refused = async () => assert.equal((await c.doctor({ action: "approve" })).status, 409);
   await refused();
-  await c.mia({ action: "agree" });
-  await c.doctor({ action: "agree" });
+  await c.call();
   await refused();
-  await c.doctor({ action: "skip" });
-  await c.doctor({ action: "wrapUp" });
+  await c.answer("Opo");
   await refused();
 });
 
 test("one side's key opens nothing on the other side", async () => {
   const c = await newConsult();
-  for (const action of ["agree", "skip", "reply", "later", "wrapUp", "repeat", "edit", "approve"]) {
+  for (const action of ["agree", "next", "reply", "later", "wrapUp", "repeat", "moveOn", "edit", "approve"]) {
     assert.equal((await ask(`/api/d/${c.patientKey}`, { action })).status, 404);
   }
   for (const path of [`/api/d/${c.patientKey}`, `/d/${c.patientKey}`, `/api/p/${c.doctorKey}`, `/p/${c.doctorKey}`, `/api/p/${c.doctorKey}/plan`]) {
@@ -91,11 +106,8 @@ test("Mika's notes wait for approval, and the doctor sees only what she shares",
     assert.deepEqual(await note(page, body), WAITING);
   }
 
-  await c.mia({ action: "agree" });
-  await c.doctor({ action: "agree" });
-  await c.doctor({ action: "skip" });
-  await c.doctor({ action: "wrapUp" });
-  for (let i = 0; i < 3; i += 1) await c.answer("Opo");
+  await c.call();
+  await c.settle();
   await c.doctor({ action: "approve" });
 
   await note("today", { mood: 2, dose: "taken" });
@@ -114,11 +126,8 @@ test("Mika's notes wait for approval, and the doctor sees only what she shares",
 
 test("a strong or dangerous pain opens Help now, and reaches the doctor first once Mika shares it", async () => {
   const c = await newConsult();
-  await c.mia({ action: "agree" });
-  await c.doctor({ action: "agree" });
-  await c.doctor({ action: "skip" });
-  await c.doctor({ action: "wrapUp" });
-  for (let i = 0; i < 3; i += 1) await c.answer("Opo");
+  await c.call();
+  await c.settle();
   await c.doctor({ action: "approve" });
   const pain = async (body) => JSON.parse((await ask(`/api/p/${c.patientKey}/pain`, { area: "head", level: 2, since: "now", sign: null, ...body })).text).kind;
   assert.equal(await pain({}), "saved");
@@ -149,11 +158,8 @@ test("her switches take back what she shared, and erasing clears her notes on bo
   const all = { doses: true, moods: true, pains: true, questions: true };
   assert.deepEqual(await note("reminders", { dose: true, mood: true, hide: true }), WAITING);
 
-  await c.mia({ action: "agree" });
-  await c.doctor({ action: "agree" });
-  await c.doctor({ action: "skip" });
-  await c.doctor({ action: "wrapUp" });
-  for (let i = 0; i < 3; i += 1) await c.answer("Opo");
+  await c.call();
+  await c.settle();
   await c.doctor({ action: "approve" });
   const shared = async () => JSON.parse((await c.doctor()).text).shared;
 

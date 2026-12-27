@@ -45,10 +45,13 @@ async function visit(edit) {
   const doctor = (body) => send(`/api/d/${doctorKey}`, body);
   await mia({ action: "agree" });
   await doctor({ action: "agree" });
-  await doctor({ action: "skip" });
+  for (let step = 0; step < 4; step += 1) await doctor({ action: "next", step });
   await doctor({ action: "wrapUp" });
-  let view = await (await fetch(`${SITE}/api/p/${patientKey}`)).json();
-  while (view.asking) view = (await mia({ action: "answer", id: view.asking.id, text: "Opo" })).body;
+  for (const part of ["medicine", "help", "visit"]) {
+    const { asking } = await (await fetch(`${SITE}/api/p/${patientKey}`)).json();
+    await mia({ action: "answer", id: asking.id, text: "Opo" });
+    await doctor({ action: "moveOn", part });
+  }
   const before = await words(`/p/${patientKey}/plan`);
   if (edit) assert.equal((await doctor({ action: "edit", help: "Call me if you feel worse.", visit: "Friday.", ...edit })).status, 200);
   await doctor({ action: "approve" });
@@ -80,44 +83,4 @@ test("a sentence is split only when half of it can't mislead her, and a medicine
     assert.match(page, /Your medicine Show details/, medicine);
     assert.doesNotMatch(page, /Take 1 tablet|sertraline|escitalopram/i, medicine);
   }
-});
-
-test("in the call, a note shows only once the doctor has said something for the plan", async () => {
-  const { patientKey, doctorKey } = (await send("/api/demo")).body;
-  await send(`/api/p/${patientKey}`, { action: "agree" });
-  await send(`/api/d/${doctorKey}`, { action: "agree" });
-  const call = async () => (await (await fetch(`${SITE}/api/p/${patientKey}`)).json()).call;
-  const start = await call();
-  assert.ok(start.caption);
-  assert.deepEqual(start.notes, []);
-  await send(`/api/d/${doctorKey}`, { action: "skip" });
-  assert.deepEqual(
-    (await call()).notes.map(({ say }) => say),
-    ["Take 1 tablet", "Keep taking it", "Do not stop taking it", "Get help right away", "Next video call"],
-  );
-});
-
-test("one tap asks the doctor to explain a note again, and only a note she has seen", async () => {
-  const { patientKey, doctorKey } = (await send("/api/demo")).body;
-  const mia = (body) => send(`/api/p/${patientKey}`, body);
-  const doctor = (body) => send(`/api/d/${doctorKey}`, body);
-  await mia({ action: "agree" });
-  await doctor({ action: "agree" });
-  assert.equal((await mia({ action: "unsure", note: 0 })).status, 409);
-  await doctor({ action: "skip" });
-  for (const note of [5, -1, 0.5, "x", undefined]) assert.equal((await mia({ action: "unsure", note })).status, 409);
-
-  assert.equal((await mia({ action: "unsure", note: 3 })).status, 200);
-  const { openQuestion } = await (await fetch(`${SITE}/api/d/${doctorKey}`)).json();
-  assert.equal(openQuestion.unsure, "Get help right away if you feel worse, or think about hurting yourself.");
-  assert.ok(openQuestion.sampleAnswer);
-  // The words are the doctor's own, so they are no sign of danger.
-  assert.equal(openQuestion.danger, false);
-  // Doc Buddy waits while the doctor explains.
-  assert.equal((await mia({ action: "wrapUp" })).status, 409);
-  await doctor({ action: "reply", id: openQuestion.id, text: "Tell someone right away." });
-  const next = (await mia({ action: "wrapUp" })).body;
-  assert.equal(next.stage, "explain");
-  assert.equal(next.call, null);
-  assert.match(next.asking.opening, /in your own words/);
 });

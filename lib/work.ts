@@ -1,8 +1,7 @@
 import "server-only";
-import { type Spend, type ToCheck, NOT_CHECKED, checkAnswers, draftPlan, sampleDraft } from "./ai";
-import { ASKS, type CallKind, callSoFar, takeCall } from "./consult";
+import { type Spend, type ToCheck, NOT_CHECKED, checkOne, draftPlan, sampleDraft } from "./ai";
+import { ASKS, type CallKind, callSoFar, explained, goOnIfClear, takeCall } from "./consult";
 import { changeConsult, findConsult } from "./store";
-import type { Consult } from "./types";
 
 /**
  * AI work that goes on after a page has had its reply, so nobody waits on a frozen screen.
@@ -25,30 +24,28 @@ export async function writeDraft(doctorKey: string): Promise<void> {
   const c = await findConsult("doctor", doctorKey);
   if (!c || c.draft) return;
   // The simulated call is always the sample one, so the saved plan can stand in. It is labelled.
-  const draft = (await draftPlan(callSoFar(c, Date.now()), spendFrom("doctor", doctorKey, "text"))) ?? sampleDraft();
+  const draft = (await draftPlan(callSoFar(c), spendFrom("doctor", doctorKey, "text"))) ?? sampleDraft();
   await changeConsult("doctor", doctorKey, (now) => {
     now.draft ??= draft;
   });
 }
 
-export async function checkRound(patientKey: string): Promise<void> {
+/** Checks Mika's newest answer, one at a time, so the doctor sees a mix-up while they are still talking about it. */
+export async function checkAnswer(patientKey: string): Promise<void> {
   const c = await findConsult("patient", patientKey);
-  if (!c) return;
-  const { round } = c;
-  const waiting = c.answers.filter((a) => a.round === round && a.check.result === "checking");
+  const last = c?.answers.at(-1);
+  if (!c || last?.check.result !== "checking") return;
+  const { part, round, text } = last;
+  const before = c.answers.findLast((old) => old.part === part && old.round < round);
+  const explainedAgain = explained(c);
+  const item: ToCheck = { part, answer: text, ...(before && explainedAgain ? { explainedAgain, earlierAnswer: before.text } : { question: ASKS[part] }) };
   // Danger words are the doctor's to read. Only "when would you get help?" may need them in its answer.
-  const items = waiting.filter((a) => !a.danger || a.part === "help").map((a): ToCheck => {
-    const before = c.answers.findLast((old) => old.part === a.part && old.round < round);
-    const about = before && c.repeated ? { explainedAgain: c.repeated, earlierAnswer: before.text } : { question: ASKS[a.part] };
-    return { part: a.part, round, answer: a.text, ...about };
-  });
-  const results = items.length ? await checkAnswers(callSoFar(c, Date.now()), items, spendFrom("patient", patientKey, "text")) : null;
+  const check = last.danger && part !== "help" ? null : await checkOne(callSoFar(c), item, spendFrom("patient", patientKey, "text"));
 
-  await changeConsult("patient", patientKey, (now: Consult) => {
-    for (const a of now.answers) {
-      if (a.round !== round || a.check.result !== "checking") continue;
-      if (!items.some((item) => item.part === a.part)) a.check = NOT_CHECKED;
-      else a.check = results?.get(a.part) ?? NOT_CHECKED;
-    }
+  await changeConsult("patient", patientKey, (now) => {
+    const same = now.answers.findLast((a) => a.part === part && a.round === round);
+    if (same?.check.result !== "checking") return;
+    same.check = check ?? NOT_CHECKED;
+    goOnIfClear(now);
   });
 }

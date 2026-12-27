@@ -161,27 +161,10 @@
   }
 }
 
-/* The first note opens its own space. */
-@utility arrive {
-  animation: arrive 0.45s ease-out;
-}
-
-/* Each new note lights up for a moment, so she sees that it changed. */
+/* Each new note lights up for a moment, so the doctor sees that it was added. */
 @utility light-up {
   border-radius: 18px;
   animation: light-up 1.8s ease-out;
-}
-
-@keyframes arrive {
-  from {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
-
-  to {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
 }
 
 @keyframes light-up {
