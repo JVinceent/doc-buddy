@@ -2,7 +2,7 @@ import "server-only";
 import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
 import { hasOpenQuestion, linesSaid, nextCaptionIn, skipToEnd, syncClock } from "./clock";
 import { type Danger, dangerIn, hasDangerWords } from "./safety";
-import { PLAN_SAID_AFTER, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
+import { PLAN_SAID_AFTER, SAMPLE_AGAIN, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
 import {
   type Approved,
   type CallView,
@@ -153,7 +153,9 @@ export const patientCan = {
   answer(c: Consult, id: string, text: string) {
     allow(c.stage === "explain" && !hasOpenQuestion(c) && id === askingId(c));
     const part = c.asking.shift()!;
-    const check: Check = sampleMode() ? sampleCheck(part, c.round, text) : { result: "checking", title: null, suggestion: null, sample: false };
+    // The sample's own words get their saved result, so the demo always reads the same. A second try only fits it after the sample's line.
+    const saved = c.round === 1 || c.repeated === SAMPLE_AGAIN ? sampleCheck(part, c.round, text) : NOT_CHECKED;
+    const check: Check = saved.sample || sampleMode() ? saved : { result: "checking", title: null, suggestion: null, sample: false };
     c.answers.push({ part, round: c.round, text, danger: hasDangerWords(text), check });
     if (!c.asking.length) {
       c.stage = "review";
@@ -321,6 +323,13 @@ export function patientView(c: Consult, now = Date.now()): PatientView {
   };
 }
 
+/** The next visit Mika named. Her sample answer goes with the sample call, so it needs no draft. */
+function visitKnown(c: Consult, now: number): string | null {
+  const sample = c.answers.findLast((a) => a.part === "visit")?.check.sample;
+  const visit = sample ? SAMPLE_PLAN.visit.text : c.draft?.text.visit;
+  return visit ? visitWhen(visit, now) : null;
+}
+
 export function doctorView(c: Consult, now = Date.now()): DoctorView {
   settleLate(c, now);
   const open = c.questions.find((q) => q.status === "open");
@@ -352,7 +361,7 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
     }),
     round: c.round,
     askedAgain: c.round > 1 ? (c.answers.at(-1)?.part ?? null) : null,
-    visitWhen: c.draft && visitWhen(c.draft.text, now),
+    visitWhen: visitKnown(c, now),
     draft: c.draft,
     approved: approvedPlan(c),
     shared: c.shared,

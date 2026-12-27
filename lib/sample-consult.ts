@@ -79,11 +79,14 @@ export const SAMPLE_ANSWERS: Record<Part, { first: string; again: string }> = {
   visit: { first: "After two weeks, at 4 PM, on a video call.", again: "After two weeks, at 4 PM, on a video call." },
 };
 
+/** The line the doctor can say when Mika plans to stop. */
+export const SAMPLE_AGAIN = "Ituloy mo kahit okay ka na. Sabay nating paplanuhin kung kailan ititigil.";
+
 const STOPPING = {
   result: "repeat",
   title: "Mika plans to stop the medicine once it works.",
   said: "Keep taking it even when you feel okay.",
-  suggestion: "Ituloy mo kahit okay ka na. Sabay nating paplanuhin kung kailan ititigil.",
+  suggestion: SAMPLE_AGAIN,
 } as const;
 const CLEAR = { result: "clear", title: null, suggestion: null } as const;
 

@@ -232,7 +232,7 @@ export type DoctorView = {
   round: number;
   /** The part Mika has just explained once more. */
   askedAgain: Part | null;
-  /** The next visit in the draft, such as "Jan 5 at 4:00 PM". */
+  /** The next visit, such as "Jan 5 at 4:00 PM". */
   visitWhen: string | null;
   draft: Draft | null;
   approved: Approved | null;

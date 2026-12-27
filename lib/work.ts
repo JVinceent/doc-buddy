@@ -1,5 +1,5 @@
 import "server-only";
-import { type Spend, type ToCheck, NOT_CHECKED, checkAnswers, draftPlan, sampleCheck, sampleDraft } from "./ai";
+import { type Spend, type ToCheck, NOT_CHECKED, checkAnswers, draftPlan, sampleDraft } from "./ai";
 import { ASKS, type CallKind, callSoFar, takeCall } from "./consult";
 import { changeConsult, findConsult } from "./store";
 import type { Consult } from "./types";
@@ -48,7 +48,7 @@ export async function checkRound(patientKey: string): Promise<void> {
     for (const a of now.answers) {
       if (a.round !== round || a.check.result !== "checking") continue;
       if (!items.some((item) => item.part === a.part)) a.check = NOT_CHECKED;
-      else a.check = results ? (results.get(a.part) ?? NOT_CHECKED) : sampleCheck(a.part, round, a.text);
+      else a.check = results?.get(a.part) ?? NOT_CHECKED;
     }
   });
 }

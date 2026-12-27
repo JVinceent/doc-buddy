@@ -28,6 +28,9 @@ export function DoctorReview({ view, draft, act }: { view: DoctorView; draft: Dr
   const again = open.length ? undefined : view.review.find((item) => item.part === view.askedAgain);
   const known = having("clear").filter((item) => item !== again);
 
+  // One label on the page is enough, so the ticks carry it only when the cards don't.
+  const labelTicks = !view.sampleMode && ![...open, again].some((item) => item?.check.sample);
+
   const knows = {
     medicine: "Knows how to take the medicine",
     help: "Knows when to get help",
@@ -78,6 +81,7 @@ export function DoctorReview({ view, draft, act }: { view: DoctorView; draft: Dr
             <li key={item.part} className="flex items-center gap-3">
               <Tick />
               {knows[item.part]}
+              {item.check.sample && labelTicks && <SampleTag />}
             </li>
           ))}
         </ul>
@@ -92,7 +96,7 @@ const SampleTag = () => <span className="rounded-full bg-rest px-2.5 py-0.5 text
 const Danger = ({ item }: { item: ReviewPart }) =>
   item.danger && <DangerNote expected={item.part === "help" && dangerIn(item.answer) === "self"} />;
 
-/** What the doctor said beside what Mika said. `labelled` marks a saved result that stood in for the AI. */
+/** What the doctor said beside what Mika said. `labelled` marks a saved result that was not a live check. */
 function BothSaid({ item, labelled }: { item: ReviewPart; labelled: boolean }) {
   const { result, sample } = item.check;
   return (

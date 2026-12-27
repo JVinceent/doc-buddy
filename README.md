@@ -42,6 +42,7 @@ Mika's screens have a light and a dark mode. By default they turn dark from 6 PM
 
 - **All health data is made up.** Mika and Dra. Cruz are not real people. Please do not enter real health information.
 - Doc Buddy is not a video call app. She is meant to work beside the doctor's own call, such as Google Meet or Zoom. That connection is not built yet.
+- The sample answers get saved results, marked "Sample result", so the demo always reads the same. The AI checks any other answer.
 - The consult is a set of captions from one sample. Doc Buddy does not listen to a real call.
 - Log in and sign-up are samples with no real accounts behind them. Log in only knows Mika and Dra. Cruz. It checks the email and password in the browser, and never sends or saves what is typed.
 - The demo starts with a made-up plan and medicine, as if Dra. Cruz had approved it at an earlier visit. A consult replaces it only after she approves the new plan.
