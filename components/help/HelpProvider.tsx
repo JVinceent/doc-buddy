@@ -34,7 +34,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
           <HelpNow
             body={open === "body"}
             close={
-              <button type="button" onClick={hide} aria-label="Isara" className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-white text-press-dark">
+              <button type="button" onClick={hide} aria-label="Isara" className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-white text-press-dark">
                 <Icon name="close" size={22} />
               </button>
             }

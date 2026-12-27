@@ -177,6 +177,43 @@
   overflow-wrap: anywhere;
 }
 
+/* How strong it is, from 0 to 10. */
+@utility slider {
+  height: 48px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--color-rest);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    margin-top: -13px;
+    border-radius: 18px;
+    background: var(--color-press);
+  }
+
+  &::-moz-range-track {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--color-rest);
+  }
+
+  &::-moz-range-thumb {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--color-press);
+  }
+}
+
 /* A white card on the doctor's page. */
 @utility card {
   border-radius: 28px;

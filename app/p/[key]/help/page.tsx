@@ -9,7 +9,7 @@ export default async function Help({ params }: PageProps<"/p/[key]/help">) {
     <main>
       <HelpNow
         close={
-          <Link href={back} aria-label="Isara" className="flex size-12 items-center justify-center rounded-full bg-white text-press-dark">
+          <Link href={back} aria-label="Isara" className="flex size-11 items-center justify-center rounded-full bg-white text-press-dark">
             <Icon name="close" size={22} />
           </Link>
         }
