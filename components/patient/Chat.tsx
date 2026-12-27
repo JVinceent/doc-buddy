@@ -11,12 +11,15 @@ import { Icon } from "../icons";
 import { type Feeling, Mascot } from "../mascot/Mascot";
 import { PatientGone } from "./PatientGone";
 import { PatientNav } from "./PatientNav";
+import { VoiceButton } from "./VoiceButton";
 
 type Talk = {
   you: string;
   says: string;
   feeling: Feeling;
   source?: { label: string; text: string };
+  /** A saved sample stood in, because the AI could not answer. */
+  sample?: boolean;
   /** The question she can save for the doctor. */
   canSave?: string;
 };
@@ -64,6 +67,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
         says: reply.says,
         feeling: reply.kind === "saved" ? "happy" : reply.kind === "plan" ? "welcome" : "listen",
         source: reply.kind === "plan" ? reply.source : undefined,
+        sample: reply.kind === "plan" && reply.sample,
         canSave: reply.kind === "not-covered" ? words : undefined,
       });
       setUsed((before) => [...before, words]);
@@ -98,7 +102,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
             {talk.source && (
               <blockquote className="relative mt-3 max-h-[240px] overflow-y-auto rounded-[20px] bg-pale px-4 py-3 wrap-anywhere">
                 <p className="text-[18px] leading-[1.42]">{talk.source.text}</p>
-                <footer className="mt-1.5 text-[15px] leading-snug text-quiet">Mula sa plano mo. {talk.source.label}</footer>
+                <footer className="mt-1.5 text-[15px] leading-snug text-quiet">{talk.sample && "Sample result. "}Mula sa plano mo. {talk.source.label}</footer>
               </blockquote>
             )}
           </div>
@@ -136,24 +140,39 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
               <label htmlFor="message" className="sr-only">
                 Tanong kay Doc Buddy
               </label>
-              <input
+              <textarea
                 id="message"
+                rows={1}
                 autoComplete="off"
                 maxLength={MAX_TEXT}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  void send("ask", text);
+                }}
                 placeholder="O isulat mo rito…"
-                className="field h-14 rounded-[28px]! py-0! pr-16!"
+                className="field field-sizing-content block max-h-[120px] min-h-14 rounded-[28px]! pr-16!"
               />
               <button
                 type="submit"
                 aria-label="Ipadala"
                 disabled={!text.trim() || busy}
-                className="absolute top-1 right-1 flex size-12 cursor-pointer items-center justify-center rounded-full bg-press text-white disabled:cursor-default disabled:bg-rest disabled:text-quiet"
+                className="absolute right-1 bottom-1 flex size-12 cursor-pointer items-center justify-center rounded-full bg-press text-white disabled:cursor-default disabled:bg-rest disabled:text-quiet"
               >
                 <Icon name="send" />
               </button>
             </form>
+            {!sampleMode && (
+              <VoiceButton
+                heard={(said) => {
+                  // Danger words open Help now without waiting for her to press send.
+                  if (hasDangerWords(said)) help(said);
+                  else setText((before) => `${before.trim()} ${said}`.trim().slice(0, MAX_TEXT));
+                }}
+              />
+            )}
             <DemoLabel sampleMode={sampleMode} className="mt-1 text-center" />
           </div>
         </section>

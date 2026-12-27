@@ -22,7 +22,7 @@ export type Question = {
 };
 
 /** Never shown to Mia. "unchecked" means the doctor compares the words herself. */
-export type Result = "clear" | "repeat" | "unchecked";
+export type Result = "clear" | "repeat" | "unchecked" | "checking";
 export type Check = {
   result: Result;
   /** What is worth repeating, in a few words. */
@@ -40,6 +40,9 @@ export type Answer = {
   danger: boolean;
   check: Check;
 };
+
+/** `said` is the doctor's exact words, or "" when they could not be found in the call. */
+export type Draft = { text: PlanText; said: PlanText; sample: boolean };
 
 /** The fixed copy that approval saves. My Plan and Chat read this and nothing else. */
 export type Approved = {
@@ -68,8 +71,8 @@ export type Consult = {
 
   questions: Question[];
 
-  /** The plan as the doctor is still working on it, with her words from the call. */
-  draft: { text: PlanText; said: PlanText } | null;
+  /** The plan as the doctor is still working on it. null while it is being written. */
+  draft: Draft | null;
   /** Each time the doctor explains something again, a new round starts. */
   round: number;
   /** The parts Doc Buddy still has to ask about in this round. */
@@ -78,6 +81,9 @@ export type Consult = {
   /** What the doctor said to start this round. */
   repeated: string | null;
   approved: Approved | null;
+
+  /** AI calls used so far. The server stops at a limit. */
+  calls: { all: number; chat: number };
 };
 
 export type CallView = {
@@ -94,7 +100,7 @@ export type PatientView = {
   patientAgreed: boolean | null;
   call: CallView | null;
   /** What Doc Buddy is asking her to explain now. */
-  asking: { id: string; words: string; number: number; total: number; sample: string | null } | null;
+  asking: { id: string; words: string; number: number; total: number; sample: string } | null;
   /** What Dra. Cruz has just said during the explain-back: the part she explained again, or an answer. */
   doctorSays: string[];
   sampleQuestion: string;
@@ -110,7 +116,7 @@ export type PatientView = {
 
 export type ReviewPart = {
   part: Part;
-  /** The doctor's exact words from the call. */
+  /** The doctor's exact words from the call, or "" when they could not be found. */
   said: string;
   answer: string;
   danger: boolean;
@@ -130,7 +136,7 @@ export type DoctorView = {
   /** Mia's latest answer to each part, once she has given one. */
   review: ReviewPart[];
   round: number;
-  draft: PlanText | null;
+  draft: Draft | null;
   approved: Approved | null;
   nextInMs: number | null;
 };
@@ -138,6 +144,6 @@ export type DoctorView = {
 /** What Doc Buddy answers in Chat. An answer always carries the approved text it came from. */
 export type ChatReply =
   | { kind: "help" }
-  | { kind: "plan"; says: string; source: { label: string; text: string } }
+  | { kind: "plan"; says: string; source: { label: string; text: string }; sample: boolean }
   | { kind: "not-covered"; says: string }
   | { kind: "saved"; says: string };

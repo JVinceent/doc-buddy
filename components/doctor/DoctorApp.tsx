@@ -20,7 +20,7 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
       {view.stage === "agree" && <DoctorAgree view={view} agree={() => act("agree")} />}
       {view.stage === "call" && view.call && <DoctorCall view={view} call={view.call} act={act} />}
       {view.stage === "explain" && <DoctorExplain view={view} act={act} />}
-      {view.stage === "review" && view.draft && <DoctorReview view={view} draft={view.draft} act={act} />}
+      {view.stage === "review" && <DoctorReview view={view} draft={view.draft} act={act} />}
       {view.stage === "approved" && view.approved && (
         <DoctorScreen title="Approved. Mia has the plan." sampleMode={view.sampleMode}>
           <dl className="card flex flex-col gap-4 text-[18px]">

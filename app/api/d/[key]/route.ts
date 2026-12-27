@@ -1,7 +1,9 @@
+import { after } from "next/server";
 import { type Body, badRequest, handle, ok, textFrom, unknownKey } from "@/lib/api";
 import { doctorCan, doctorView } from "@/lib/consult";
 import { changeConsult, findConsult } from "@/lib/store";
 import type { Consult } from "@/lib/types";
+import { writeDraft } from "@/lib/work";
 
 const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
   agree: (c, now) => doctorCan.agree(c, now),
@@ -32,6 +34,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/d/[k
     const name = String(body.action);
     if (!Object.hasOwn(ACTIONS, name)) return badRequest();
     const consult = await changeConsult("doctor", key, (c) => ACTIONS[name](c, Date.now(), body));
+    if (name === "wrapUp" && consult && !consult.draft) after(() => writeDraft(key));
     return consult ? ok(doctorView(consult)) : unknownKey();
   });
 }
