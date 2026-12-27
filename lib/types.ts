@@ -1,3 +1,5 @@
+import type { Danger } from "./safety";
+
 export type Who = "doctor" | "mia";
 export type Line = { who: Who; text: string };
 
@@ -67,9 +69,13 @@ export type Day = {
 export type Pain = {
   at: number;
   area: "head" | "chest" | "arm" | "belly" | "back" | "leg" | "whole";
-  /** 0 to 10. */
-  level: number;
-  since: "now" | "today" | "yesterday" | "days";
+  /** 0 to 10. null when Help now opened before she was asked. */
+  level: number | null;
+  since: "now" | "today" | "yesterday" | "days" | null;
+  /** A danger sign she picked. */
+  sign?: "breath" | "faint" | "numb" | null;
+  /** Help now opened for this one. */
+  urgent?: boolean;
 };
 
 /** What Mia chose to show the doctor, copied when she tapped "share". null means she left it out. */
@@ -150,7 +156,7 @@ export type PatientView = {
   /** The last question she chose to answer another time, until the consult moves on. */
   savedQuestion: string | null;
   /** Show the quiet "do you need help now?" button. */
-  offerHelp: boolean;
+  offerHelp: Danger | null;
   /** Milliseconds until the next caption, so both sides ask at the same moment. */
   nextInMs: number | null;
 };
@@ -186,7 +192,7 @@ export type DoctorView = {
 
 /** What Doc Buddy answers in Chat. An answer always carries the approved text it came from. */
 export type ChatReply =
-  | { kind: "help" }
+  | { kind: "help"; about: Danger }
   | { kind: "plan"; says: string; source: { label: string; text: string }; sample: boolean }
   | { kind: "not-covered"; says: string }
   | { kind: "saved"; says: string };

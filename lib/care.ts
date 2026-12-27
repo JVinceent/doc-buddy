@@ -4,6 +4,7 @@ import { greeting, manilaDay } from "./day";
 import type { Consult, Day, Dose, Pain, ShareChoice, Shared, TodayView } from "./types";
 
 const MAX_PAINS = 50;
+const FIVE_MINUTES = 5 * 60 * 1000;
 
 /** What Mia notes down after the call. All of it waits for approval, like the plan itself. */
 function today(c: Consult, now: number): Day {
@@ -23,7 +24,10 @@ export const careCan = {
     today(c, now).mood = level;
   },
   pain(c: Consult, now: number, pain: Omit<Pain, "at">) {
-    if (!approvedPlan(c) || c.pains.length >= MAX_PAINS) throw new NotNow();
+    // An urgent one still has room when the ordinary notes are full.
+    if (!approvedPlan(c) || c.pains.length >= (pain.urgent ? 2 * MAX_PAINS : MAX_PAINS)) throw new NotNow();
+    const same = (old: Pain) => old.area === pain.area && old.level === pain.level && old.sign === pain.sign && now - old.at < FIVE_MINUTES;
+    if (pain.urgent && c.pains.some((old) => old.urgent && same(old))) return;
     c.pains.push({ ...pain, at: now });
   },
   /** The doctor gets this copy and nothing newer, until Mia shares again. Sharing nothing takes it back. */
@@ -48,7 +52,7 @@ export function shareable(c: Consult, now = Date.now()): { [K in keyof Shared]: 
     at: now,
     doses: c.days.flatMap(({ day, dose }) => (dose ? [{ day, taken: dose.value === "taken" }] : [])),
     moods: c.days.flatMap(({ day, mood }) => (mood ? [{ day, level: mood }] : [])),
-    pains: c.pains,
+    pains: [...c.pains.filter((pain) => pain.urgent), ...c.pains.filter((pain) => !pain.urgent)],
     questions: c.questions.filter((q) => q.fromChat).map((q) => q.text),
   };
 }

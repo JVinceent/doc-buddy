@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { DemoLabel } from "../DemoLabel";
 import { Icon } from "../icons";
 import { Mascot } from "../mascot/Mascot";
@@ -11,9 +12,10 @@ const NUMBERS = [
 
 /**
  * Crisis help. Everything here is fixed text, so it needs no key, no server and no AI.
+ * `body` is for chest pain, trouble breathing or fainting: 911 and the nearest ER come first.
  * `close` is how the reader leaves: a button in a pop-up, or a link on the page.
  */
-export function HelpNow({ close, done }: { close: React.ReactNode; done: React.ReactNode }) {
+export function HelpNow({ body = false, close, done }: { body?: boolean; close: React.ReactNode; done: React.ReactNode }) {
   return (
     <div className="paint flex min-h-svh flex-col overflow-hidden">
       <div className="relative mx-auto h-[196px] w-full max-w-[480px] flex-none">
@@ -21,20 +23,40 @@ export function HelpNow({ close, done }: { close: React.ReactNode; done: React.R
         <div className="relative px-5 pt-5">
           {close}
           <h1 className="mt-5 ml-1 w-[150px] text-[28px] leading-[1.24] tracking-[-0.01em]">
-            Hindi ka <span className="whitespace-nowrap">mag-isa.</span>
+            {body ? (
+              "Humingi ng tulong ngayon."
+            ) : (
+              <>
+                Hindi ka <span className="whitespace-nowrap">mag-isa.</span>
+              </>
+            )}
           </h1>
         </div>
       </div>
       <div className="relative flex-1 rounded-t-[32px] bg-white">
         <div className="mx-auto flex max-w-[480px] flex-col gap-2.5 px-4 pt-5 pb-4">
           {NUMBERS.map(({ tel, title, note, icon, look }) => (
-            <a key={tel} href={`tel:${tel}`} className={`flex min-h-[72px] items-center gap-4 rounded-[28px] px-6 py-2 leading-[1.35] ${look}`}>
-              <Icon name={icon} size={28} />
-              <span>
-                <strong className="block font-title text-[20px]">{title}</strong>
-                <span className="block text-[16px]">{note}</span>
-              </span>
-            </a>
+            <Fragment key={tel}>
+              <a href={`tel:${tel}`} className={`flex min-h-[72px] items-center gap-4 rounded-[28px] px-6 py-2 leading-[1.35] ${look}`}>
+                <Icon name={icon} size={28} />
+                <span>
+                  <strong className="block font-title text-[20px]">{title}</strong>
+                  <span className="block text-[16px]">{note}</span>
+                </span>
+              </a>
+              {body && tel === "911" && (
+                <>
+                  <p className="flex min-h-[72px] items-center gap-4 rounded-[28px] bg-page px-6 py-2 leading-[1.35] text-danger">
+                    <Icon name="hospital" size={28} />
+                    <span>
+                      <strong className="block font-title text-[20px]">Pumunta sa pinakamalapit na ER</strong>
+                      <span className="block text-[16px]">Magpasama ka kung kaya</span>
+                    </span>
+                  </p>
+                  <h2 className="mt-3 px-2 text-[17px]">Kung kailangan mo rin ng kausap</h2>
+                </>
+              )}
+            </Fragment>
           ))}
           {done}
           <DemoLabel className="text-center" />

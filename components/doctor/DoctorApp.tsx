@@ -25,7 +25,15 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
       {view.stage === "approved" && view.approved && (
         <DoctorScreen title="Approved. Mia has the plan." sampleMode={view.sampleMode}>
           <section className="card mb-4 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
-            <p className="text-[18px]">{view.shared ? "Mia has shared her notes with you." : "Mia has not shared any notes yet."}</p>
+            <p className="text-[18px]">
+              {!view.shared ? (
+                "Mia has not shared any notes yet."
+              ) : view.shared.pains?.some((pain) => pain.urgent) ? (
+                <strong className="text-danger">Mia has shared an urgent pain note with you.</strong>
+              ) : (
+                "Mia has shared her notes with you."
+              )}
+            </p>
             {view.shared && (
               <Link href={`/d/${doctorKey}/summary`} className="btn-main">
                 Open the summary

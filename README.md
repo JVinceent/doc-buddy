@@ -27,7 +27,9 @@ Some patients say "Opo" out of shyness when they have not understood, and then h
 
 - The server sends the patient no plan until the doctor approves it.
 - The patient and the doctor have separate random keys, and one key does not open the other side.
-- Fixed rules look for danger words before Chat sends anything to the AI. A match opens crisis help, and the message is not sent to the AI.
+- Fixed rules look for danger words before Chat sends anything to the AI: self-harm, chest pain, trouble breathing and fainting. A match opens Help now, and the message is not sent to the AI.
+- For chest pain, trouble breathing or fainting, Help now shows 911 and the nearest ER first, with the crisis lines below.
+- A strong or dangerous pain report also opens Help now. It is saved and marked urgent, but the doctor sees it only after the patient shares it. Nobody is alerted automatically.
 - In Chat, the AI only picks which part of the approved plan fits the question. The app then shows that part word for word. If nothing fits, it says so and offers to save the question.
 - If the AI is unavailable, answers show as "Not checked yet". Saved sample results are always labelled.
 
@@ -69,7 +71,7 @@ Open http://localhost:3000. This works without any account, in sample mode.
 ## Known limits
 
 - No doctor has reviewed the medicine, coffee, warning, danger-word or pain rules yet. A real doctor must check them before any real use.
-- The danger-word rules will miss some phrases. In our last test with 21 new phrases they caught 10, and we then added the others. The help button is on every patient screen for this reason.
+- The danger-word rules will miss some phrases. In our last test with 21 new self-harm phrases they caught 10, and we then added the others. The help button is on every patient screen for this reason.
 - Taglish speech to text has not been tested with real voices, and the AI can misjudge an answer. The doctor always sees the patient's exact words and decides.
 - There are no accounts. Anyone with a consult's link can open that side of it.
 - Recordings go to Groq to be turned into text, and the app does not save them. Typed answers and questions also go to Groq to be checked.

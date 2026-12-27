@@ -8,7 +8,7 @@ import { DemoLabel } from "../DemoLabel";
 import { HelpButton } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
 import { MOODS } from "./MoodFace";
-import { AREA_NAMES, SINCE_NAMES } from "./painNames";
+import { painLine } from "./painNames";
 import { PatientGone } from "./PatientGone";
 
 type Notes = { [K in keyof Shared]: NonNullable<Shared[K]> };
@@ -23,12 +23,12 @@ export function Share({ patientKey, notes, before }: { patientKey: string; notes
   const groups: { kind: Kind; name: string; lines: string[] }[] = [
     { kind: "doses", name: "Gamot", lines: notes.doses.map((one) => `${day(one.day)}: ${one.taken ? "Nainom na" : "Mamaya pa"}`) },
     { kind: "moods", name: "Mood", lines: notes.moods.map((one) => `${day(one.day)}: ${MOODS[one.level - 1]}`) },
-    { kind: "pains", name: "Masakit sa katawan", lines: notes.pains.map((one) => `${AREA_NAMES[one.area]}, ${one.level} sa 10. Nagsimula: ${SINCE_NAMES[one.since].toLowerCase()}`) },
+    { kind: "pains", name: "Masakit sa katawan", lines: notes.pains.map(painLine) },
     { kind: "questions", name: "Mga tanong", lines: notes.questions.map((one) => `“${one}”`) },
   ];
-  // What she left out last time stays out until she turns it on.
+  // What she left out last time stays out until she turns it on, except a newer urgent note. She still sees it before sending.
   const [pick, setPick] = useState<ShareChoice>(() => {
-    const on = (kind: Kind) => notes[kind].length > 0 && (!before || before[kind] !== null);
+    const on = (kind: Kind) => notes[kind].length > 0 && (!before || before[kind] !== null || (kind === "pains" && notes.pains.some((pain) => pain.urgent && pain.at > before.at)));
     return { doses: on("doses"), moods: on("moods"), pains: on("pains"), questions: on("questions") };
   });
   const [step, setStep] = useState<"pick" | "sending" | "sent" | "stopped" | "retry">("pick");

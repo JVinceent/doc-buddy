@@ -1,7 +1,7 @@
 import { answerFromPlan } from "@/lib/ai";
 import { badRequest, handle, ok, textFrom, unknownKey, waiting } from "@/lib/api";
 import { approvedPlan, patientCan } from "@/lib/consult";
-import { hasDangerWords } from "@/lib/safety";
+import { dangerIn } from "@/lib/safety";
 import { changeConsult, findConsult } from "@/lib/store";
 import type { ChatReply } from "@/lib/types";
 import { spendFrom } from "@/lib/work";
@@ -17,7 +17,8 @@ export async function POST(request: Request, { params }: RouteContext<"/api/p/[k
   return handle(request, async (body) => {
     const text = textFrom(body);
     const reply = (answer: ChatReply) => ok(answer);
-    if (hasDangerWords(text)) return reply({ kind: "help" });
+    const about = dangerIn(text);
+    if (about) return reply({ kind: "help", about });
 
     if (body.action === "ask") return reply(await answerFromPlan(approved, text, spendFrom("patient", key, "chat")));
     if (body.action === "save") {

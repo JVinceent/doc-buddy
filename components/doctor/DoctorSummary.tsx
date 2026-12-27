@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { DoctorView, Shared } from "@/lib/types";
+import type { DoctorView, Pain, Shared } from "@/lib/types";
 import { BodyFigure } from "../BodyFigure";
 import { useLive } from "../useLive";
 import { DoctorGone } from "./DoctorGone";
 import { DoctorScreen } from "./DoctorScreen";
-import { AREA_NAMES, SINCE_NAMES } from "./labels";
+import { AREA_NAMES, SIGN_NAMES, SINCE_NAMES } from "./labels";
 
 const when = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
 const dayName = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -16,36 +16,16 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
   const { view, link } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
   if (link === "gone") return <DoctorGone />;
   const { shared, saved } = view;
+  const urgent = shared?.pains?.filter((pain) => pain.urgent) ?? [];
+  const others = shared?.pains?.filter((pain) => !pain.urgent) ?? [];
   const questions = [...saved.map((q) => q.text), ...(shared?.questions ?? [])];
 
   return (
     <DoctorScreen title={shared ? "What Mia shared with you" : "Mia has not shared any notes yet."} sampleMode={view.sampleMode}>
       {shared && <p className="-mt-4 mb-6 text-[18px] text-quiet">Shared {when.format(shared.at)}</p>}
+      {urgent.length > 0 && <Pains title="Urgent" note="Help now opened for Mia when she noted this: 911 and the nearest ER first." pains={urgent} />}
       {shared && (shared.doses || shared.moods) && <Days shared={shared} />}
-
-      {shared?.pains && (
-        <section className="card mt-4">
-          <h2 className="text-[21px]">Where it hurt</h2>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {shared.pains.map((pain, i) => (
-              <li key={i} className="flex items-center gap-4">
-                <div className="relative h-[191px] w-[136px] flex-none overflow-hidden rounded-[20px] bg-pale">
-                  <div className="absolute top-0 left-0 h-[381px] w-[272px] origin-top-left scale-50">
-                    <BodyFigure still area={pain.area} />
-                  </div>
-                </div>
-                <div>
-                  <p className="font-title text-[18px] font-bold">
-                    {AREA_NAMES[pain.area]}, {pain.level} of 10
-                  </p>
-                  <p>Started {SINCE_NAMES[pain.since]}</p>
-                  <p className="text-[16px] text-quiet">Noted {when.format(pain.at)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {others.length > 0 && <Pains title="Where it hurt" pains={others} />}
 
       {questions.length > 0 && (
         <section className="card mt-4">
@@ -65,6 +45,35 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
         Back to the plan
       </Link>
     </DoctorScreen>
+  );
+}
+
+function Pains({ title, note, pains }: { title: string; note?: string; pains: Pain[] }) {
+  return (
+    <section className="card my-4" aria-label={title}>
+      <h2 className={note ? "w-fit rounded-full bg-danger px-4 py-1 text-[18px] text-white" : "text-[21px]"}>{title}</h2>
+      {note && <p className="mt-2">{note}</p>}
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {pains.map((pain, i) => (
+          <li key={i} className="flex items-center gap-4">
+            <div className="relative h-[191px] w-[136px] flex-none overflow-hidden rounded-[20px] bg-pale">
+              <div className="absolute top-0 left-0 h-[381px] w-[272px] origin-top-left scale-50">
+                <BodyFigure still area={pain.area} />
+              </div>
+            </div>
+            <div>
+              <p className="font-title text-[18px] font-bold">
+                {AREA_NAMES[pain.area]}
+                {pain.level !== null && `, ${pain.level} of 10`}
+              </p>
+              {pain.sign && <p className="font-semibold">{SIGN_NAMES[pain.sign]}</p>}
+              {pain.since && <p>Started {SINCE_NAMES[pain.since]}</p>}
+              <p className="text-[16px] text-quiet">Noted {when.format(pain.at)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

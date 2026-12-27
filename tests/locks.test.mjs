@@ -86,7 +86,7 @@ test("Mia's notes wait for approval, and the doctor sees only what she shares", 
   const c = await newConsult();
   const note = (page, body) => ask(`/api/p/${c.patientKey}/${page}`, body);
   const pick = (on) => ({ doses: false, moods: false, pains: false, questions: false, ...on });
-  const pain = { area: "belly", level: 3, since: "today", signs: false };
+  const pain = { area: "belly", level: 3, since: "today", sign: null };
   for (const [page, body] of [["today", { mood: 2 }], ["pain", pain], ["share", pick({ moods: true })]]) {
     assert.deepEqual(await note(page, body), WAITING);
   }
@@ -112,7 +112,7 @@ test("Mia's notes wait for approval, and the doctor sees only what she shares", 
   assert.match(await seen(), /"shared":null/);
 });
 
-test("a strong or dangerous pain opens Help now and is not saved", async () => {
+test("a strong or dangerous pain opens Help now, and reaches the doctor first once Mia shares it", async () => {
   const c = await newConsult();
   await c.mia({ action: "agree" });
   await c.doctor({ action: "agree" });
@@ -120,9 +120,26 @@ test("a strong or dangerous pain opens Help now and is not saved", async () => {
   await c.doctor({ action: "wrapUp" });
   for (let i = 0; i < 3; i += 1) await c.answer("Opo");
   await c.doctor({ action: "approve" });
-  const pain = async (body) => JSON.parse((await ask(`/api/p/${c.patientKey}/pain`, { area: "head", level: 2, since: "now", signs: false, ...body })).text).kind;
-  assert.equal(await pain({ area: "chest", level: 1 }), "help");
-  assert.equal(await pain({ level: 8 }), "help");
-  assert.equal(await pain({ signs: true }), "help");
+  const pain = async (body) => JSON.parse((await ask(`/api/p/${c.patientKey}/pain`, { area: "head", level: 2, since: "now", sign: null, ...body })).text).kind;
   assert.equal(await pain({}), "saved");
+  assert.equal(await pain({ area: "chest", level: null, since: null }), "help");
+  assert.equal(await pain({ level: 8, since: null }), "help");
+  assert.equal(await pain({ sign: "breath" }), "help");
+  assert.equal(await pain({ level: null }), undefined);
+
+  assert.match((await c.doctor()).text, /"shared":null/);
+  await ask(`/api/p/${c.patientKey}/share`, { doses: false, moods: false, pains: true, questions: false });
+  const { pains } = JSON.parse((await c.doctor()).text).shared;
+  assert.deepEqual(pains.map((one) => [one.area, one.urgent]), [["chest", true], ["head", true], ["head", true], ["head", false]]);
+});
+
+test("a body emergency in the call shows a quiet offer of help, not a takeover", async () => {
+  const c = await newConsult();
+  await c.mia({ action: "agree" });
+  await c.doctor({ action: "agree" });
+  await c.mia({ action: "ask", text: "Doc, nahihirapan akong huminga" });
+  const mia = JSON.parse((await c.mia()).text);
+  assert.equal(mia.stage, "call");
+  assert.equal(mia.offerHelp, "body");
+  assert.equal(JSON.parse((await c.doctor()).text).openQuestion.danger, true);
 });
