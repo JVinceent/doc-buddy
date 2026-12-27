@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Brand } from "@/components/Brand";
 import { DemoLabel } from "@/components/DemoLabel";
 import { Mascot } from "@/components/mascot/Mascot";
+import { StartDemo } from "@/components/StartDemo";
 
 export default function Welcome() {
   return (
@@ -21,9 +21,7 @@ export default function Welcome() {
         </div>
 
         <div className="relative rounded-t-[32px] bg-white px-6 pt-6 pb-5 md:col-start-1 md:row-start-2 md:mt-8 md:rounded-[32px] md:p-8">
-          <Link href="/demo" className="btn-main">
-            Subukan ang demo
-          </Link>
+          <StartDemo />
           <p className="mt-3 text-[17px] font-semibold">AI si Doc Buddy, hindi siya doktor.</p>
           <div className="mt-1 text-[14px] leading-snug text-quiet">
             <DemoLabel />

@@ -1,0 +1,78 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { Icon } from "../icons";
+import { HelpNow } from "./HelpNow";
+
+const OpenHelp = createContext<() => void>(() => {});
+
+/** Opens Help now over the current screen. It is already loaded, so it works with no connection. */
+export const useHelp = () => useContext(OpenHelp);
+
+export function HelpProvider({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const show = useCallback(() => {
+    setOpen(true);
+    if (!box.current?.open) box.current?.showModal();
+  }, []);
+  const hide = () => box.current?.close();
+
+  return (
+    <OpenHelp value={show}>
+      {children}
+      <dialog
+        ref={box}
+        aria-label="Tulong ngayon"
+        onClose={() => setOpen(false)}
+        className="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-pale text-ink"
+      >
+        {open && (
+          <HelpNow
+            close={
+              <button type="button" onClick={hide} aria-label="Isara" className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-white text-press-dark">
+                <Icon name="close" size={22} />
+              </button>
+            }
+            done={
+              <button type="button" onClick={hide} className="btn-text">
+                Okay na ako ngayon
+              </button>
+            }
+          />
+        )}
+      </dialog>
+    </OpenHelp>
+  );
+}
+
+/** On every one of Mia's screens. Without JavaScript it is still a link to the same help. */
+export function HelpButton() {
+  const show = useHelp();
+  const { key } = useParams<{ key: string }>();
+  return (
+    <a
+      href={`/p/${key}/help`}
+      onClick={(event) => {
+        event.preventDefault();
+        show();
+      }}
+      className="btn-soft gap-2 bg-white px-[18px] text-[15px]"
+    >
+      <Icon name="help" />
+      Tulong
+    </a>
+  );
+}
+
+/** The quiet offer, shown when her words may mean she needs help now. */
+export function QuietHelp() {
+  const show = useHelp();
+  return (
+    <button type="button" onClick={show} className="btn-soft w-full">
+      Kailangan mo ba ng tulong ngayon?
+    </button>
+  );
+}
