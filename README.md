@@ -4,6 +4,8 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
+Press "Subukan ang demo" to play both sides of the consult. A laptop shows Mia and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is.
+
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 
 > **Doc Buddy is an AI, not a doctor.** She does not diagnose, change medicine or replace emergency care. In immediate danger in the Philippines, call 911. NCMH Crisis Hotline: 1553 ([source](https://www.pna.gov.ph/article/grief-financial-strain-can-bring-on-holiday-blues-ncmh)), 0919-057-1553 or 0917-899-8727 ([source](https://www.pna.gov.ph/article/christmas-isnt-merry-for-everyone-heres-how-to-help)).

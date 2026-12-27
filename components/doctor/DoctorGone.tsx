@@ -5,7 +5,7 @@ export function DoctorGone() {
   return (
     <DoctorScreen title="This demo has ended.">
       <p className="mb-6 text-[18px]">You can start a new one from the first page.</p>
-      <Link href="/" className="btn-main w-fit">
+      <Link href="/" target="_top" className="btn-main w-fit">
         Back to the start
       </Link>
     </DoctorScreen>
