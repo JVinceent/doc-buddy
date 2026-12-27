@@ -16,3 +16,21 @@ export function SavedQuestions({ saved }: { saved: DoctorView["saved"] }) {
     </section>
   );
 }
+
+export function AnsweredQuestions({ answered }: { answered: DoctorView["answered"] }) {
+  if (!answered.length) return null;
+  return (
+    <section className="card mt-4">
+      <h2 className="text-[21px]">Questions you answered</h2>
+      <ul className="mt-3 flex flex-col gap-4 text-[18px]">
+        {answered.map((item, i) => (
+          <li key={i} className="wrap-anywhere">
+            <p className="text-quiet">Mia: “{item.text}”</p>
+            <p>You: {item.answer}</p>
+            {item.danger && <DangerNote />}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

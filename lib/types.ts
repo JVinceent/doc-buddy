@@ -4,6 +4,12 @@ export type Line = { who: Who; text: string };
 /** `approved` is the only stage in which Mia can read the plan. */
 export type Stage = "agree" | "call" | "explain" | "review" | "approved";
 
+export const PARTS = ["medicine", "help", "visit"] as const;
+export type Part = (typeof PARTS)[number];
+
+/** What each part of the plan says. */
+export type PlanText = Record<Part, string>;
+
 export type Question = {
   id: string;
   text: string;
@@ -13,6 +19,34 @@ export type Question = {
   danger: boolean;
   /** Where the consult was when this was settled, so the answer shows until things move on. */
   moment: string | null;
+};
+
+/** Never shown to Mia. "unchecked" means the doctor compares the words herself. */
+export type Result = "clear" | "repeat" | "unchecked";
+export type Check = {
+  result: Result;
+  /** What is worth repeating, in a few words. */
+  note: string | null;
+  /** A line the doctor could say. */
+  suggestion: string | null;
+  /** This is a saved sample result, not a real check. */
+  sample: boolean;
+};
+
+export type Answer = {
+  part: Part;
+  round: number;
+  text: string;
+  danger: boolean;
+  check: Check;
+};
+
+/** The fixed copy that approval saves. My Plan and Chat read this and nothing else. */
+export type Approved = {
+  plan: PlanText;
+  asked: { question: string; answer: string }[];
+  by: string;
+  at: number;
 };
 
 export type Consult = {
@@ -33,6 +67,17 @@ export type Consult = {
   patientPaused: boolean;
 
   questions: Question[];
+
+  /** The plan as the doctor is still working on it, with her words from the call. */
+  draft: { text: PlanText; said: PlanText } | null;
+  /** Each time the doctor explains something again, a new round starts. */
+  round: number;
+  /** The parts Doc Buddy still has to ask about in this round. */
+  asking: Part[];
+  answers: Answer[];
+  /** What the doctor said to start this round. */
+  repeated: string | null;
+  approved: Approved | null;
 };
 
 export type CallView = {
@@ -44,12 +89,18 @@ export type CallView = {
 
 export type PatientView = {
   stage: Stage;
+  sampleMode: boolean;
   doctorAgreed: boolean;
   patientAgreed: boolean | null;
   call: CallView | null;
+  /** What Doc Buddy is asking her to explain now. */
+  asking: { id: string; words: string; number: number; total: number; sample: string | null } | null;
+  /** What Dra. Cruz has just said during the explain-back: the part she explained again, or an answer. */
+  doctorSays: string[];
+  sampleQuestion: string;
   /** The question Dra. Cruz has in front of her now. */
   openQuestion: string | null;
-  /** The last question she chose to answer another time, until the call moves on. */
+  /** The last question she chose to answer another time, until the consult moves on. */
   savedQuestion: string | null;
   /** Show the quiet "do you need help now?" button. */
   offerHelp: boolean;
@@ -57,8 +108,18 @@ export type PatientView = {
   nextInMs: number | null;
 };
 
+export type ReviewPart = {
+  part: Part;
+  /** The doctor's exact words from the call. */
+  said: string;
+  answer: string;
+  danger: boolean;
+  check: Check;
+};
+
 export type DoctorView = {
   stage: Stage;
+  sampleMode: boolean;
   doctorAgreed: boolean;
   patientAgreed: boolean | null;
   call: CallView | null;
@@ -66,5 +127,10 @@ export type DoctorView = {
   openQuestion: { id: string; text: string; danger: boolean; sampleAnswer: string | null } | null;
   answered: { text: string; answer: string; danger: boolean }[];
   saved: { text: string; danger: boolean }[];
+  /** Mia's latest answer to each part, once she has given one. */
+  review: ReviewPart[];
+  round: number;
+  draft: PlanText | null;
+  approved: Approved | null;
   nextInMs: number | null;
 };

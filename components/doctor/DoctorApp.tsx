@@ -1,12 +1,15 @@
 "use client";
 
-import type { DoctorView } from "@/lib/types";
+import { type DoctorView, PARTS } from "@/lib/types";
 import { Tick } from "../icons";
 import { useLive } from "../useLive";
 import { DoctorCall } from "./DoctorCall";
+import { DoctorExplain } from "./DoctorExplain";
 import { DoctorGone } from "./DoctorGone";
+import { DoctorReview } from "./DoctorReview";
 import { DoctorScreen } from "./DoctorScreen";
-import { SavedQuestions } from "./SavedQuestions";
+import { PART_NAMES } from "./labels";
+import { AnsweredQuestions, SavedQuestions } from "./SavedQuestions";
 
 export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: DoctorView }) {
   const { view, link, act } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
@@ -16,9 +19,19 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
     <>
       {view.stage === "agree" && <DoctorAgree view={view} agree={() => act("agree")} />}
       {view.stage === "call" && view.call && <DoctorCall view={view} call={view.call} act={act} />}
-      {view.stage === "explain" && (
-        <DoctorScreen title="The call is wrapped up.">
-          <p className="card text-[18px]">Doc Buddy will ask Mia to explain the plan back. Please stay on the call.</p>
+      {view.stage === "explain" && <DoctorExplain view={view} act={act} />}
+      {view.stage === "review" && view.draft && <DoctorReview view={view} draft={view.draft} act={act} />}
+      {view.stage === "approved" && view.approved && (
+        <DoctorScreen title="Approved. Mia has the plan." sampleMode={view.sampleMode}>
+          <dl className="card flex flex-col gap-4 text-[18px]">
+            {PARTS.map((part) => (
+              <div key={part} className="wrap-anywhere">
+                <dt className="text-[16px] font-semibold text-quiet">{PART_NAMES[part]}</dt>
+                <dd>{view.approved?.plan[part]}</dd>
+              </div>
+            ))}
+          </dl>
+          <AnsweredQuestions answered={view.answered} />
           <SavedQuestions saved={view.saved} />
         </DoctorScreen>
       )}
