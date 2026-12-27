@@ -7,7 +7,7 @@ import { PatientScreen } from "./patient/PatientScreen";
 import { useStartDemo } from "./useStartDemo";
 
 /** The two made-up people. Their email decides whose side opens. */
-const PEOPLE: Record<string, "mia" | "doctor"> = { "mika@example.com": "mia", "dra.cruz@example.com": "doctor" };
+const PEOPLE: Record<string, "mia" | "doctor"> = { "mika@gmail.com": "mia", "dra.cruz@gmail.com": "doctor" };
 const PASSWORD = "docbuddy";
 
 const FIELD = "mt-1.5 h-14 w-full rounded-[20px] bg-page px-5 text-[17px] font-semibold";
@@ -17,7 +17,7 @@ const FIELD = "mt-1.5 h-14 w-full rounded-[20px] bg-page px-5 text-[17px] font-s
  * What is typed is never sent or saved, and the boxes have no names, so it can't end up in an address either.
  */
 export function Login() {
-  const [email, setEmail] = useState("mika@example.com");
+  const [email, setEmail] = useState("mika@gmail.com");
   const [password, setPassword] = useState(PASSWORD);
   const [wrong, setWrong] = useState(false);
   const { state, start } = useStartDemo();
