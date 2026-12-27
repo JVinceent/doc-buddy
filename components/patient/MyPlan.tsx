@@ -87,7 +87,7 @@ export function MyPlan({ patientKey, approved, sampleMode }: { patientKey: strin
             </Card>
           )}
 
-          <p className="mx-6 mt-1 text-[15px] text-quiet">
+          <p className="mx-6 mt-1 text-[15px]">
             Approved by {by}, {when.format(at)}
           </p>
           <SampleMode on={sampleMode} className="mx-6 -mt-2" />

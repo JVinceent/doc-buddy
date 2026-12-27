@@ -32,7 +32,8 @@
 
   /* Phones fill the strip behind the gesture bar with this colour, so it matches the bottom of the screen. */
   body:has(.paint) {
-    background: var(--color-pale);
+    /* The middle color of the paint. */
+    background: #aedbf4;
   }
 
   body:has([data-ends-white]) {
@@ -67,7 +68,7 @@
   }
 }
 
-/* Behind the patient's screens: the paint texture at 20% strength over pale blue. */
+/* Behind the patient's screens: the paint texture at 45% strength over pale blue. Text straight on it is ink or dark blue, so it stays readable. */
 @utility paint {
   position: relative;
   isolation: isolate;
@@ -79,7 +80,7 @@
     inset: 0;
     z-index: -1;
     background: url("/paint.webp") center / cover;
-    opacity: 0.2;
+    opacity: 0.45;
     pointer-events: none;
   }
 }

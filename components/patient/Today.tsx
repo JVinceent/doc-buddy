@@ -235,7 +235,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
 
         <Visit visit={visit} />
         <div className="relative flex flex-col items-center pt-2 pb-1">
-          <Go href={`/p/${patientKey}/pain`} className="btn-text">
+          <Go href={`/p/${patientKey}/pain`} className="btn-text text-press-dark">
             Does anything hurt?
           </Go>
           <SampleMode on={sampleMode} className="-mt-2" />
@@ -287,7 +287,7 @@ function Visit({ visit }: { visit: NextVisit | null }) {
     <div className="relative mx-10 mt-9 max-[380px]:mx-7">
       <div className="flex flex-wrap justify-between gap-x-3 text-[16px]">
         <p className="font-bold">{words}</p>
-        <p className="text-quiet">{day}</p>
+        <p>{day}</p>
       </div>
       <div aria-hidden="true" className="mt-3 h-3 overflow-hidden rounded-full bg-white">
         <div className="h-full rounded-full bg-done" style={{ width: `${done * 100}%` }} />
