@@ -82,7 +82,10 @@ function CallNotes({ notes }: { notes: readonly CallNote[] }) {
   const list = useRef<HTMLUListElement>(null);
   /** The ones already there when this opened do not move in again. */
   const [before] = useState(notes.length);
-  const toNewest = () => list.current?.scrollTo({ top: list.current.scrollHeight });
+  const toNewest = () => {
+    // Some browsers hand back a Promise from scrollTo, and an effect must not return one.
+    list.current?.scrollTo({ top: list.current.scrollHeight });
+  };
   useEffect(toNewest, [notes.length]);
   const arrive = (i: number) => (i >= before ? "arrive" : "");
 
