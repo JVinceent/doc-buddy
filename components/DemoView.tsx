@@ -16,7 +16,7 @@ export function DemoView() {
     return (
       <div className="mx-auto mt-10 max-w-[420px] rounded-[28px] bg-white p-6">
         <h1 className="text-[26px] leading-tight">Let’s start.</h1>
-        <p className="mt-2 mb-6 text-[18px]">I’ll set up a new call between Mika and Dra. Cruz.</p>
+        <p className="mt-2 mb-6 text-[18px]">I’ll set up a new consult between Mika and Dra. Cruz.</p>
         <StartDemo />
       </div>
     );

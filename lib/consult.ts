@@ -16,6 +16,7 @@ import {
   type PlanText,
   type Question,
 } from "./types";
+import { visitWhen } from "./visit";
 import { sameWords } from "./words";
 
 /** The consult is not at a point where this can happen. */
@@ -152,7 +153,7 @@ export const patientCan = {
   answer(c: Consult, id: string, text: string) {
     allow(c.stage === "explain" && !hasOpenQuestion(c) && id === askingId(c));
     const part = c.asking.shift()!;
-    const check: Check = sampleMode() ? sampleCheck(part, c.round, text) : { result: "checking", note: null, suggestion: null, sample: false };
+    const check: Check = sampleMode() ? sampleCheck(part, c.round, text) : { result: "checking", title: null, suggestion: null, sample: false };
     c.answers.push({ part, round: c.round, text, danger: hasDangerWords(text), check });
     if (!c.asking.length) {
       c.stage = "review";
@@ -345,9 +346,13 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
     review: PARTS.flatMap((part) => {
       const last = c.answers.findLast((a) => a.part === part);
       if (!last) return [];
-      return [{ part, said: c.draft?.said[part] ?? "", answer: last.text, danger: last.danger, check: last.check }];
+      // Her second answer is compared with the same words as her first.
+      const said = c.answers.findLast((a) => a.part === part && a.check.said)?.check.said;
+      return [{ part, said: said ?? c.draft?.said[part] ?? "", answer: last.text, danger: last.danger, check: last.check }];
     }),
     round: c.round,
+    askedAgain: c.round > 1 ? (c.answers.at(-1)?.part ?? null) : null,
+    visitWhen: c.draft && visitWhen(c.draft.text, now),
     draft: c.draft,
     approved: approvedPlan(c),
     shared: c.shared,

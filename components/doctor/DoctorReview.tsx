@@ -4,7 +4,7 @@ import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import { reviewTitle } from "@/lib/review";
 import { dangerIn } from "@/lib/safety";
-import { type Draft, PARTS, type DoctorView, type Part, type PlanText, type ReviewPart } from "@/lib/types";
+import { type Draft, PARTS, type DoctorView, type PlanText, type ReviewPart } from "@/lib/types";
 import { Face } from "../Face";
 import { Tick } from "../icons";
 import type { Live } from "../useLive";
@@ -15,107 +15,115 @@ import { SavedQuestions } from "./SavedQuestions";
 
 type Act = Live<DoctorView>["act"];
 
+/** First what Mika understood, then the plan. She always reads the plan before it goes to Mika. */
 export function DoctorReview({ view, draft, act }: { view: DoctorView; draft: Draft | null; act: Act }) {
-  const open = [
-    ...view.review.filter((item) => item.check.result === "checking"),
-    ...view.review.filter((item) => item.check.result === "repeat"),
-    ...view.review.filter((item) => item.check.result === "unchecked"),
-  ];
-  const clear = view.review.filter((item) => item.check.result === "clear");
-  const repeats = open.some((item) => item.check.result === "repeat");
-  const checking = open.some((item) => item.check.result === "checking");
-  const unchecked = open.some((item) => item.check.result === "unchecked");
+  const [plan, setPlan] = useState<"closed" | "read" | "edit">("closed");
+  if (plan !== "closed") return <PlanScreen view={view} draft={draft} editing={plan === "edit"} back={() => setPlan("closed")} act={act} />;
+
+  const having = (result: ReviewPart["check"]["result"]) => view.review.filter((item) => item.check.result === result);
+  const checking = having("checking");
+  const unchecked = having("unchecked");
+  const open = [...checking, ...having("repeat"), ...unchecked];
+  // After she explains one part again, her new words stay beside the doctor's.
+  const again = open.length ? undefined : view.review.find((item) => item.part === view.askedAgain);
+  const known = having("clear").filter((item) => item !== again);
+
+  const knows = {
+    medicine: "Knows how to take the medicine",
+    help: "Knows when to get help",
+    visit: view.visitWhen ? `Knows the next visit, ${view.visitWhen}` : "Knows the next visit",
+  };
 
   return (
-    <DoctorScreen sampleMode={view.sampleMode} title={reviewTitle(view.review.map((item) => item.check.result))}>
-      {checking && <p className="-mt-4 mb-7 text-[18px]">This takes a few seconds. You can already read what she said.</p>}
-      {unchecked && !checking && <p className="-mt-4 mb-7 text-[18px]">Where it says “Not checked yet”, please compare Mia’s words with yours.</p>}
+    <DoctorScreen sampleMode={view.sampleMode} title={reviewTitle(view.review)}>
+      {checking.length > 0 && <p className="-mt-4 mb-7 text-[18px]">This takes a few seconds. You can already read what she said.</p>}
+      {unchecked.length > 0 && !checking.length && (
+        <p className="-mt-4 mb-7 text-[18px]">Where it says “Not checked yet”, please compare Mika’s words with yours.</p>
+      )}
 
       {/* Only the first one gets the main button. A new round starts fresh, so the key holds the round. */}
       {open.map((item, i) => (
-        <Compare key={`${view.round}-${item.part}-${item.check.result}`} item={item} named={open.length > 1} main={i === 0 && repeats} act={act} />
+        <Compare
+          key={`${view.round}-${item.part}-${item.check.result}`}
+          item={item}
+          named={open.length > 1}
+          main={i === 0}
+          labelled={!view.sampleMode}
+          approve={() => setPlan("read")}
+          act={act}
+        />
       ))}
+
       {!open.length && (
-        <div className="flex items-center gap-6">
-          <Face feeling="happy" className="size-24" />
-          <p className="text-[19px]">Nothing reaches Mika until you approve it.</p>
-        </div>
-      )}
-
-      <ul className="mt-12 flex flex-wrap items-start gap-x-10 gap-y-4">
-        {clear.map((item) => (
-          <li key={item.part} className="flex max-w-[440px] gap-3">
-            <Tick />
-            <div className="min-w-0 wrap-anywhere">
-              <p>
-                {KNOWS[item.part]} {item.check.sample && <SampleTag />}
-              </p>
-              <p className="text-[16px] text-quiet">“{item.answer}”</p>
-              {item.danger && <DangerNote expected={item.part === "help" && dangerIn(item.answer) === "self"} />}
+        <>
+          {again && <BothSaid item={again} labelled={!view.sampleMode} />}
+          <div className={`flex flex-wrap items-center gap-x-6 gap-y-5 ${again ? "mt-8" : ""}`}>
+            <Face feeling="happy" className="size-24" />
+            <p className="flex-[1_1_300px] text-[19px]">{again && "That did it. "}Nothing reaches Mika until you approve it.</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <button type="button" className="btn-main" onClick={() => setPlan("read")}>
+                Approve the plan
+              </button>
+              <button type="button" className="btn-text" onClick={() => setPlan("edit")}>
+                Edit
+              </button>
             </div>
-          </li>
-        ))}
-        {open.map(
-          ({ part, check }) =>
-            check.result === "repeat" &&
-            check.note && (
-              <li key={part} className="flex items-center gap-3">
-                <span aria-hidden="true" className="size-[26px] flex-none rounded-full bg-press" />
-                Worth repeating: {check.note}
-              </li>
-            ),
-        )}
-      </ul>
-
-      {draft ? (
-        <Plan draft={draft} asked={view.answered} askAgain={repeats} checking={checking} act={act} />
-      ) : (
-        <p className="card mt-8 text-[18px]" role="status">
-          Doc Buddy is writing the plan from what you said.
-        </p>
+          </div>
+        </>
       )}
-      <SavedQuestions saved={view.saved} />
+
+      {known.length > 0 && (
+        <ul className="mt-12 flex flex-wrap gap-x-10 gap-y-3">
+          {known.map((item) => (
+            <li key={item.part} className="flex items-center gap-3">
+              <Tick />
+              {knows[item.part]}
+            </li>
+          ))}
+        </ul>
+      )}
     </DoctorScreen>
   );
 }
 
-const KNOWS: Record<Part, string> = {
-  medicine: "Knows how to take the medicine",
-  help: "Knows when to get help",
-  visit: "Knows the next visit",
-};
-
 const SampleTag = () => <span className="rounded-full bg-rest px-2.5 py-0.5 text-[14px] whitespace-nowrap text-ink">Sample result</span>;
 
-/** She reads the whole plan before it goes to Mika, so this takes her to it. */
-function goToPlan() {
-  const button = document.getElementById("approve");
-  button?.scrollIntoView({ block: "center" });
-  button?.focus();
+/** A good answer to "when would you get help?" can hold the same words as a danger sign. */
+const Danger = ({ item }: { item: ReviewPart }) =>
+  item.danger && <DangerNote expected={item.part === "help" && dangerIn(item.answer) === "self"} />;
+
+/** What the doctor said beside what Mika said. `labelled` marks a saved result that stood in for the AI. */
+function BothSaid({ item, labelled }: { item: ReviewPart; labelled: boolean }) {
+  const { result, sample } = item.check;
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <Said title="You said" text={item.said || "Doc Buddy could not find your exact words for this part."} />
+      <Said title="Mika said back" text={`“${item.answer}”`}>
+        {(result === "checking" || result === "unchecked") && (
+          <span className="rounded-full bg-page px-3 py-0.5 text-[14px] font-semibold">{result === "checking" ? "Checking" : "Not checked yet"}</span>
+        )}
+        {sample && labelled && <SampleTag />}
+      </Said>
+    </div>
+  );
 }
 
-/** What the doctor said beside what Mika said, and a line to explain it again. */
-function Compare({ item, named, main, act }: { item: ReviewPart; named: boolean; main: boolean; act: Act }) {
-  const { suggestion, result, sample } = item.check;
+type CompareProps = { item: ReviewPart; named: boolean; main: boolean; labelled: boolean; approve: () => void; act: Act };
+
+/** One part to go over, with a line to explain it again. */
+function Compare({ item, named, main, labelled, approve, act }: CompareProps) {
+  const { suggestion, result, title } = item.check;
   const [line, setLine] = useState(suggestion ?? "");
-  const [writing, setWriting] = useState(!suggestion);
   const words = line.trim();
   const id = `again-${item.part}`;
-  const checking = result === "checking";
 
   return (
     <section className="mb-10 last-of-type:mb-0" aria-label={PART_NAMES[item.part]}>
-      {named && <h2 className="mb-3 text-[21px]">{PART_NAMES[item.part]}</h2>}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Said title="You said" text={item.said || "Doc Buddy could not find your exact words for this part."} />
-        <Said title="Mika said back" text={`“${item.answer}”`}>
-          {result !== "repeat" && <span className="rounded-full bg-page px-3 py-0.5 text-[14px] font-semibold">{checking ? "Checking" : "Not checked yet"}</span>}
-          {sample && <SampleTag />}
-        </Said>
-      </div>
-      {item.danger && <DangerNote expected={item.part === "help" && dangerIn(item.answer) === "self"} />}
+      {named && <h2 className="mb-3 text-[21px]">{title ?? PART_NAMES[item.part]}</h2>}
+      <BothSaid item={item} labelled={labelled} />
+      <Danger item={item} />
 
-      {!checking && (
+      {result !== "checking" && (
         <form
           className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-5"
           onSubmit={(event) => {
@@ -125,18 +133,15 @@ function Compare({ item, named, main, act }: { item: ReviewPart; named: boolean;
         >
           <Face feeling="listen" className="size-24" />
           <div className="flex-[1_1_300px] text-[19px] wrap-anywhere">
-            {writing ? (
+            {suggestion ? (
+              <p>
+                You could say: <strong>“{suggestion}”</strong>
+              </p>
+            ) : (
               <>
-                <label htmlFor={id}>{suggestion ? "Say it in your own words:" : "Explain it again in your own words:"}</label>
+                <label htmlFor={id}>Explain it again in your own words:</label>
                 <textarea id={id} rows={2} maxLength={MAX_TEXT} value={line} onChange={(event) => setLine(event.target.value)} className="field mt-2 bg-white" />
               </>
-            ) : (
-              <p>
-                You could say: <strong>“{line}”</strong>{" "}
-                <button type="button" className="btn-text min-h-8" onClick={() => setWriting(true)}>
-                  Change
-                </button>
-              </p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -144,7 +149,7 @@ function Compare({ item, named, main, act }: { item: ReviewPart; named: boolean;
               Ask Mika again
             </button>
             {main && (
-              <button type="button" className="btn-text" onClick={goToPlan}>
+              <button type="button" className="btn-text" onClick={approve}>
                 Approve anyway
               </button>
             )}
@@ -167,26 +172,54 @@ function Said({ title, text, children }: { title: string; text: string; children
   );
 }
 
-/** The plan Mika will get. Nothing here reaches her until the doctor approves it. */
-type PlanProps = { draft: Draft; asked: DoctorView["answered"]; askAgain: boolean; checking: boolean; act: Act };
+type PlanScreenProps = { view: DoctorView; draft: Draft | null; editing: boolean; back: () => void; act: Act };
 
-function Plan({ draft, asked, askAgain, checking, act }: PlanProps) {
-  const [edit, setEdit] = useState<PlanText | null>(null);
+/** The second step: any words to ask Mika about, then the plan and the one button that sends it. */
+function PlanScreen({ view, draft, editing, back, act }: PlanScreenProps) {
+  const worrying = view.review.filter((item) => item.danger);
+  return (
+    <DoctorScreen sampleMode={view.sampleMode} title="The plan Mika will get">
+      {worrying.map((item) => (
+        <section key={item.part} className="card mb-4 wrap-anywhere">
+          <p className="text-[16px] font-semibold text-quiet">Mika said</p>
+          <p className="text-[18px]">“{item.answer}”</p>
+          <Danger item={item} />
+        </section>
+      ))}
+      {draft ? (
+        <Plan draft={draft} asked={view.answered} labelled={!view.sampleMode} editing={editing} back={back} act={act} />
+      ) : (
+        <div className="card">
+          <p className="text-[18px]" role="status">
+            Doc Buddy is writing the plan from what you said.
+          </p>
+          <button type="button" className="btn-text mt-3" onClick={back}>
+            Back
+          </button>
+        </div>
+      )}
+      <SavedQuestions saved={view.saved} />
+    </DoctorScreen>
+  );
+}
+
+type PlanProps = { draft: Draft; asked: DoctorView["answered"]; labelled: boolean; editing: boolean; back: () => void; act: Act };
+
+/** Nothing here reaches Mika until the doctor approves it. */
+function Plan({ draft, asked, labelled, editing, back, act }: PlanProps) {
+  const [edit, setEdit] = useState<PlanText | null>(editing ? draft.text : null);
   const [busy, setBusy] = useState(false);
   const complete = PARTS.every((part) => draft.text[part].trim());
   const ready = edit !== null && PARTS.every((part) => edit[part].trim());
 
   return (
-    <section className="card mt-10" aria-label="The plan">
-      <h2 className="text-[21px]">The plan Mika will get {draft.sample && <SampleTag />}</h2>
-      <p className="mt-1 text-[16px] text-quiet">Mika can’t see this until you approve it.</p>
+    <section className="card" aria-label="The plan">
+      <p className="flex flex-wrap items-center gap-2 text-[16px] text-quiet">Mika can’t see this until you approve it. {draft.sample && labelled && <SampleTag />}</p>
 
       <dl className="mt-4 flex flex-col gap-4 text-[18px]">
         {PARTS.map((part) => (
           <div key={part}>
-            <dt className="text-[16px] font-semibold text-quiet">
-              <label htmlFor={`plan-${part}`}>{PART_NAMES[part]}</label>
-            </dt>
+            <dt className="text-[16px] font-semibold text-quiet">{edit ? <label htmlFor={`plan-${part}`}>{PART_NAMES[part]}</label> : PART_NAMES[part]}</dt>
             <dd className="wrap-anywhere">
               {edit ? (
                 <textarea
@@ -239,17 +272,14 @@ function Plan({ draft, asked, askAgain, checking, act }: PlanProps) {
           </>
         ) : (
           <>
-            <button
-              id="approve"
-              type="button"
-              className={askAgain ? "btn-soft min-h-14 rounded-[28px]" : "btn-main"}
-              disabled={!complete || checking}
-              onClick={() => act("approve")}
-            >
-              Approve the plan
+            <button type="button" className="btn-main" disabled={!complete} onClick={() => act("approve")}>
+              Approve and send to Mika
             </button>
             <button type="button" className="btn-text" onClick={() => setEdit(draft.text)}>
               Edit
+            </button>
+            <button type="button" className="btn-text" onClick={back}>
+              Back
             </button>
           </>
         )}

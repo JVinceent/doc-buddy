@@ -82,7 +82,7 @@ function DoctorAgree({ view, agree }: { view: DoctorView; agree: () => void }) {
         </p>
         {view.doctorAgreed ? (
           <p className="flex items-center gap-3">
-            <Tick /> You have agreed. The call starts when Mika does too.
+            <Tick /> You have agreed. Doc Buddy starts when Mika does too.
           </p>
         ) : (
           <button type="button" className="btn-main" onClick={agree}>

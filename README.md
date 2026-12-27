@@ -22,7 +22,7 @@ Some patients say "Opo" (yes) out of shyness when they have not understood, and 
 1. **Agree.** The patient and the doctor both agree before Doc Buddy takes notes.
 2. **Ask Doc for me.** The patient types or says a question, and Doc Buddy passes on her exact words during the call.
 3. **Explain back.** Doc Buddy asks the patient about the medicine, when to get help and the next visit.
-4. **Doctor's review.** The doctor sees what is clear and what is worth repeating, explains it again if needed, edits the plan and approves it.
+4. **Doctor's review.** The doctor sees her own words beside the patient's, with a line she could say to clear it up. Doc Buddy can ask the patient again. The doctor then reads the plan, edits it if needed and approves it.
 5. **After the call.** The patient gets her plan, which her phone can read aloud, Chat, a daily check-in for medicine, mood and sleep, and a drawing to mark where it hurts.
 6. **Before the next visit.** She sees her notes and chooses what to share. The doctor gets one page with 14 days and what is worth asking. She can take it back or erase her notes.
 
@@ -39,7 +39,8 @@ Some patients say "Opo" (yes) out of shyness when they have not understood, and 
 ## What is simulated
 
 - **All health data is made up.** Mika and Dra. Cruz are not real people. Please do not enter real health information.
-- The video call is a set of captions from one sample consult. There is no live video, and Doc Buddy does not listen to a real call.
+- Doc Buddy is not a video call app. She is meant to work beside the doctor's own call, such as Google Meet or Zoom. That connection is not built yet.
+- The consult is a set of captions from one sample. Doc Buddy does not listen to a real call.
 - Log in and sign-up are samples with no real accounts behind them. Log in only knows Mika and Dra. Cruz. It checks the email and password in the browser, and never sends or saves what is typed.
 - The demo starts with a made-up plan and medicine, as if Dra. Cruz had approved it at an earlier visit. A consult replaces it only after she approves the new plan.
 - The doctor's 14-day chart has only the days since the plan was approved from the patient. The earlier days are made up, and the chart says so. The heading above it also uses those days.

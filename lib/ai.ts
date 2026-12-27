@@ -118,7 +118,7 @@ function reallySaid(call: Line[], quote: string): boolean {
 
 /* ---------- Checking what Mika said back ---------- */
 
-export const NOT_CHECKED: Check = { result: "unchecked", note: null, suggestion: null, sample: false };
+export const NOT_CHECKED: Check = { result: "unchecked", title: null, suggestion: null, sample: false };
 
 /** A saved result only for the sample's own words. Anything else is left for the doctor. */
 export function sampleCheck(part: Part, round: number, text: string): Check {
@@ -144,8 +144,9 @@ Judge only what the question asked for. When she is asked when to get help, nami
 result is "clear" only when her answer shows she understood the main points of that part, in any words. Small differences in wording are fine.
 result is "repeat" when an important point is unclear, left out or different, when she forgot, when she only agrees ("Yes", "Opo"), or when she adds something the doctor never said. A different number of tablets, or stopping the medicine without talking to the doctor, is always "repeat".
 If there is an explainedAgain line, this is a second try, and the doctor has just said that line. The result is "clear" when her new answer agrees with that line. Do not ask for anything else: how often, how many or how long she already covered in earlierAnswer.
-topic: for "repeat", two to six plain English words naming the topic to go over, such as "when to stop the medicine" or "how many tablets to take". Never blame anyone, and never use the words missed, failed, wrong, error or gap. For "clear", an empty string.
-suggestion: for "repeat", one kind, short line in simple English the doctor could say, using only what the doctor already said. For "clear", an empty string.`;
+title: for "repeat", one short, plain English sentence that starts with "Mika" and says what her answer shows she has in mind, such as "Mika plans to stop the medicine once it works." or "Mika is not sure how many tablets to take." Say only what her answer shows. Never blame anyone, and never use the words missed, failed, wrong, error or gap. For "clear", an empty string.
+said: for "repeat", the one sentence of the doctor that her answer should agree with, copied character for character from doctorSaid. For "clear", an empty string.
+suggestion: for "repeat", one or two kind, short sentences the doctor could say, using only what the doctor already said. Use the language of Mika's answer: natural, everyday Tagalog if she used Tagalog, simple English if she used English. For "clear", an empty string.`;
 
 const BLAMING = /\b(miss(ed|ing)?|fail(ed|ure)?|wrong|errors?|gaps?|mistakes?|incorrect)\b/i;
 const ONLY_YES = /^(opo|oo|po|yes|yeah|yep|okay|ok|sure|got it|understood|i understand|i do|sige|naintindihan( ko)?)( (opo|oo|po|yes|yeah|yep|okay|ok|sure|got it|understood|i understand|i do|sige|doc|naintindihan|ko|na))*$/;
@@ -154,7 +155,8 @@ const ONLY_YES = /^(opo|oo|po|yes|yeah|yep|okay|ok|sure|got it|understood|i unde
 export async function checkAnswers(call: Line[], items: ToCheck[], spend: Spend): Promise<Map<Part, Check> | null> {
   const one = shape({
     result: { type: "string", enum: ["clear", "repeat"] },
-    topic: { type: "string" },
+    title: { type: "string" },
+    said: { type: "string" },
     suggestion: { type: "string" },
   });
   const doctorSaid = call.filter((line) => line.who === "doctor").map((line) => line.text);
@@ -165,12 +167,15 @@ export async function checkAnswers(call: Line[], items: ToCheck[], spend: Spend)
   return new Map(
     items.map(({ part, answer }): [Part, Check] => {
       const result = textIn(found[part], "result");
-      const note = textIn(found[part], "topic");
+      const title = textIn(found[part], "title");
+      const quote = textIn(found[part], "said");
+      const said = reallySaid(call, quote) ? quote : null;
+      const suggestion = textIn(found[part], "suggestion") || null;
       // Fixed rule: "Yes" or "Opo" alone never counts as explaining it.
-      if (ONLY_YES.test(plain(answer))) return [part, { result: "repeat", note: "she has not explained it yet", suggestion: textIn(found[part], "suggestion") || null, sample: false }];
-      if (result === "clear") return [part, { result, note: null, suggestion: null, sample: false }];
+      if (ONLY_YES.test(plain(answer))) return [part, { result: "repeat", title: "Mika said yes, but has not explained it yet.", said, suggestion, sample: false }];
+      if (result === "clear") return [part, { result, title: null, suggestion: null, sample: false }];
       if (result !== "repeat") return [part, NOT_CHECKED];
-      return [part, { result, note: note && !BLAMING.test(note) ? note : null, suggestion: textIn(found[part], "suggestion") || null, sample: false }];
+      return [part, { result, title: /^Mika\b.{4,90}$/.test(title) && !BLAMING.test(title) ? title : null, said, suggestion, sample: false }];
     }),
   );
 }

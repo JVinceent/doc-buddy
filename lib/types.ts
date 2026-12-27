@@ -29,8 +29,10 @@ export type Question = {
 export type Result = "clear" | "repeat" | "unchecked" | "checking";
 export type Check = {
   result: Result;
-  /** What is worth repeating, in a few words. */
-  note: string | null;
+  /** What Mika has in mind instead, as a short heading for the doctor. */
+  title: string | null;
+  /** The doctor's exact words that her answer is compared with. */
+  said?: string | null;
   /** A line the doctor could say. */
   suggestion: string | null;
   /** This is a saved sample result, not a real check. */
@@ -228,6 +230,10 @@ export type DoctorView = {
   /** Mika's latest answer to each part, once she has given one. */
   review: ReviewPart[];
   round: number;
+  /** The part Mika has just explained once more. */
+  askedAgain: Part | null;
+  /** The next visit in the draft, such as "Jan 5 at 4:00 PM". */
+  visitWhen: string | null;
   draft: Draft | null;
   approved: Approved | null;
   /** Only what Mika agreed to share. */

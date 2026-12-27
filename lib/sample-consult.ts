@@ -16,7 +16,7 @@ export const SAMPLE_CALL: (Line & { ms: number })[] = [
   { who: "mia", text: "No, Doc.", ms: 3000 },
   {
     who: "doctor",
-    text: "Okay, this is our plan. One tablet every day, after breakfast. Don’t stop taking it without talking to me first.",
+    text: "Okay, this is our plan. One tablet every day, after breakfast. Keep taking it even when you feel okay. Don’t stop taking it without talking to me first.",
     ms: 5000,
   },
   {
@@ -24,7 +24,7 @@ export const SAMPLE_CALL: (Line & { ms: number })[] = [
     text: "If you feel worse, or think about hurting yourself, get help right away.",
     ms: 5000,
   },
-  { who: "doctor", text: "Come back after two weeks for another video call. Do you understand?", ms: 5000 },
+  { who: "doctor", text: "Come back after two weeks, at 4:00 PM, for another video call. Do you understand?", ms: 5000 },
   { who: "mia", text: "Yes, Doc.", ms: 3000 },
 ];
 
@@ -38,14 +38,14 @@ export const SAMPLE_REPLY =
 /** The plan this call should produce. `line` is where the doctor said it. */
 export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
   medicine: {
-    text: "1 tablet every day, after breakfast. Do not stop taking it without talking to Dra. Cruz.",
+    text: "1 tablet every day, after breakfast. Keep taking it even when you feel okay. Do not stop taking it without talking to Dra. Cruz.",
     line: 5,
   },
   help: {
     text: "Get help right away if you feel worse, or think about hurting yourself.",
     line: 6,
   },
-  visit: { text: "Another video call with Dra. Cruz after two weeks.", line: 7 },
+  visit: { text: "Another video call with Dra. Cruz after two weeks, at 4:00 PM.", line: 7 },
 };
 
 const VISIT_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
@@ -66,8 +66,8 @@ export function earlierPlan(now: number): Approved {
   };
 }
 
-const FIRST_TRY = "One every day, after breakfast. Then I stop when I feel okay?";
-const SECOND_TRY = "Ah, okay. I won’t stop taking it without talking to you first.";
+const FIRST_TRY = "Hanggang maging okay ako. Tapos ititigil ko na.";
+const SECOND_TRY = "Itutuloy ko kahit okay na ako. Itatanong ko muna sa inyo bago itigil.";
 
 /** What Mika can put in the box with one tap: the first time, and after hearing it again. */
 export const SAMPLE_ANSWERS: Record<Part, { first: string; again: string }> = {
@@ -76,15 +76,16 @@ export const SAMPLE_ANSWERS: Record<Part, { first: string; again: string }> = {
     first: "If I feel worse, or if I think about hurting myself.",
     again: "If I feel worse, or if I think about hurting myself.",
   },
-  visit: { first: "After two weeks, on a video call.", again: "After two weeks, on a video call." },
+  visit: { first: "After two weeks, at 4 PM, on a video call.", again: "After two weeks, at 4 PM, on a video call." },
 };
 
 const STOPPING = {
   result: "repeat",
-  note: "when to stop the medicine",
-  suggestion: "Even when you feel okay, keep taking it for now. Let’s talk first before you stop.",
+  title: "Mika plans to stop the medicine once it works.",
+  said: "Keep taking it even when you feel okay.",
+  suggestion: "Ituloy mo kahit okay ka na. Sabay nating paplanuhin kung kailan ititigil.",
 } as const;
-const CLEAR = { result: "clear", note: null, suggestion: null } as const;
+const CLEAR = { result: "clear", title: null, suggestion: null } as const;
 
 /** Saved results. They only stand in when Mika's words are the same as `text`. */
 export const SAMPLE_RESULTS: {
@@ -92,7 +93,7 @@ export const SAMPLE_RESULTS: {
   text: string;
   /** Only makes sense as an answer after the doctor has explained it again. */
   onlyAgain?: boolean;
-  check: { result: "clear" | "repeat"; note: string | null; suggestion: string | null };
+  check: { result: "clear" | "repeat"; title: string | null; said?: string; suggestion: string | null };
 }[] = [
   { part: "medicine", text: FIRST_TRY, check: STOPPING },
   { part: "medicine", text: "I stop when I feel okay", check: STOPPING },
