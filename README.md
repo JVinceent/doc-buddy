@@ -16,9 +16,9 @@ Doc Buddy checks that a patient understood the plan before an online consult end
 
 ## Demo video
 
-[![Watch the 90-second demo: Mika's phone beside Dra. Cruz's laptop, showing the mix-up in Mika's answer](docs/images/demo-video.jpg)](https://doc-buddy.vercel.app/doc-buddy-demo.mp4)
+https://github.com/user-attachments/assets/3b737d3b-2926-408a-a5d4-a205d67ab0c5
 
-Select the picture to watch the demo (1 min 30 s, with sound).
+The demo is 1 min 30 s, with sound. If the player does not load, [watch it on the Doc Buddy site](https://doc-buddy.vercel.app/doc-buddy-demo.mp4).
 
 > [!IMPORTANT]
 > Doc Buddy is an AI, not a doctor. She does not diagnose, change medicine or replace emergency care. This is a hackathon demo, not a medical service.
