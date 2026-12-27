@@ -52,6 +52,18 @@ export type Approved = {
   at: number;
 };
 
+/** Mia's own notes for one day. Nothing here is a score. */
+export type Dose = { value: "taken" | "later"; at: number };
+export type Day = {
+  /** In the Philippines, as "2026-12-27". */
+  day: string;
+  dose: Dose | null;
+  /** 1 is heavy, 5 is light. */
+  mood: number | null;
+};
+
+export type TodayView = { hello: string; medicine: string; visit: string; by: string; dose: Dose | null; mood: number | null };
+
 export type Consult = {
   patientKey: string;
   doctorKey: string;
@@ -81,6 +93,9 @@ export type Consult = {
   /** What the doctor said to start this round. */
   repeated: string | null;
   approved: Approved | null;
+
+  /** What Mia notes down after the call. */
+  days: Day[];
 
   /** AI calls used so far. The server stops at a limit. */
   calls: { all: number; chat: number };
