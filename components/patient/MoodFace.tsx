@@ -1,6 +1,6 @@
-export const MOODS = ["Mabigat", "Medyo mabigat", "Sakto lang", "Medyo magaan", "Magaan"];
+export const MOODS = ["Heavy", "A bit heavy", "Okay", "A bit light", "Light"];
 /** Hours slept. */
-export const SLEEPS = ["4 pababa", "5 o 6", "7 pataas"];
+export const SLEEPS = ["4 or less", "5 or 6", "7 or more"];
 const MOUTHS = ["M88 164q24-30 48 0", "M92 157q20-13 40 0", "M92 150h40", "M92 144q20 15 40 0", "M87 139q25 34 50 0"];
 
 /** One of five faces. 1 is heavy, 5 is light. */

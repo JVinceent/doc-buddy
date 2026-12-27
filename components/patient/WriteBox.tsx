@@ -49,7 +49,7 @@ export function WriteBox({ id, label, checkTitle, sendLabel, sample, voice, writ
           maxLength={MAX_TEXT}
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Isulat mo rito…"
+          placeholder="Write here…"
           className="field mt-3"
         />
         {voice && <VoiceButton heard={(said) => setText(`${words} ${said}`.trim().slice(0, MAX_TEXT))} />}
@@ -60,11 +60,11 @@ export function WriteBox({ id, label, checkTitle, sendLabel, sample, voice, writ
         )}
         <div className="mt-auto flex flex-col gap-1.5 pt-4">
           <button type="submit" className="btn-main" disabled={!words}>
-            Tingnan muna
+            Check it first
           </button>
           {close && (
             <button type="button" className="btn-text" onClick={close}>
-              Huwag na lang
+              Never mind
             </button>
           )}
         </div>
@@ -78,7 +78,7 @@ export function WriteBox({ id, label, checkTitle, sendLabel, sample, voice, writ
       <p className="bubble mt-3">{words}</p>
       {sending === "retry" && (
         <p role="status" className="mt-3">
-          Hindi ko pa naipadala. Pakisubukan ulit.
+          I haven’t sent it yet. Please try again.
         </p>
       )}
       <div className="mt-auto flex flex-col gap-1.5 pt-4">
@@ -96,11 +96,11 @@ export function WriteBox({ id, label, checkTitle, sendLabel, sample, voice, writ
         </button>
         <div className="flex justify-center gap-4">
           <button type="button" className="btn-text" onClick={() => change({ step: "write", text })}>
-            Baguhin
+            Change
           </button>
           {close && (
             <button type="button" className="btn-text" onClick={close}>
-              Huwag na lang
+              Never mind
             </button>
           )}
         </div>

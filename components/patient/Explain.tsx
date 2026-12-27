@@ -33,14 +33,14 @@ function OneQuestion({ view, asking, act }: Props) {
   if (aside === "call" && !view.openQuestion) {
     return (
       <PatientScreen start={<Back onClick={() => setAside(null)} />} sheet={460} feeling="listen" viewBox="331 -160 1389 1367" sampleMode={view.sampleMode}>
-        <p className="caption">Ito ang mga nasabi ni Doc sa tawag. May gusto ka bang itanong?</p>
+        <p className="caption">This is what Doc covered in the call. Do you want to ask anything?</p>
         <Heard parts={PARTS} />
         <div className="mt-auto flex flex-col gap-1.5 pt-5">
           <button type="button" className="btn-text" onClick={() => setAside("ask")}>
             Ask Doc for me
           </button>
           <button type="button" className="btn-main" onClick={() => setAside(null)}>
-            Bumalik sa tanong
+            Back to the question
           </button>
         </div>
       </PatientScreen>
@@ -71,7 +71,7 @@ function OneQuestion({ view, asking, act }: Props) {
         <div className="flex flex-1 items-center gap-4">
           <Back onClick={back} />
           {asking.total > 1 && (
-            <span role="img" aria-label={`Tanong ${asking.number} sa ${asking.total}`} className="flex flex-1 gap-1.5">
+            <span role="img" aria-label={`Question ${asking.number} of ${asking.total}`} className="flex flex-1 gap-1.5">
               {Array.from({ length: asking.total }, (_, i) => (
                 <i key={i} className={`h-2 flex-1 rounded ${i < asking.number - 1 ? "bg-done" : "bg-white"}`} />
               ))}
@@ -111,7 +111,7 @@ function OneQuestion({ view, asking, act }: Props) {
       {!busy && typed === null && (
         <Speak heard={(text) => setWriting({ step: "check", text })} blocked={setNote}>
           <button type="button" className="btn-text" onClick={() => setWriting({ step: "write", text: "" })}>
-            Mag-type na lang
+            Type instead
           </button>
           {askDoc}
         </Speak>
@@ -121,10 +121,10 @@ function OneQuestion({ view, asking, act }: Props) {
           {note && typed.step === "write" && <p className="mb-2">{note}</p>}
           <WriteBox
             id="answer"
-            label="Isulat mo sa sarili mong salita"
-            checkTitle="Tama ba ang sulat ko?"
-            sendLabel="Oo, tama"
-            sample={{ text: asking.sample, label: "Gamitin ang sample na sagot" }}
+            label="Write it in your own words"
+            checkTitle="Did I write it right?"
+            sendLabel="Yes, that’s right"
+            sample={{ text: asking.sample, label: "Use the sample answer" }}
             voice={false}
             writing={typed}
             change={setWriting}

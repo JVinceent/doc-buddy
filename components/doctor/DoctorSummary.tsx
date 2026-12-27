@@ -54,7 +54,7 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
 
       <p className="mt-8 text-[15px] text-quiet">
         {days.length > 0 && "The sample days are made up. The rest is from "}
-        {days.length === 0 && "From "}Mia’s own answers, shared with permission. This is not a diagnosis.
+        {days.length === 0 && "From "}Mika’s own answers, shared with permission. This is not a diagnosis.
       </p>
       <Link href={`/d/${doctorKey}`} className="btn-text mt-2 -ml-2">
         Back to the plan

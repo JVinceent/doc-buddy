@@ -15,7 +15,6 @@ export const daysBetween = (from: string, to: string) => Math.round((Date.parse(
 
 export function greeting(at: number): string {
   const hour = Number(HOUR.format(at));
-  if (hour < 11) return "Magandang umaga";
-  if (hour < 13) return "Magandang tanghali";
-  return hour < 18 ? "Magandang hapon" : "Magandang gabi";
+  if (hour < 12) return "Good morning";
+  return hour < 18 ? "Good afternoon" : "Good evening";
 }

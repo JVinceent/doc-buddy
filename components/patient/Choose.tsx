@@ -48,20 +48,20 @@ export function Choose({ patientKey }: { patientKey: string }) {
         </div>
         <section className="relative rounded-t-[32px] bg-white">
           <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 px-6 pt-8 pb-5 short:pt-5 short:pb-3">
-            <h1 className="mb-2 text-[26px] leading-[1.24] tracking-[-0.01em]">Sino ang gusto mong kausapin?</h1>
+            <h1 className="mb-2 text-[26px] leading-[1.24] tracking-[-0.01em]">Who do you want to talk to?</h1>
             <Go href={`/p/${patientKey}/chat`} className={`${CHOICE} bg-press text-white`}>
               <Face className="size-12" />
-              <Words title="Si Doc Buddy" note="Magtanong tungkol sa plano mo" />
+              <Words title="Doc Buddy" note="Ask about your plan" />
             </Go>
             <button type="button" className={`${CHOICE} bg-pale text-press-dark`} disabled={state === "busy"} onClick={consult}>
               <span className="flex size-12 flex-none items-center justify-center rounded-full bg-white">
                 <Icon name="user" size={26} />
               </span>
-              <Words title="Ang doktor mo" note="Online consult kay Dra. Cruz" />
+              <Words title="Your doctor" note="Online consult with Dra. Cruz" />
             </button>
             {state === "retry" && (
               <p role="status" className="text-[16px]">
-                Hindi ko nabuksan. Pakisubukan ulit.
+                I couldn’t open it. Please try again.
               </p>
             )}
           </div>

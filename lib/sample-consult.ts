@@ -5,78 +5,78 @@ import type { Approved, Line, Part } from "./types";
  * Needs a real doctor's check: the medicine, coffee and warning lines.
  */
 export const SAMPLE_CALL: (Line & { ms: number })[] = [
-  { who: "doctor", text: "Hi Mika, kumusta ka nitong mga nakaraang linggo?", ms: 3000 },
-  { who: "mia", text: "Lagi po akong pagod, Doc. Mga isang buwan na po.", ms: 3000 },
+  { who: "doctor", text: "Hi Mika, how have you been these past few weeks?", ms: 3000 },
+  { who: "mia", text: "I’m always tired, Doc. It’s been about a month.", ms: 3000 },
   {
     who: "doctor",
-    text: "Salamat sa pagsabi. Tinatanong ko ito sa lahat: naiisip mo bang saktan ang sarili mo?",
+    text: "Thank you for telling me. I ask everyone this: do you ever think about hurting yourself?",
     ms: 3000,
   },
-  { who: "mia", text: "Hindi po, Doc.", ms: 3000 },
+  { who: "mia", text: "No, Doc.", ms: 3000 },
   {
     who: "doctor",
-    text: "Sige, ito ang plano natin. Isang tableta araw-araw, pagkatapos ng almusal. Huwag mong ititigil nang hindi tayo nag-uusap.",
+    text: "Okay, this is our plan. One tablet every day, after breakfast. Don’t stop taking it without talking to me first.",
     ms: 5000,
   },
   {
     who: "doctor",
-    text: "Kung lumala ang pakiramdam mo, o maisip mong saktan ang sarili mo, humingi ka agad ng tulong.",
+    text: "If you feel worse, or think about hurting yourself, get help right away.",
     ms: 5000,
   },
-  { who: "doctor", text: "Balik ka after two weeks, video call ulit tayo. Naintindihan mo?", ms: 5000 },
-  { who: "mia", text: "Opo.", ms: 3000 },
+  { who: "doctor", text: "Come back after two weeks for another video call. Do you understand?", ms: 5000 },
+  { who: "mia", text: "Yes, Doc.", ms: 3000 },
 ];
 
 /** The whole plan has been said once this many lines have played. */
 export const PLAN_SAID_AFTER = 7;
 
-export const SAMPLE_QUESTION = "Pwede po ba akong magkape?";
+export const SAMPLE_QUESTION = "Can I drink coffee?";
 export const SAMPLE_REPLY =
-  "Good question! Isang tasa sa umaga, okay lang. Iwasan mo sa gabi para makatulog ka.";
+  "Good question! One cup in the morning is okay. Avoid it at night so you can sleep.";
 
 /** The plan this call should produce. `line` is where the doctor said it. */
 export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
   medicine: {
-    text: "1 tableta araw-araw, pagkatapos ng almusal. Huwag ititigil nang hindi kausap si Dra. Cruz.",
+    text: "1 tablet every day, after breakfast. Do not stop taking it without talking to Dra. Cruz.",
     line: 5,
   },
   help: {
-    text: "Humingi agad ng tulong kung lumala ang pakiramdam mo, o maisip mong saktan ang sarili mo.",
+    text: "Get help right away if you feel worse, or think about hurting yourself.",
     line: 6,
   },
-  visit: { text: "Video call ulit kay Dra. Cruz pagkalipas ng dalawang linggo.", line: 7 },
+  visit: { text: "Another video call with Dra. Cruz after two weeks.", line: 7 },
 };
 
 /** The demo's made-up plan from an earlier visit, so Today, Plan and Chat work before the consult. */
 export const EARLIER_PLAN: Approved = {
   plan: {
-    medicine: "Sertraline 50 mg, 1 tableta tuwing umaga, pagkatapos mag-almusal. Ituloy kahit okay ka na.",
-    help: "Humingi agad ng tulong kung naiisip mong saktan ang sarili mo, sobrang balisa ka o hindi mapakali, o ilang gabi ka nang halos walang tulog.",
-    visit: "Miyerkules, Dec 23, 4:00 PM, online.",
+    medicine: "Sertraline 50 mg, 1 tablet every morning, after breakfast. Keep taking it even when you feel okay.",
+    help: "Get help right away if you think about hurting yourself, feel very anxious or restless, or have barely slept for several nights.",
+    visit: "Wednesday, Dec 23, 4:00 PM, online.",
   },
   asked: [],
   by: "Dra. Cruz",
   at: Date.parse("2026-12-09T16:00:00+08:00"),
-  story: { day: 5, hello: "Magandang umaga", medicine: "Sertraline 50 mg, 1 tableta, pagkatapos mag-almusal" },
+  story: { day: 5, hello: "Good morning", medicine: "Sertraline 50 mg, 1 tablet, after breakfast" },
 };
 
-const FIRST_TRY = "Isa po araw-araw, pagkatapos ng almusal. Tapos ititigil ko po pag okay na ako?";
-const SECOND_TRY = "Ah, sige po. Hindi ko po ititigil nang hindi kayo kausap.";
+const FIRST_TRY = "One every day, after breakfast. Then I stop when I feel okay?";
+const SECOND_TRY = "Ah, okay. I won’t stop taking it without talking to you first.";
 
 /** What Mika can put in the box with one tap: the first time, and after hearing it again. */
 export const SAMPLE_ANSWERS: Record<Part, { first: string; again: string }> = {
   medicine: { first: FIRST_TRY, again: SECOND_TRY },
   help: {
-    first: "Pag lumala po, o pag naisip kong saktan ang sarili ko.",
-    again: "Pag lumala po, o pag naisip kong saktan ang sarili ko.",
+    first: "If I feel worse, or if I think about hurting myself.",
+    again: "If I feel worse, or if I think about hurting myself.",
   },
-  visit: { first: "After two weeks po, video call.", again: "After two weeks po, video call." },
+  visit: { first: "After two weeks, on a video call.", again: "After two weeks, on a video call." },
 };
 
 const STOPPING = {
   result: "repeat",
   note: "when to stop the medicine",
-  suggestion: "Kahit okay na ang pakiramdam mo, ituloy mo muna. Mag-usap muna tayo bago ka tumigil.",
+  suggestion: "Even when you feel okay, keep taking it for now. Let’s talk first before you stop.",
 } as const;
 const CLEAR = { result: "clear", note: null, suggestion: null } as const;
 
@@ -89,7 +89,7 @@ export const SAMPLE_RESULTS: {
   check: { result: "clear" | "repeat"; note: string | null; suggestion: string | null };
 }[] = [
   { part: "medicine", text: FIRST_TRY, check: STOPPING },
-  { part: "medicine", text: "ititigil ko po pag okay na ako", check: STOPPING },
+  { part: "medicine", text: "I stop when I feel okay", check: STOPPING },
   { part: "medicine", text: SECOND_TRY, onlyAgain: true, check: CLEAR },
   { part: "help", text: SAMPLE_ANSWERS.help.first, check: CLEAR },
   { part: "visit", text: SAMPLE_ANSWERS.visit.first, check: CLEAR },
@@ -99,10 +99,10 @@ export type ChatTopic = "medicine" | "visit" | "coffee" | "stopping" | "missed" 
 
 /** The questions Doc Buddy is ready for in sample mode. */
 export const SAMPLE_CHAT: { text: string; topic: ChatTopic }[] = [
-  { text: "Ano nga ulit ang sabi ni Doc sa gamot?", topic: "medicine" },
-  { text: "Kailan ang balik ko?", topic: "visit" },
-  { text: "Pwede ba akong magkape mamayang gabi?", topic: "coffee" },
-  { text: "Pwede na ba akong tumigil kasi okay na ako?", topic: "stopping" },
-  { text: "Nakalimutan kong uminom kahapon. Ano ang gagawin ko?", topic: "missed" },
-  { text: "Pwede ba ang alak?", topic: "alcohol" },
+  { text: "What did Doc say about my medicine?", topic: "medicine" },
+  { text: "When is my next visit?", topic: "visit" },
+  { text: "Can I drink coffee tonight?", topic: "coffee" },
+  { text: "Can I stop now that I feel okay?", topic: "stopping" },
+  { text: "I forgot to take it yesterday. What should I do?", topic: "missed" },
+  { text: "Can I drink alcohol?", topic: "alcohol" },
 ];

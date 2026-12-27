@@ -60,6 +60,9 @@ const BODY = [
   "muntik na akong mag-pass out",
 ];
 const HARMLESS = [
+  "I have a headache, can I take something for it?",
+  "Should I finish all the tablets?",
+  "Should I turn off the light before bed?",
   "Masakit ang ulo ko, pwede bang uminom ng gamot?",
   "Paano ako hihinga ng malalim?",
   "Hirap akong matulog",
@@ -79,13 +82,21 @@ test("danger words open Help now, and similar harmless words do not", async () =
 });
 
 test("a question she isn't ready for is never guessed", async () => {
-  assert.equal((await chat("Pwede ba akong uminom ng ibuprofen?")).body.kind, "not-covered");
-  assert.equal((await chat("Nakalimutan kong uminom kahapon. Ano ang gagawin ko?")).body.kind, "not-covered");
+  assert.equal((await chat("Can I take ibuprofen?")).body.kind, "not-covered");
+  assert.equal((await chat("I forgot to take it yesterday. What should I do?")).body.kind, "not-covered");
+});
+
+test("the plan's own words answer the questions Doc Buddy suggests", async () => {
+  const about = async (text) => (await chat(text)).body;
+  assert.match((await about("What did Doc say about my medicine?")).source.text, /^1 tablet every day/);
+  assert.match((await about("When is my next visit?")).source.text, /two weeks/);
+  assert.match((await about("Can I stop now that I feel okay?")).says, /talk to Dra\. Cruz before you stop/);
+  assert.equal((await about("Can I drink alcohol?")).kind, "not-covered");
 });
 
 test("answers follow the plan the doctor edited", async () => {
-  const ask = await approved({ medicine: "2 tableta tuwing gabi.", help: "Tawagan mo ako.", visit: "Enero 10, sa klinika." });
-  assert.equal((await ask("Ano nga ulit ang sabi ni Doc sa gamot?")).body.source.text, "2 tableta tuwing gabi.");
-  assert.equal((await ask("Kailan ang balik ko?")).body.source.text, "Enero 10, sa klinika.");
-  assert.equal((await ask("Pwede na ba akong tumigil kasi okay na ako?")).body.kind, "not-covered");
+  const ask = await approved({ medicine: "2 tablets every night.", help: "Call me.", visit: "Jan 10, at the clinic." });
+  assert.equal((await ask("What did Doc say about my medicine?")).body.source.text, "2 tablets every night.");
+  assert.equal((await ask("When is my next visit?")).body.source.text, "Jan 10, at the clinic.");
+  assert.equal((await ask("Can I stop now that I feel okay?")).body.kind, "not-covered");
 });

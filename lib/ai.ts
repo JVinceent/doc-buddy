@@ -91,7 +91,7 @@ const DRAFT_RULES = `You write down a treatment plan from what a doctor said in 
 Use only the doctor's own lines. Never add, guess or improve medical advice.
 medicine: how to take the medicine, and when it may be stopped. help: when to get help. visit: the next visit.
 For each part give:
-- text: a short, simple Taglish version, speaking to the patient as "mo". Keep every number, time and condition. Do not start with a name or a label. Where the doctor says "tayo" or "ako", say "si Dra. Cruz", such as "Huwag ititigil nang hindi kausap si Dra. Cruz."
+- text: a short version in simple English, speaking to the patient as "you". Keep every number, time and condition. Do not start with a name or a label. Where the doctor says "me", "I" or "we", say "Dra. Cruz", such as "Do not stop taking it without talking to Dra. Cruz."
 - quote: the doctor's exact words it came from, copied character for character from one line.
 If the doctor did not say a part, use an empty string for both.`;
 
@@ -139,16 +139,16 @@ export type ToCheck = {
   earlierAnswer?: string;
 };
 
-const CHECK_RULES = `A patient, Mika, explains her doctor's plan back in Taglish. For each part, compare her answer with what the doctor said.
+const CHECK_RULES = `A patient, Mika, explains her doctor's plan back in English, Tagalog or a mix of both. For each part, compare her answer with what the doctor said.
 Judge only what the question asked for. When she is asked when to get help, naming the signs is enough, because getting help is already in the question.
 result is "clear" only when her answer shows she understood the main points of that part, in any words. Small differences in wording are fine.
-result is "repeat" when an important point is unclear, left out or different, when she forgot, when she only agrees ("Opo"), or when she adds something the doctor never said. A different number of tablets, or stopping the medicine without talking to the doctor, is always "repeat".
+result is "repeat" when an important point is unclear, left out or different, when she forgot, when she only agrees ("Yes", "Opo"), or when she adds something the doctor never said. A different number of tablets, or stopping the medicine without talking to the doctor, is always "repeat".
 If there is an explainedAgain line, this is a second try, and the doctor has just said that line. The result is "clear" when her new answer agrees with that line. Do not ask for anything else: how often, how many or how long she already covered in earlierAnswer.
 topic: for "repeat", two to six plain English words naming the topic to go over, such as "when to stop the medicine" or "how many tablets to take". Never blame anyone, and never use the words missed, failed, wrong, error or gap. For "clear", an empty string.
-suggestion: for "repeat", one kind, short Taglish line the doctor could say, using only what the doctor already said. For "clear", an empty string.`;
+suggestion: for "repeat", one kind, short line in simple English the doctor could say, using only what the doctor already said. For "clear", an empty string.`;
 
 const BLAMING = /\b(miss(ed|ing)?|fail(ed|ure)?|wrong|errors?|gaps?|mistakes?|incorrect)\b/i;
-const ONLY_YES = /^(opo|oo|po|yes|okay|ok|sige|naintindihan( ko)?)( (opo|oo|po|yes|okay|ok|sige|doc|naintindihan|ko|na))*$/;
+const ONLY_YES = /^(opo|oo|po|yes|yeah|yep|okay|ok|sure|got it|understood|i understand|i do|sige|naintindihan( ko)?)( (opo|oo|po|yes|yeah|yep|okay|ok|sure|got it|understood|i understand|i do|sige|doc|naintindihan|ko|na))*$/;
 
 /** One request for all the answers in a round. null means none of them could be checked. */
 export async function checkAnswers(call: Line[], items: ToCheck[], spend: Spend): Promise<Map<Part, Check> | null> {
@@ -166,7 +166,7 @@ export async function checkAnswers(call: Line[], items: ToCheck[], spend: Spend)
     items.map(({ part, answer }): [Part, Check] => {
       const result = textIn(found[part], "result");
       const note = textIn(found[part], "topic");
-      // Fixed rule: "Opo" alone never counts as explaining it.
+      // Fixed rule: "Yes" or "Opo" alone never counts as explaining it.
       if (ONLY_YES.test(plain(answer))) return [part, { result: "repeat", note: "she has not explained it yet", suggestion: textIn(found[part], "suggestion") || null, sample: false }];
       if (result === "clear") return [part, { result, note: null, suggestion: null, sample: false }];
       if (result !== "repeat") return [part, NOT_CHECKED];
@@ -178,48 +178,50 @@ export async function checkAnswers(call: Line[], items: ToCheck[], spend: Spend)
 /* ---------- Chat ---------- */
 
 const LABELS: Record<Part, string> = {
-  medicine: "Gamot",
-  help: "Kailan hihingi ng tulong",
-  visit: "Susunod na balik",
+  medicine: "Medicine",
+  help: "When to get help",
+  visit: "Next visit",
 };
 
-/** Topics the plan may or may not mention, and the words that show it does. */
+/** Topics the plan may or may not mention, and the words that show it does, in English and Tagalog. */
 const MENTIONS = {
   coffee: /\b(mag)?(kape|coffee)\b/,
   stopping: /tigil|\bstop/,
-  missed: /limut|\bmiss|laktaw|\bskip/,
+  missed: /limut|\bforg[eo]t|\bmiss|laktaw|\bskip/,
   alcohol: /\balak\b|alcohol|\bbeer\b/,
 };
-const FORGOT_A_DOSE = /limut\w*( ko| po| kong| akong)* (uminom|inumin|mainom)|\bmiss(ed)?\b.{0,12}\b(dose|gamot|tableta)|laktaw|\bskip/;
+const FORGOT_A_DOSE =
+  /limut\w*( ko| po| kong| akong)* (uminom|inumin|mainom)|\bforg[eo]t(ten)? (to (take|drink)|(my|a|the) (dose|medicine|meds|tablet|pill))|\bmiss(ed)?\b.{0,12}\b(dose|medicine|meds|tablet|pill|gamot|tableta)|laktaw|\bskip/;
 
-/** "Huwag ititigil nang hindi kausap si Dra. Cruz", in the ways a plan may put it. */
-const TALK_FIRST = /\b(huwag|wag)\b.{0,16}tigil.{0,12}\bhindi\b.{0,20}(kausap|uusap)/;
+/** "Do not stop taking it without talking to Dra. Cruz", in the ways a plan may put it, in English and Tagalog. */
+const TALK_FIRST =
+  /\b(do not|dont|never)\b.{0,12}\bstop.{0,30}\b(without|until|unless|before)\b.{0,20}\b(talk|speak|check)|\b(huwag|wag)\b.{0,16}tigil.{0,12}\bhindi\b.{0,20}(kausap|uusap)/;
 
 const save = (says: string): ChatReply => ({ kind: "not-covered", says });
-const NOT_COVERED = "Wala ’yan sa plano mo, kaya hindi ako manghuhula. I-save ko ba ang tanong mo para kay Dra. Cruz?";
+const NOT_COVERED = "That’s not in your plan, so I won’t guess. Should I save your question for Dra. Cruz?";
 const NOT_READY =
-  "Sa sample mode, ilang tanong lang ang kaya kong sagutin, kaya hindi ako manghuhula. Tingnan mo ang Plan, o i-save ko ang tanong mo para kay Dra. Cruz. Kung mabigat ang pakiramdam mo ngayon, pindutin ang Tulong.";
+  "In sample mode I can only answer a few questions, so I won’t guess. Check Plan, or I can save your question for Dra. Cruz. If you’re feeling very low right now, tap Help.";
 const NO_ANSWER_NOW =
-  "Hindi ko masagot ngayon, kaya hindi ako manghuhula. Tingnan mo ang Plan, o i-save ko ang tanong mo para kay Dra. Cruz. Kung mabigat ang pakiramdam mo ngayon, pindutin ang Tulong.";
+  "I can’t answer right now, so I won’t guess. Check Plan, or I can save your question for Dra. Cruz. If you’re feeling very low right now, tap Help.";
 
 /** Doc Buddy quotes the approved text word for word, so she can never disagree with it. */
 function quote({ plan, by }: Approved, part: Part, stopping: boolean): ChatReply {
   // Said out loud only while the approved text still says it.
   const talkFirst = stopping && TALK_FIRST.test(plain(plan[part]));
   const says = talkFirst
-    ? `Kausapin mo muna si ${by} bago ka tumigil. Ito ang nasa plano mo:`
+    ? `Please talk to ${by} before you stop. This is in your plan:`
     : part === "medicine"
-      ? `Ito ang sabi ni ${by} sa gamot mo:`
+      ? `This is what ${by} said about your medicine:`
       : part === "visit"
-        ? `Ito ang sabi ni ${by} sa balik mo:`
-        : `Ito ang sabi ni ${by} kung kailan ka hihingi ng tulong:`;
+        ? `This is what ${by} said about your next visit:`
+        : `This is what ${by} said about when to get help:`;
   return { kind: "plan", says, source: { label: LABELS[part], text: plan[part] }, sample: false };
 }
 
 const quoteAnswer = (by: string, item: Approved["asked"][number]): ChatReply => ({
   kind: "plan",
-  says: `May sagot na si ${by} tungkol diyan:`,
-  source: { label: `Tinanong mo: “${item.question}”`, text: item.answer },
+  says: `${by} already answered that:`,
+  source: { label: `You asked: “${item.question}”`, text: item.answer },
   sample: false,
 });
 
@@ -285,7 +287,7 @@ export async function writeDown(sound: Blob, type: string, spend: Spend): Promis
   const form = new FormData();
   form.set("file", new File([sound], `voice.${FILE_ENDS[type]}`, { type }));
   form.set("model", SPEECH_MODEL);
-  form.set("language", "tl");
+  // No language is set, so English, Tagalog and Taglish can all be heard. The danger rules need the real words.
   form.set("temperature", "0");
   form.set("response_format", "verbose_json");
   try {

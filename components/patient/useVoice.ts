@@ -5,9 +5,9 @@ import { MAX_VOICE_SECONDS } from "@/lib/limits";
 
 const TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
 
-const NO_MIC = "Hindi ko magamit ang mikropono. I-type mo na lang muna.";
-const NO_WORDS = "Wala akong narinig. Subukan mo ulit, o i-type mo na lang.";
-const NOT_NOW = "Hindi ko naisulat ang sinabi mo. I-type mo na lang muna.";
+const NO_MIC = "I can’t use the microphone. Please type for now.";
+const NO_WORDS = "I didn’t hear anything. Try again, or type instead.";
+const NOT_NOW = "I couldn’t write down what you said. Please type for now.";
 
 export type Voice = {
   step: "ready" | "recording" | "writing";

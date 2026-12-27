@@ -11,7 +11,7 @@ import { PatientNav } from "./PatientNav";
 import { useReader } from "./useReader";
 
 const when = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
-const HELP_TITLE = "Kailan ako hihingi ng tulong?";
+const HELP_TITLE = "When should I get help?";
 
 /** What the doctor approved, word for word. */
 export function MyPlan({ patientKey, approved, sampleMode }: { patientKey: string; approved: Approved; sampleMode: boolean }) {
@@ -24,12 +24,12 @@ export function MyPlan({ patientKey, approved, sampleMode }: { patientKey: strin
     <div className="paint flex min-h-svh flex-col">
       <main className="mx-auto w-full max-w-[480px] flex-1">
         <header className="flex items-center justify-between gap-3 pt-5 pr-5 pl-6">
-          <h1 className="text-[26px] whitespace-nowrap max-[380px]:text-[24px] leading-[1.24] tracking-[-0.01em]">Ang plano mo</h1>
+          <h1 className="text-[26px] whitespace-nowrap max-[380px]:text-[24px] leading-[1.24] tracking-[-0.01em]">Your plan</h1>
           <HelpButton />
         </header>
 
         <div className="mx-4 mt-6 mb-5 flex flex-col gap-3">
-          <Card title="Gamot">
+          <Card title="Medicine">
             <p className="mt-1.5">{how}</p>
             {more && <p className="mt-3 font-bold">{more}</p>}
             <div className="mt-5 flex items-center gap-3">
@@ -37,11 +37,11 @@ export function MyPlan({ patientKey, approved, sampleMode }: { patientKey: strin
               <button
                 type="button"
                 aria-pressed={playing}
-                onClick={() => (playing ? stop() : read(["Gamot.", plan.medicine, `Balik kay ${by}.`, plan.visit, HELP_TITLE, plan.help]))}
+                onClick={() => (playing ? stop() : read(["Medicine.", plan.medicine, `Next visit with ${by}.`, plan.visit, HELP_TITLE, plan.help]))}
                 className="btn-soft gap-2 px-[18px] text-[15px]"
               >
                 <Icon name={playing ? "pause" : "play"} size={18} />
-                {playing ? "Binabasa ko na…" : "Basahin mo sa akin"}
+                {playing ? "Reading…" : "Read it to me"}
               </button>
             </div>
             {note && (
@@ -51,7 +51,7 @@ export function MyPlan({ patientKey, approved, sampleMode }: { patientKey: strin
             )}
           </Card>
 
-          <Card title={`Balik kay ${by}`}>
+          <Card title={`Next visit with ${by}`}>
             <p className="mt-1.5">{plan.visit}</p>
           </Card>
 
@@ -73,7 +73,7 @@ export function MyPlan({ patientKey, approved, sampleMode }: { patientKey: strin
           </section>
 
           {asked.length > 0 && (
-            <Card title="Mga tanong mo kay Doc">
+            <Card title="Your questions for Doc">
               <ul className="mt-3 flex flex-col gap-4">
                 {asked.map((item, i) => (
                   <li key={i}>
@@ -88,7 +88,7 @@ export function MyPlan({ patientKey, approved, sampleMode }: { patientKey: strin
           )}
 
           <p className="mx-6 mt-1 text-[15px] text-quiet">
-            Inaprubahan ni {by}, {when.format(at)}
+            Approved by {by}, {when.format(at)}
           </p>
           <SampleMode on={sampleMode} className="mx-6 -mt-2" />
         </div>

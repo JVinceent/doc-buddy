@@ -4,7 +4,7 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
-Press "Log in" and choose Mika to open her day, or Dra. Cruz to start a consult on the doctor's side. "Magsimula" opens Mika's day after a sample sign-up screen and three tips. To play both sides of a consult as Mika, tap the Doc Buddy tab, then "Ang doktor mo". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Ulitin" starts the story again. It is in "Iba pa", under the round button at the top left of Home.
+Press "Log in" and choose Mika to open her day, or Dra. Cruz to start a consult on the doctor's side. "Get started" opens Mika's day after a sample sign-up screen and three tips. To play both sides of a consult as Mika, tap the Doc Buddy tab, then "Your doctor". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Start over" starts the story again. It is in "More", under the round button at the top left of Home.
 
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 
@@ -12,7 +12,7 @@ Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical se
 
 ## The problem
 
-Some patients say "Opo" out of shyness when they have not understood, and then have to follow the plan alone. We built this for Filipino students aged 18 to 24 with depressive symptoms, and the psychiatrists who treat them.
+Some patients say "Opo" (yes) out of shyness when they have not understood, and then have to follow the plan alone. We built this for Filipino students aged 18 to 24 with depressive symptoms, and the psychiatrists who treat them.
 
 - In one US study, patients recalled only about half (49%) of their doctor's advice unaided a week later. ([Study of 101 patients](https://pmc.ncbi.nlm.nih.gov/articles/PMC5794108/))
 - Moderate to severe depressive symptoms among Filipinos aged 15 to 24 rose from 9.6% in 2013 to 20.9% in 2021. ([Study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12116253/))
@@ -78,12 +78,13 @@ Open http://localhost:3000. This works without any account, in sample mode.
 
 - No doctor has reviewed the medicine, coffee, warning, danger-word or pain rules yet. A real doctor must check them before any real use.
 - The danger-word rules will miss some phrases. In our last test with 21 new self-harm phrases they caught 10, and we then added the others. The help button is on every patient screen for this reason.
+- The app's text is in English for now. Patients can still type or speak in Tagalog or Taglish, and the danger-word rules cover both.
 - Taglish speech to text has not been tested with real voices, and the AI can misjudge an answer. The doctor always sees the patient's exact words and decides.
 - There are no accounts. Anyone with a consult's link can open that side of it.
 - Recordings go to Groq to be turned into text, and the app does not save them. Typed answers and questions also go to Groq to be checked.
 - Consults cannot be opened after one day. They are deleted the next time someone starts a demo.
 - Reminders appear inside the page only. There are no notifications.
-- Reading the plan aloud uses the phone's own voice. A device without a Filipino voice may read it with another accent, or say that it has no voice.
+- Reading the plan aloud uses the phone's own voice. It uses an English voice, or says that the device has none.
 - Each demo has a limit of 25 AI calls, and the free AI service has its own daily limit.
 
 ## License

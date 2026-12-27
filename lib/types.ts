@@ -112,7 +112,7 @@ export type TodayView = {
   sleep: number | null;
   /** Days since the plan was approved, counting that day as 1. */
   dayNumber: number;
-  /** "Dec 23", or "mga Dec 23" when the plan only says two weeks. null when it says neither. */
+  /** "Dec 23", or "about Dec 23" when the plan only says two weeks. null when it says neither. */
   back: string | null;
   remind: Reminders;
 };

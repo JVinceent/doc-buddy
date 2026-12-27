@@ -14,7 +14,7 @@ export function Reply({ question, act }: { question: NonNullable<DoctorView["ope
   const answer = text.trim();
   return (
     <section className="card mt-4" aria-live="polite">
-      <p className="text-[18px]">Doc, may tanong si Mika:</p>
+      <p className="text-[18px]">Doc, Mika has a question:</p>
       <p className="mt-1 max-h-[260px] overflow-y-auto font-title text-[23px] leading-[1.38] font-bold wrap-anywhere">“{question.text}”</p>
       {question.danger && <DangerNote />}
       <form

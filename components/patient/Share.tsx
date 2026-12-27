@@ -34,14 +34,14 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
   const keys = JSON.parse(useSyncExternalStore(watchKeys, readKeys, () => null) ?? "null") as DemoKeys | null;
 
   const groups: { kind: keyof ShareChoice; name: string; lines: string[] }[] = [
-    { kind: "doses", name: "Gamot", lines: notes.doses.map((one) => `${shortDay(one.day)}: ${one.taken ? "Nainom na" : "Mamaya pa"}`) },
+    { kind: "doses", name: "Medicine", lines: notes.doses.map((one) => `${shortDay(one.day)}: ${one.taken ? "Taken" : "Later"}`) },
     {
       kind: "moods",
-      name: "Mood at tulog",
-      lines: [...notes.moods.map((one) => `${shortDay(one.day)}: ${MOODS[one.level - 1]}`), ...notes.sleeps.map((one) => `${shortDay(one.day)}: ${SLEEPS[one.hours - 1]} oras na tulog`)],
+      name: "Mood and sleep",
+      lines: [...notes.moods.map((one) => `${shortDay(one.day)}: ${MOODS[one.level - 1]}`), ...notes.sleeps.map((one) => `${shortDay(one.day)}: ${SLEEPS[one.hours - 1]} hours of sleep`)],
     },
-    { kind: "pains", name: "Nararamdaman sa katawan", lines: notes.pains.map(painLine) },
-    { kind: "questions", name: "Mga tanong", lines: notes.questions.map((one) => `“${one}”`) },
+    { kind: "pains", name: "Pain in the body", lines: notes.pains.map(painLine) },
+    { kind: "questions", name: "Questions", lines: notes.questions.map((one) => `“${one}”`) },
   ];
   const going = groups.filter((group) => pick[group.kind] && group.lines.length);
 
@@ -58,7 +58,7 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
         return true;
       }
     } catch {
-      setNote("Hindi ko pa nagawa. Pakisubukan ulit.");
+      setNote("I couldn’t do it yet. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -74,14 +74,14 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
   async function erase() {
     if (!(await save({ erase: true }))) return;
     setSure(false);
-    setNote("Nabura na ang mga sulat mo. Nandito pa rin ang plano mo.");
+    setNote("Your notes are erased. Your plan is still here.");
   }
 
   if (gone) return <PatientGone />;
 
   if (page !== "pick") {
     return (
-      <SettingsScreen title={page === "look" ? "Ito ang ibabahagi mo." : "Naibahagi na."} back={() => setPage("pick")}>
+      <SettingsScreen title={page === "look" ? "This is what you’ll share." : "Shared."} back={() => setPage("pick")}>
         {page === "look" ? (
           <>
             <ul className="rounded-[28px] bg-white px-6 py-3">
@@ -98,17 +98,17 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
             </ul>
             <p className="mx-6 my-2">{NOT_SEEN}</p>
             <button type="button" className="btn-main" disabled={busy} onClick={async () => (await save(pick)) && setPage("sent")}>
-              Ibahagi kay Dra. Cruz
+              Share with Dra. Cruz
             </button>
           </>
         ) : (
           <>
             <p role="status" className="flex items-center gap-3 rounded-[28px] bg-white px-6 py-5 font-semibold">
-              <Tick /> Makikita na ito ni Dra. Cruz.
+              <Tick /> Dra. Cruz can see it now.
             </p>
             <p className="mx-6 my-2">{NOT_SEEN}</p>
             <Go href={`/p/${patientKey}/today`} className="btn-main">
-              Bumalik sa Home
+              Back to Home
             </Go>
           </>
         )}
@@ -122,7 +122,7 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
   }
 
   return (
-    <SettingsScreen title="Ano ang makikita ni Doc?" back={`/p/${patientKey}/today`}>
+    <SettingsScreen title="What can Doc see?" back={`/p/${patientKey}/today`}>
       <ul className="rounded-[28px] bg-white px-6 py-2">
         {groups.map(({ kind, name }) => (
           <Switch key={kind} name={name} on={pick[kind]} disabled={busy} flip={() => flip(kind)} />
@@ -132,52 +132,52 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
 
       <div className="rounded-[28px] bg-white px-6 py-2">
         <Go href={`/p/${patientKey}/reminders`} className={ROW}>
-          Mga paalala
+          Reminders
           <Icon name="right" />
         </Go>
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className={ROW}>
-          Iba pa
+          More
           <span className={more ? "rotate-180" : ""}>
             <Icon name="down" />
           </span>
         </button>
         {more && (
           <div className="pb-4">
-            <p>Isang AI ang nagsusulat kapag nagsalita ka. Hindi sine-save ang boses.</p>
+            <p>When you speak, an AI writes it down. Your voice is not saved.</p>
             {sure ? (
-              <div role="group" aria-label="Burahin ang mga sulat ko" className="mt-3">
-                <p className="font-semibold">Mabubura ang gamot, mood, tulog, nararamdaman at mga tanong mo, pati ang naibahagi mo na kay Doc.</p>
+              <div role="group" aria-label="Erase my notes" className="mt-3">
+                <p className="font-semibold">This erases your medicine, mood, sleep, pain and question notes, and what you already shared with Doc.</p>
                 <div className="mt-1 flex flex-wrap gap-x-5">
                   <button type="button" className="btn-text px-0 text-danger" disabled={busy} onClick={erase}>
-                    Oo, burahin
+                    Yes, erase them
                   </button>
                   <button type="button" className="btn-text px-0" onClick={() => setSure(false)}>
-                    Huwag na lang
+                    Never mind
                   </button>
                 </div>
               </div>
             ) : (
               <button type="button" className="btn-text px-0 text-danger" onClick={() => setSure(true)}>
-                Burahin ang mga sulat ko
+                Erase my notes
               </button>
             )}
             <div className="flex flex-col items-start">
               {keys?.patientKey === patientKey && (
                 <Go href={`/d/${keys.doctorKey}/summary`} className="btn-text px-0">
-                  Buksan ang page ni Dra. Cruz
+                  Open Dra. Cruz’s page
                 </Go>
               )}
-              <StartDemo label="Ulitin" className="btn-text px-0" />
+              <StartDemo label="Start over" className="btn-text px-0" />
             </div>
           </div>
         )}
       </div>
 
       <button type="button" className="btn-main mt-2" disabled={busy || !going.length} onClick={() => setPage("look")}>
-        Tingnan at ibahagi
+        Review and share
       </button>
       <p role="status" className="mx-6 text-[16px]">
-        {note ?? (sharedAt ? `Huling ibinahagi: ${clock.format(sharedAt)}` : going.length ? "" : "Wala ka pang naisulat na maibabahagi. Magsimula sa Home.")}
+        {note ?? (sharedAt ? `Last shared: ${clock.format(sharedAt)}` : going.length ? "" : "You have no notes to share yet. Start on Home.")}
       </p>
     </SettingsScreen>
   );
@@ -185,6 +185,6 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
 
 const NOT_SEEN = (
   <>
-    <strong>Hindi niya makikita ang usapan natin.</strong> Hindi rin niya ito agad mababasa, kaya kung kailangan mo ng tulong ngayon, pindutin ang Tulong.
+    <strong>She will not see our chat.</strong> She may not read this right away, so if you need help now, tap Help.
   </>
 );

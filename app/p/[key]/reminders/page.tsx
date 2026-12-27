@@ -4,7 +4,7 @@ import { remindersOf } from "@/lib/care";
 import { approvedPlan } from "@/lib/consult";
 import { approvedConsult } from "../approved";
 
-export const metadata: Metadata = { title: "Mga paalala" };
+export const metadata: Metadata = { title: "Reminders" };
 
 export default async function Page({ params }: PageProps<"/p/[key]/reminders">) {
   const { key } = await params;

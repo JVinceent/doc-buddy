@@ -7,11 +7,11 @@ const ROUND = "relative flex size-11 flex-none cursor-pointer items-center justi
 export function Back({ href, onClick, leave = false }: { href?: string; onClick?: () => void; leave?: boolean }) {
   return href ? (
     // "_top" leaves the /demo page too, instead of opening the first page inside it.
-    <Go href={href} target={leave ? "_top" : undefined} aria-label="Bumalik" className={ROUND}>
+    <Go href={href} target={leave ? "_top" : undefined} aria-label="Back" className={ROUND}>
       <Icon name="back" />
     </Go>
   ) : (
-    <button type="button" onClick={onClick} aria-label="Bumalik" className={ROUND}>
+    <button type="button" onClick={onClick} aria-label="Back" className={ROUND}>
       <Icon name="back" />
     </button>
   );

@@ -106,7 +106,7 @@ export function shareable(c: Consult, now = Date.now()): { [K in keyof Shared]-?
 function backOn({ plan, at }: Approved): string | null {
   const date = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/.exec(plan.visit)?.[0];
   if (date) return date;
-  return /\b(two|2|dalawang) (weeks|linggo)\b/.test(plain(plan.visit)) ? `mga ${shortDay(addDays(manilaDay(at), 14))}` : null;
+  return /\b(two|2|dalawang) (weeks|linggo)\b/.test(plain(plan.visit)) ? `about ${shortDay(addDays(manilaDay(at), 14))}` : null;
 }
 
 /** null until the doctor has approved the plan. */

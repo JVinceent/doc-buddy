@@ -15,8 +15,8 @@ export function DemoView() {
   if (saved === null) {
     return (
       <div className="mx-auto mt-10 max-w-[420px] rounded-[28px] bg-white p-6">
-        <h1 className="text-[26px] leading-tight">Simulan natin ang demo.</h1>
-        <p className="mt-2 mb-6 text-[18px]">Gagawa ako ng bagong tawag nina Mika at Dra. Cruz.</p>
+        <h1 className="text-[26px] leading-tight">Let’s start.</h1>
+        <p className="mt-2 mb-6 text-[18px]">I’ll set up a new call between Mika and Dra. Cruz.</p>
         <StartDemo />
       </div>
     );
@@ -91,7 +91,7 @@ const NOTHING_YET: { stage?: undefined; nextInMs: null } = { nextInMs: null };
 function Switch({ turn, side, pick, alone }: { turn: Side | null; side: Side; pick: (side: Side) => void; alone: string }) {
   return (
     <div className="flex-none bg-white px-3 pt-2">
-      <div role="group" aria-label="Sino ka sa demo?" className="flex gap-1 rounded-[26px] bg-page p-1">
+      <div role="group" aria-label="Whose side are you on?" className="flex gap-1 rounded-[26px] bg-page p-1">
         {(["mia", "doctor"] as const).map((one) => {
           const called = turn === one && side !== one;
           return (
@@ -103,19 +103,19 @@ function Switch({ turn, side, pick, alone }: { turn: Side | null; side: Side; pi
               className={`flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-[24px] font-title text-[14px] font-bold whitespace-nowrap ${side === one ? "bg-press text-white" : "text-press-dark"}`}
             >
               {called && <span aria-hidden="true" className="size-2.5 flex-none rounded-full bg-done" />}
-              {called ? `Si ${NAMES[one]} naman` : NAMES[one]}
+              {called ? `${NAMES[one]}’s turn` : NAMES[one]}
             </button>
           );
         })}
       </div>
       <p role="status" className="sr-only">
-        {turn && turn !== side ? `Si ${NAMES[turn]} naman` : ""}
+        {turn && turn !== side ? `${NAMES[turn]}’s turn` : ""}
       </p>
       <div className="flex items-center justify-between gap-2">
         <a href={alone} target="_blank" rel="noopener" className="btn-text min-h-11! text-[14px]!">
-          Buksan mag-isa
+          Open by itself
         </a>
-        <StartDemo label="Ulitin" className="btn-text min-h-11! text-[14px]!" />
+        <StartDemo label="Start over" className="btn-text min-h-11! text-[14px]!" />
       </div>
     </div>
   );

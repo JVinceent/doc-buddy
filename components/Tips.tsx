@@ -5,16 +5,16 @@ import { HelpButton } from "./help/HelpProvider";
 
 /** What each tip points at, and how much room it leaves around it: sides, top, bottom. */
 const TIPS = [
-  { at: "dose", says: "I-tap ito kapag nainom mo na.", room: [12, 20, 2] },
-  { at: "chat", says: "Dito mo ako makakausap, kahit madaling-araw.", room: [-3, -4, 12] },
-  { at: "help", says: "Kapag hindi ka okay, dito agad.", room: [8, 8, 8] },
+  { at: "dose", says: "Tap this after you take it.", room: [12, 20, 2] },
+  { at: "chat", says: "Talk to me here, even in the middle of the night.", room: [-3, -4, 12] },
+  { at: "help", says: "If you’re not okay, come here right away.", room: [8, 8, 8] },
 ] as const;
 
 const BUBBLE = 148;
 const GAP = { below: 20, above: 28 };
 type Box = { left: number; top: number; width: number; height: number };
 
-/** Three tips over the real Today. Closing them leaves her on the same page. Tulong keeps working the whole time. */
+/** Three tips over the real Today. Closing them leaves her on the same page. Help keeps working the whole time. */
 export function Tips({ close }: { close: () => void }) {
   const [step, setStep] = useState(0);
   const [boxes, setBoxes] = useState<{ spot: Box; help: Box; tall: number; wide: number } | null>(null);
@@ -65,7 +65,7 @@ export function Tips({ close }: { close: () => void }) {
       <div className="absolute rounded-[32px]" style={{ ...hole, boxShadow: "0 0 0 2000px rgba(1, 41, 73, 0.62)" }} />
       {!last && (
         <button type="button" onClick={close} className="btn-text pointer-events-auto absolute top-[18px] text-white" style={{ left: left - 8 }}>
-          Laktawan
+          Skip
         </button>
       )}
       <div
@@ -82,10 +82,10 @@ export function Tips({ close }: { close: () => void }) {
         </h2>
         <div className="relative mt-2 flex items-center justify-between">
           <p className="text-[16px] text-quiet">
-            {step + 1} sa {TIPS.length}
+            {step + 1} of {TIPS.length}
           </p>
           <button type="button" className="btn-main min-h-12 text-[16px]" onClick={() => (last ? close() : setStep(step + 1))}>
-            {last ? "Simulan" : "Susunod"}
+            {last ? "Start" : "Next"}
           </button>
         </div>
       </div>

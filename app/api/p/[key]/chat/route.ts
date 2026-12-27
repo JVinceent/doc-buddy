@@ -23,7 +23,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/p/[k
     if (body.action === "ask") return reply(await answerFromPlan(approved, text, spendFrom("patient", key, "chat")));
     if (body.action === "save") {
       await changeConsult("patient", key, (c) => patientCan.save(c, text));
-      return reply({ kind: "saved", says: `Naka-save na. Makikita ito ni ${approved.by} kapag ibinahagi mo.` });
+      return reply({ kind: "saved", says: `Saved. ${approved.by} will see it if you share it.` });
     }
     return badRequest();
   });

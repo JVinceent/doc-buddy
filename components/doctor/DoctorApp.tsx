@@ -73,7 +73,7 @@ function DoctorAgree({ view, agree }: { view: DoctorView; agree: () => void }) {
     <DoctorScreen title="Let Doc Buddy take notes for this consult?">
       <div className="card">
         <p className="text-[18px]">
-          Doc Buddy is an AI, not a doctor. She writes down what you say, passes on Mia’s questions, and asks Mika to explain the plan back. Nothing reaches Mika
+          Doc Buddy is an AI, not a doctor. She writes down what you say, passes on Mika’s questions, and asks Mika to explain the plan back. Nothing reaches Mika
           until you approve it.
         </p>
         <p className={`mt-5 mb-6 flex items-center gap-3 ${view.patientAgreed ? "" : "text-quiet"}`} aria-live="polite">

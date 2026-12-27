@@ -70,9 +70,9 @@ const askingId = (c: Consult) => `${c.round}-${c.asking[0]}`;
 
 /** What Doc Buddy says. She asks for help with her notes, and never tests Mika. */
 export const ASKS: Record<Part, string> = {
-  medicine: "Paano mo iinumin ang gamot mo, at hanggang kailan?",
-  help: "Kailan ka hihingi agad ng tulong?",
-  visit: "Kailan ulit kayo mag-uusap ni Doc?",
+  medicine: "How will you take your medicine, and until when?",
+  help: "When should you get help right away?",
+  visit: "When will you talk to Doc again?",
 };
 
 /* ---------- What each side can do ---------- */
@@ -279,7 +279,7 @@ function askingView(c: Consult): PatientView["asking"] {
   const again = c.round > 1;
   const total = again ? 1 : PARTS.length;
   const number = total - c.asking.length + 1;
-  const opening = again ? "Linawin natin, para tama ang sulat ko." : number === 1 ? "Mika, bago matapos ang call, tulungan mo ako." : "Salamat, nasulat ko na.";
+  const opening = again ? "Let’s clear this up, so my notes are right." : number === 1 ? "Mika, before the call ends, please help me." : "Thanks, I wrote it down.";
   return {
     id: askingId(c),
     opening,

@@ -7,7 +7,7 @@ const openSans = Open_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], 
 
 export const metadata: Metadata = {
   title: "Doc Buddy",
-  description: "Tumutulong si Doc Buddy na magtanong at maintindihan ang sabi ni Doc.",
+  description: "Doc Buddy helps you ask questions and understand what your doctor said.",
   icons: { icon: "/favicon.svg" },
 };
 
@@ -15,7 +15,7 @@ export const viewport: Viewport = { themeColor: "#EAF6FF" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fil" className={`${montserrat.variable} ${openSans.variable}`}>
+    <html lang="en" className={`${montserrat.variable} ${openSans.variable}`}>
       <body>{children}</body>
     </html>
   );

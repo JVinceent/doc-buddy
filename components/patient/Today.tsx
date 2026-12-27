@@ -18,7 +18,7 @@ const clock = new Intl.DateTimeFormat("en-PH", { timeStyle: "short", timeZone: "
 const DAYS = 14;
 
 type Step = "dose" | "mood" | "sleep" | "done";
-/** What she switched off in Mga paalala is not asked, but she can still open it below. */
+/** What she switched off in Reminders is not asked, but she can still open it below. */
 function nextStep({ dose, mood, sleep, remind }: TodayView): Step {
   if (remind.dose && !dose) return "dose";
   if (remind.mood && !mood) return "mood";
@@ -59,7 +59,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
       if (!answer.ok) throw new Error();
       const news = (await answer.json()) as TodayView;
       setView(news);
-      // After "Nainom ko na" the card stays, so she can take it back.
+      // After "I took it" the card stays, so she can take it back.
       setStep(what.dose === "taken" || what.dose === null ? "dose" : nextStep(news));
       router.refresh();
     } catch {
@@ -89,7 +89,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
           <header className="relative flex items-center justify-between px-5 pt-5">
             <Go
               href={`/p/${patientKey}/share`}
-              aria-label="Privacy at mga paalala"
+              aria-label="Privacy and reminders"
               className={`flex size-11 items-center justify-center rounded-full bg-white text-press-dark ${tipping ? "invisible" : ""}`}
             >
               <Icon name="menu" size={22} />
@@ -105,14 +105,14 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
           <section aria-live="polite" className="flex min-h-[256px] flex-col rounded-[28px] bg-white p-6">
             {step === "dose" && !taken && (
               <>
-                <p className="text-[16px] text-quiet">{dose ? "Okay lang. Nandito ito kapag ready ka na." : "Gamot ngayong umaga"}</p>
+                <p className="text-[16px] text-quiet">{dose ? "That’s okay. It’s here when you’re ready." : "This morning’s medicine"}</p>
                 <Medicine text={view.medicine} />
                 <div data-tip="dose" className="mt-auto -mb-3.5 flex flex-col gap-0.5">
                   <button type="button" className="btn-main" disabled={busy} onClick={() => note({ dose: "taken" })}>
-                    Nainom ko na
+                    I took it
                   </button>
                   <button type="button" className="btn-text min-h-11!" disabled={busy} onClick={() => note({ dose: "later" })}>
-                    Mamaya pa
+                    Later
                   </button>
                 </div>
               </>
@@ -122,7 +122,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
                 <div className="flex items-center gap-3.5">
                   <Tick large />
                   <div>
-                    <h2 className="text-[26px] leading-[1.25]">Nainom na</h2>
+                    <h2 className="text-[26px] leading-[1.25]">Taken</h2>
                     <p className="text-[17px] text-quiet">{clock.format(dose.at)}</p>
                   </div>
                 </div>
@@ -130,13 +130,13 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
                   Okay
                 </button>
                 <button type="button" className="btn-text -mb-3.5" disabled={busy} onClick={() => note({ dose: null })}>
-                  Hindi pa pala
+                  Not yet, actually
                 </button>
               </>
             )}
             {step === "mood" && (
               <>
-                <h2 className="text-[24px]">Kumusta ka ngayon?</h2>
+                <h2 className="text-[24px]">How are you today?</h2>
                 <div className="-mx-2 mt-auto flex justify-between">
                   {MOODS.map((name, i) => (
                     <button
@@ -153,14 +153,14 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
                   ))}
                 </div>
                 <p aria-hidden="true" className="mt-2 mb-auto flex justify-between text-[16px] text-quiet">
-                  <span>Mabigat</span>
-                  <span>Magaan</span>
+                  <span>Heavy</span>
+                  <span>Light</span>
                 </p>
               </>
             )}
             {step === "sleep" && (
               <>
-                <h2 className="text-[22px]">Ilang oras ang tulog mo?</h2>
+                <h2 className="text-[22px]">How many hours did you sleep?</h2>
                 <div className="-mx-2 my-auto flex gap-2">
                   {SLEEPS.map((name, i) => (
                     <button
@@ -181,43 +181,43 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
               <>
                 <div className="flex items-center gap-3.5">
                   {noted && <Tick large />}
-                  <h2 className="text-[24px] leading-[1.25]">{noted ? "Salamat, nasulat ko na." : "Nandito lang ako."}</h2>
+                  <h2 className="text-[24px] leading-[1.25]">{noted ? "Thanks, I wrote it down." : "I’m right here."}</h2>
                 </div>
                 <p className="mt-3 mb-4 text-[17px]">
                   {heavy
-                    ? "Salamat sa pagsabi na mabigat ngayon. Hindi mo kailangang mag-isa."
+                    ? "Thank you for telling me today feels heavy. You don’t have to be alone."
                     : noted
-                      ? "Gusto mo bang magtanong tungkol sa plano mo?"
-                      : "Kung gusto mong magsulat, i-tap ang Gamot, Mood o Tulog sa baba."}
+                      ? "Do you want to ask about your plan?"
+                      : "If you want to note something, tap Medicine, Mood or Sleep below."}
                 </p>
                 <div className="mt-auto flex flex-col gap-2">
                   {heavy && <QuietHelp />}
                   <Go href={`/p/${patientKey}/chat`} className="btn-soft">
-                    Kausapin si Doc Buddy
+                    Talk to Doc Buddy
                   </Go>
                 </div>
               </>
             )}
             {lost && (
               <p role="status" className="mt-3">
-                Hindi ko pa naisulat. Pakisubukan ulit.
+                I haven’t written it down yet. Please try again.
               </p>
             )}
           </section>
 
-          <section aria-label="Ngayong araw" className="grid min-h-[94px] grid-cols-[80fr_126fr_80fr] items-center gap-3 rounded-[28px] bg-white px-6 pt-2.5 pb-1">
-            <Tile name="Gamot" value={dose && (taken ? clock.format(dose.at) : "Mamaya")} open={() => setStep("dose")} />
+          <section aria-label="Today" className="grid min-h-[94px] grid-cols-[80fr_126fr_80fr] items-center gap-3 rounded-[28px] bg-white px-6 pt-2.5 pb-1">
+            <Tile name="Medicine" value={dose && (taken ? clock.format(dose.at) : "Later")} open={() => setStep("dose")} />
             <Tile name="Mood" value={mood && MOODS[mood - 1]} open={() => setStep("mood")} />
-            <Tile name="Tulog" value={sleep && SLEEPS[sleep - 1]} open={() => setStep("sleep")} />
+            <Tile name="Sleep" value={sleep && SLEEPS[sleep - 1]} open={() => setStep("sleep")} />
           </section>
         </div>
 
         <div className="relative mx-10 mt-10 max-[380px]:mx-7">
           <div className="flex flex-wrap justify-between gap-x-2 text-[15px]">
             <p>
-              Ika-{dayNumber} araw{back && ` sa ${DAYS}`}
+              Day {dayNumber}{back && ` of ${DAYS}`}
             </p>
-            <p>{back ? `Balik kay Doc: ${back}` : "Balik kay Doc: nasa Plan"}</p>
+            <p>{back ? `Next visit: ${back}` : "Next visit: see Plan"}</p>
           </div>
           {back && (
             <div aria-hidden="true" className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-white">
@@ -227,7 +227,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
         </div>
         <div className="relative flex flex-col items-center pt-2 pb-1">
           <Go href={`/p/${patientKey}/pain`} className="btn-text">
-            May masakit ba?
+            Does anything hurt?
           </Go>
           <SampleMode on={sampleMode} className="-mt-2" />
         </div>
@@ -250,8 +250,8 @@ function Medicine({ text }: { text: string | null }) {
   if (text === null) {
     return (
       <>
-        <h2 className="mt-0.5 text-[24px] leading-[1.25]">Hi Mika, may sandali ka ba?</h2>
-        <p className="mt-1 mb-5">Oras na ng gamot mo. Nasa Plan ang detalye.</p>
+        <h2 className="mt-0.5 text-[24px] leading-[1.25]">Hi Mika, do you have a moment?</h2>
+        <p className="mt-1 mb-5">It’s time for your medicine. The details are in Plan.</p>
       </>
     );
   }
@@ -269,7 +269,7 @@ function Tile({ name, value, open }: { name: string; value: string | null | 0; o
   return (
     <button type="button" onClick={open} className="flex min-h-16 min-w-0 cursor-pointer touch-manipulation flex-col justify-center text-left leading-[1.35]">
       <span className="text-[15px] text-quiet">{name}</span>
-      <span className={`font-title text-[15px] font-bold ${value ? "" : "text-quiet"}`}>{value || "Hindi pa"}</span>
+      <span className={`font-title text-[15px] font-bold ${value ? "" : "text-quiet"}`}>{value || "Not yet"}</span>
     </button>
   );
 }

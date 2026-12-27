@@ -31,7 +31,7 @@ export function PatientApp({ patientKey, first }: { patientKey: string; first: P
       <Screen patientKey={patientKey} {...live} />
       {live.link === "lost" && (
         <p role="status" className="fixed inset-x-4 bottom-4 mx-auto max-w-[440px] rounded-[20px] bg-ink px-5 py-3 text-center text-white">
-          Nawala ang koneksiyon. Sinusubukan ko ulit.
+          The connection dropped. Trying again.
         </p>
       )}
     </>
@@ -45,16 +45,16 @@ function Screen({ patientKey, view, act }: { patientKey: string } & Pick<ReturnT
   if (view.stage === "approved") {
     return (
       <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
-        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Ayos, Mika!</h1>
-        <p className="mt-2 text-[18px]">Inaprubahan na ni Dra. Cruz ang plano mo.</p>
+        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">All set, Mika!</h1>
+        <p className="mt-2 text-[18px]">Dra. Cruz approved your plan.</p>
       </PatientScreen>
     );
   }
   return (
     <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
-      <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Salamat, nasulat ko na.</h1>
+      <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Thanks, I wrote it down.</h1>
       <p className="mt-2 mb-4 text-[18px]" role="status">
-        Tinitingnan na ni Doc ang plano mo. Dito ka lang muna, Mika.
+        Doc is checking your plan now. Please stay here, Mika.
       </p>
       {view.offerHelp && <QuietHelp about={view.offerHelp} />}
     </PatientScreen>

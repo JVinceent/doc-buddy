@@ -27,10 +27,10 @@ type Talk = {
   canSave?: string;
 };
 
-const HELLO: Talk = { you: "", says: "Hi Mika. Ano ang gusto mong itanong tungkol sa plano mo?", feeling: "welcome" };
-const HELPING = "Salamat at sinabi mo. Hindi ka mag-isa. Nasa Tulong ang mga puwede mong tawagan ngayon.";
-const HELPING_BODY = "Salamat at sinabi mo. Huwag nang hintayin si Doc. Tumawag sa 911 o pumunta sa pinakamalapit na ER.";
-const LATER = "Hindi ako makasagot ngayon. Pakisubukan ulit, o tingnan mo muna ang Plan.";
+const HELLO: Talk = { you: "", says: "Hi Mika. What do you want to ask about your plan?", feeling: "welcome" };
+const HELPING = "Thank you for telling me. You are not alone. Help has people you can call now.";
+const HELPING_BODY = "Thank you for telling me. Don’t wait for Doc. Call 911 or go to the nearest ER.";
+const LATER = "I can’t answer right now. Please try again, or check Plan first.";
 
 const CHIP = "btn-soft min-h-[50px] w-full rounded-[25px]";
 const ROUND =
@@ -115,7 +115,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
           <div>
             <h1 className="text-[20px] leading-tight">Doc Buddy</h1>
             <div className="flex flex-wrap gap-x-3 text-[14px] leading-snug">
-              <p>AI ako, hindi doktor.</p>
+              <p>I’m an AI, not a doctor.</p>
               <SampleMode on={sampleMode} />
             </div>
           </div>
@@ -129,7 +129,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
             {talk.source && (
               <blockquote className="relative mt-3 max-h-[240px] overflow-y-auto rounded-[20px] bg-pale px-4 py-3 wrap-anywhere">
                 <p className="text-[18px] leading-[1.42]">{talk.source.text}</p>
-                <footer className="mt-1.5 text-[15px] leading-snug text-quiet">{talk.sample && "Sample result. "}Mula sa plano mo. {talk.source.label}</footer>
+                <footer className="mt-1.5 text-[15px] leading-snug text-quiet">{talk.sample && "Sample result. "}From your plan. {talk.source.label}</footer>
               </blockquote>
             )}
           </div>
@@ -138,21 +138,21 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
           </div>
         </div>
 
-        <section aria-label="Ikaw" className="relative rounded-t-[32px] bg-white">
+        <section aria-label="You" className="relative rounded-t-[32px] bg-white">
           <div className="mx-auto flex w-full max-w-[480px] flex-col gap-2 px-6 pt-7 pb-4 short:pb-2">
             {talk.you && <p className="bubble -mt-14 mb-1 max-h-[96px]! max-w-[85%]!">{talk.you}</p>}
             {talk.saved && (
               <Go href={`/p/${patientKey}/share`} className={CHIP}>
-                Tingnan at ibahagi kay Doc
+                Review and share with Doc
               </Go>
             )}
             {talk.canSave ? (
               <>
                 <button type="button" className="btn-main" disabled={busy} onClick={() => send("save", talk.canSave!)}>
-                  Oo, i-save para kay Doc
+                  Yes, save it for Doc
                 </button>
-                <button type="button" className="btn-text" onClick={() => setTalk({ you: "", says: "Okay. Nandito lang ako.", feeling: "welcome" })}>
-                  Huwag na muna
+                <button type="button" className="btn-text" onClick={() => setTalk({ you: "", says: "Okay. I’m right here.", feeling: "welcome" })}>
+                  Not now
                 </button>
               </>
             ) : (
@@ -164,7 +164,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
                 ))}
                 {talking && (
                   <Go href={`/p/${patientKey}/pain`} className={CHIP}>
-                    May nararamdaman ako
+                    Something hurts
                   </Go>
                 )}
               </>
@@ -177,7 +177,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
               }}
             >
               <label htmlFor="message" className="sr-only">
-                Tanong kay Doc Buddy
+                Question for Doc Buddy
               </label>
               <textarea
                 id="message"
@@ -191,13 +191,13 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
                   event.preventDefault();
                   void send("ask", text);
                 }}
-                placeholder={voice.step === "writing" ? "Isinusulat ko na…" : canRecord ? "O sabihin mo rito…" : "O isulat mo rito…"}
+                placeholder={voice.step === "writing" ? "Writing it down…" : canRecord ? "Or say it here…" : "Or type it here…"}
                 className="field field-sizing-content block max-h-[120px] min-h-14 rounded-[28px]! py-[15px]! pr-16! pl-[22px]!"
               />
               {speaking ? (
                 <button
                   type="button"
-                  aria-label={voice.step === "recording" ? "Tapos na ako" : "Magsalita"}
+                  aria-label={voice.step === "recording" ? "I’m done" : "Speak"}
                   disabled={voice.step === "writing" || busy}
                   onClick={voice.step === "recording" ? voice.stop : voice.start}
                   className={ROUND}
@@ -205,14 +205,14 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
                   {voice.step === "recording" ? <span className="animate-pulse font-title font-bold">{voice.left}</span> : <Icon name="mic" size={22} />}
                 </button>
               ) : (
-                <button type="submit" aria-label="Ipadala" disabled={!text.trim() || busy} className={ROUND}>
+                <button type="submit" aria-label="Send" disabled={!text.trim() || busy} className={ROUND}>
                   <Icon name="send" />
                 </button>
               )}
             </form>
             {(voice.note || voice.step !== "ready") && (
               <p role="status" className="text-center text-[14px] leading-snug text-quiet">
-                {voice.note ?? "Isang AI ang magsusulat. Hindi sine-save ang boses."}
+                {voice.note ?? "An AI writes it down. Your voice is not saved."}
               </p>
             )}
           </div>
