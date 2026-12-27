@@ -18,7 +18,7 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
 
   return (
     <>
-      {view.stage === "agree" && <DoctorAgree view={view} agree={() => act("agree")} />}
+      {view.stage === "agree" && <DoctorAgree view={view} doctorKey={doctorKey} agree={() => act("agree")} />}
       {view.stage === "call" && view.call && <DoctorCall view={view} call={view.call} act={act} />}
       {view.stage === "explain" && <DoctorExplain view={view} act={act} />}
       {view.stage === "review" && <DoctorReview view={view} draft={view.draft} act={act} />}
@@ -61,7 +61,7 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
   );
 }
 
-function DoctorAgree({ view, agree }: { view: DoctorView; agree: () => void }) {
+function DoctorAgree({ view, doctorKey, agree }: { view: DoctorView; doctorKey: string; agree: () => void }) {
   if (view.patientAgreed === false) {
     return (
       <DoctorScreen title="Mika would rather go without Doc Buddy today.">
@@ -90,6 +90,11 @@ function DoctorAgree({ view, agree }: { view: DoctorView; agree: () => void }) {
           </button>
         )}
       </div>
+      {view.shared && (
+        <Link href={`/d/${doctorKey}/summary`} className="btn-text mt-4">
+          See Mika’s last 14 days
+        </Link>
+      )}
     </DoctorScreen>
   );
 }

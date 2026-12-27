@@ -101,6 +101,8 @@ export type Shared = {
   questions: string[] | null;
   /** Goes with the moods. */
   sleeps?: { day: string; hours: number }[] | null;
+  /** The demo's made-up two weeks, before Mika shares notes of her own. */
+  story?: boolean;
 };
 /** `moods` covers her sleep too. */
 export type ShareChoice = Record<"doses" | "moods" | "pains" | "questions", boolean>;

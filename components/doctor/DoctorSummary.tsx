@@ -19,17 +19,17 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
   const { view, link } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
   const [pointed, setPointed] = useState<string | null>(null);
   if (link === "gone") return <DoctorGone />;
-  const { shared, saved, approved } = view;
+  const { shared, saved } = view;
   const urgent = shared?.pains?.filter((pain) => pain.urgent) ?? [];
   const others = shared?.pains?.filter((pain) => !pain.urgent) ?? [];
-  const days = shared && approved && (shared.doses || shared.moods || shared.sleeps) ? fortnight(shared, approved.at) : [];
+  const days = shared && (shared.doses || shared.moods || shared.sleeps) ? fortnight(shared) : [];
   const asks = worthAsking(days, shared, saved);
 
   return (
     <DoctorScreen
       title={shared ? headline(days, shared) : "Mika has not shared any notes yet."}
-      about={shared ? `Mika, 20. Shared ${when.format(shared.at)}` : undefined}
-      lead={days.length ? (pointed ?? "The 14 days before the next visit, with sample days filled in") : undefined}
+      about={shared ? `Mika, 20. ${shared.story ? "Today at 4:00 PM" : `Shared ${when.format(shared.at)}`}` : undefined}
+      lead={days.length ? (pointed ?? "The 14 days since the last visit") : undefined}
       sampleMode={view.sampleMode}
     >
       {urgent.length > 0 && <Pains title="Urgent" note="Help now opened for Mika when she noted this: 911 and the nearest ER first." pains={urgent} />}
@@ -41,7 +41,7 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
           <Face className="size-[72px]" />
           <div className="flex-[1_1_300px]">
             <h2 className="text-[21px] leading-[1.3]">Worth asking Mika</h2>
-            <ul className="mt-2.5 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-2.5 grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-x-8 gap-y-3">
               {asks.map((text, i) => (
                 <li key={i} className="wrap-anywhere">
                   {text}
@@ -53,11 +53,10 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
       )}
 
       <p className="mt-8 text-[15px] text-quiet">
-        {days.length > 0 && "The sample days are made up. The rest is from "}
-        {days.length === 0 && "From "}Mika’s own answers, shared with permission. This is not a diagnosis.
+        From Mika’s own answers, shared with permission. This is not a diagnosis.
       </p>
       <Link href={`/d/${doctorKey}`} className="btn-text mt-2 -ml-2">
-        Back to the plan
+        Back
       </Link>
     </DoctorScreen>
   );

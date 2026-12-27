@@ -1,5 +1,5 @@
 import { addDays, manilaDay } from "./day";
-import type { Approved, Line, Part } from "./types";
+import type { Approved, Line, Part, Shared } from "./types";
 
 /**
  * A made-up consult. Mika and Dra. Cruz are not real people.
@@ -65,6 +65,17 @@ export function earlierPlan(now: number): Approved {
     story: { medicine: "Sertraline 50 mg, 1 tablet, after breakfast" },
   };
 }
+
+/** What the doctor's summary shows before Mika shares notes of her own: Dec 10 to 23, from fortnight.ts. Her switches and "Erase my notes" work on it too. */
+export const EARLIER_NOTES: Shared = {
+  at: Date.parse("2026-12-23T08:12:00+08:00"),
+  doses: [],
+  moods: [],
+  sleeps: [],
+  pains: [],
+  questions: [],
+  story: true,
+};
 
 const FIRST_TRY = "Hanggang maging okay ako. Tapos ititigil ko na.";
 const SECOND_TRY = "Itutuloy ko kahit okay na ako. Itatanong ko muna sa inyo bago itigil.";

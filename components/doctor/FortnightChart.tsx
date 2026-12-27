@@ -1,5 +1,5 @@
 import type { Shared } from "@/lib/types";
-import { type OneDay, dayInWords, sampleNote } from "./fortnight";
+import { type OneDay, dayInWords } from "./fortnight";
 
 const ROW = "grid grid-cols-[116px_minmax(0,1fr)] items-center gap-x-3";
 const COLUMNS = "grid grid-cols-[repeat(14,minmax(0,1fr))]";
@@ -32,7 +32,7 @@ export function FortnightChart({ days, shared, look }: { days: OneDay[]; shared:
                 onFocus={() => look(words)}
                 onBlur={() => look(null)}
                 onClick={() => look(words)}
-                className={`rounded-[12px] ${one.sample ? "hover:bg-page" : "bg-pale"}`}
+                className="rounded-[12px] hover:bg-page"
               />
             );
           })}
@@ -101,8 +101,8 @@ export function FortnightChart({ days, shared, look }: { days: OneDay[]; shared:
           <div className={`${ROW} mt-4 text-[14px] text-quiet`}>
             <span>{from === to ? month(days[0].day, "long") : `${from} to ${to}`}</span>
             <div aria-hidden="true" className={COLUMNS}>
-              {days.map(({ day, sample }) => (
-                <span key={day} className={`text-center ${sample ? "" : "font-bold text-ink"}`}>
+              {days.map(({ day }) => (
+                <span key={day} className="text-center">
                   {Number(day.slice(-2))}
                 </span>
               ))}
@@ -110,7 +110,6 @@ export function FortnightChart({ days, shared, look }: { days: OneDay[]; shared:
           </div>
         </div>
       </div>
-      <p className="sticky left-0 mt-4 w-fit text-[14px] font-semibold">{sampleNote(days)}</p>
     </section>
   );
 }

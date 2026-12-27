@@ -46,7 +46,7 @@ Mika's screens have a light and a dark mode. By default they turn dark from 6 PM
 - The consult is a set of captions from one sample. Doc Buddy does not listen to a real call.
 - Log in and sign-up are samples with no real accounts behind them. Log in only knows Mika and Dra. Cruz. It checks the email and password in the browser, and never sends or saves what is typed.
 - The demo starts with a made-up plan and medicine, as if Dra. Cruz had approved it at an earlier visit. A consult replaces it only after she approves the new plan.
-- The doctor's 14-day chart has only the days since the plan was approved from the patient. The earlier days are made up, and the chart says so. The heading above it also uses those days.
+- The doctor's 14-day summary opens on a made-up story from Dec 10 to 23, and the page itself does not say so. Once Mika shares notes of her own, the 14 days end on that day. Any day she wrote about shows her notes, and the other days, part of the heading and some of the questions still come from the story.
 - With no AI key, the app runs in sample mode and says so on the screen.
 
 ## Built with

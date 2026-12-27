@@ -59,7 +59,7 @@ export const careCan = {
     if (!approvedPlan(c)) throw new NotNow();
     c.sharing = { at: now, pick };
     if (!c.shared) return;
-    const { at, doses, moods, sleeps, pains, questions } = c.shared;
+    const { at, doses, moods, sleeps, pains, questions, story } = c.shared;
     c.shared = orNothing({
       at,
       doses: pick.doses ? doses : null,
@@ -67,6 +67,7 @@ export const careCan = {
       pains: pick.pains ? pains : null,
       questions: pick.questions ? questions : null,
       sleeps: pick.moods ? (sleeps ?? null) : null,
+      story,
     });
   },
   /** Everything she noted down herself, here and on the doctor's page. The plan stays. */
@@ -91,7 +92,7 @@ export function sharingNow(c: Consult): ShareChoice {
 export const remindersOf = (c: Consult): Reminders => c.reminders ?? { dose: true, mood: true, hide: false };
 
 /** Everything Mika could share. The page shows her this, and sharing copies the parts she picks. */
-export function shareable(c: Consult, now = Date.now()): { [K in keyof Shared]-?: NonNullable<Shared[K]> } {
+export function shareable(c: Consult, now = Date.now()): { [K in keyof Omit<Shared, "story">]-?: NonNullable<Shared[K]> } {
   return {
     at: now,
     doses: c.days.flatMap(({ day, dose }) => (dose ? [{ day, taken: dose.value === "taken" }] : [])),
