@@ -2,20 +2,21 @@
 
 import { useParams } from "next/navigation";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
+import type { Danger } from "@/lib/safety";
 import { Icon } from "../icons";
 import { HelpNow } from "./HelpNow";
 
-const OpenHelp = createContext<() => void>(() => {});
+const OpenHelp = createContext<(about?: Danger) => void>(() => {});
 
 /** Opens Help now over the current screen. It is already loaded, so it works with no connection. */
 export const useHelp = () => useContext(OpenHelp);
 
 export function HelpProvider({ children }: { children: React.ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<Danger | null>(null);
 
-  const show = useCallback(() => {
-    setOpen(true);
+  const show = useCallback((about: Danger = "self") => {
+    setOpen(about);
     if (!box.current?.open) box.current?.showModal();
   }, []);
   const hide = () => box.current?.close();
@@ -26,11 +27,12 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
       <dialog
         ref={box}
         aria-label="Tulong ngayon"
-        onClose={() => setOpen(false)}
+        onClose={() => setOpen(null)}
         className="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-pale text-ink"
       >
         {open && (
           <HelpNow
+            body={open === "body"}
             close={
               <button type="button" onClick={hide} aria-label="Isara" className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-white text-press-dark">
                 <Icon name="close" size={22} />
@@ -68,10 +70,10 @@ export function HelpButton() {
 }
 
 /** The quiet offer, shown when her words may mean she needs help now. */
-export function QuietHelp() {
+export function QuietHelp({ about = "self" }: { about?: Danger }) {
   const show = useHelp();
   return (
-    <button type="button" onClick={show} className="btn-soft w-full">
+    <button type="button" onClick={() => show(about)} className="btn-soft w-full">
       Kailangan mo ba ng tulong ngayon?
     </button>
   );

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SINCE, needsHelpNow } from "@/lib/pain";
+import { SIGNS, SINCE, needsHelpNow } from "@/lib/pain";
 import type { Pain } from "@/lib/types";
 import { BodyFigure, SPOTS } from "../BodyFigure";
 import { DemoLabel } from "../DemoLabel";
 import { HelpButton, useHelp } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
-import { AREA_NAMES, SINCE_NAMES } from "./painNames";
+import { AREA_NAMES, SIGN_NAMES, SINCE_NAMES } from "./painNames";
 import { PatientGone } from "./PatientGone";
 
 type Area = Pain["area"];
@@ -23,8 +23,8 @@ const LABELS: [Area, string][] = [
   ["belly", "right-2 top-[284px]"],
   ["leg", "right-2 top-[344px]"],
 ];
-const SIGNS = ["Hirap akong huminga", "Hinimatay ako o parang hihimatayin", "Namamanhid o nanghihina ang kalahati ng katawan ko"];
 
+type Report = Omit<Pain, "at" | "urgent">;
 type Step = "where" | "level" | "since" | "signs" | "saved" | "urgent";
 const BACK: Partial<Record<Step, Step>> = { level: "where", since: "level", signs: "since", urgent: "where" };
 
@@ -35,23 +35,52 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
   const [step, setStep] = useState<Step>("where");
   const [area, setArea] = useState<Area>("whole");
   const [level, setLevel] = useState(3);
-  const [since, setSince] = useState<Pain["since"]>("now");
+  const [since, setSince] = useState<NonNullable<Pain["since"]>>("now");
   const [busy, setBusy] = useState(false);
   const [lost, setLost] = useState(false);
+  /** The urgent note, and whether the server has it. */
+  const [note, setNote] = useState<{ pain: Report; state: "saving" | "saved" | "lost" } | null>(null);
   const [gone, setGone] = useState(false);
   const home = `/p/${patientKey}/today`;
 
-  function urgent() {
+  const send = (pain: Report) =>
+    fetch(`/api/p/${patientKey}/pain`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(pain),
+      // Still sent if she leaves the page to call.
+      keepalive: true,
+    });
+
+  /** Help now opens first and waits for nothing. Saving the note comes after. */
+  function urgent(pain: Report) {
     setStep("urgent");
-    openHelp();
+    openHelp("body");
+    void keep(pain);
+  }
+
+  async function keep(pain: Report) {
+    setNote({ pain, state: "saving" });
+    const saved = await send(pain).then(
+      (answer) => answer.ok,
+      () => false,
+    );
+    setNote({ pain, state: saved ? "saved" : "lost" });
   }
 
   function choose(picked: Area) {
     setArea(picked);
     setLost(false);
     // The same rules run on the server. Running them here too means Help now needs no connection.
-    if (needsHelpNow({ area: picked })) urgent();
+    const start: Report = { area: picked, level: null, since: null, sign: null };
+    if (needsHelpNow(start)) urgent(start);
     else setStep("level");
+  }
+
+  function next() {
+    const soFar: Report = { area, level, since: null, sign: null };
+    if (needsHelpNow(soFar)) urgent(soFar);
+    else setStep("since");
   }
 
   /** A tap on the drawing picks the nearest place. */
@@ -64,20 +93,16 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
     if (Math.abs(x) < 125) choose(front.reduce((best, spot) => (far(spot) < far(best) ? spot : best)).area);
   }
 
-  async function save(signs: boolean) {
-    if (needsHelpNow({ area, level, signs })) return urgent();
+  async function save(sign: Report["sign"]) {
+    const pain: Report = { area, level, since, sign };
+    if (needsHelpNow(pain)) return urgent(pain);
     setBusy(true);
     setLost(false);
     try {
-      const answer = await fetch(`/api/p/${patientKey}/pain`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ area, level, since, signs }),
-      });
+      const answer = await send(pain);
       if (answer.status === 404) return setGone(true);
       if (answer.status === 403) return router.replace(`/p/${patientKey}`);
       if (!answer.ok) throw new Error();
-      if (((await answer.json()) as { kind: string }).kind === "help") return urgent();
       setStep("saved");
     } catch {
       setLost(true);
@@ -147,7 +172,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                   <span>Hindi masakit</span>
                   <span>Sobrang sakit</span>
                 </div>
-                <button type="button" className="btn-main mt-auto" onClick={() => (needsHelpNow({ area, level }) ? urgent() : setStep("since"))}>
+                <button type="button" className="btn-main mt-auto" onClick={next}>
                   Sunod
                 </button>
               </>
@@ -177,8 +202,8 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                 <h1 className="text-[24px] leading-[1.24]">May ganito ka rin ba ngayon?</h1>
                 <div className="mt-4 flex flex-col gap-2">
                   {SIGNS.map((sign) => (
-                    <button key={sign} type="button" className="btn-soft w-full" onClick={() => void save(true)}>
-                      {sign}
+                    <button key={sign} type="button" className="btn-soft w-full" onClick={() => void save(sign)}>
+                      {SIGN_NAMES[sign]}
                     </button>
                   ))}
                 </div>
@@ -187,7 +212,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                     Hindi ko pa naisulat. Pakisubukan ulit.
                   </p>
                 )}
-                <button type="button" className="btn-main mt-4" disabled={busy} onClick={() => void save(false)}>
+                <button type="button" className="btn-main mt-4" disabled={busy} onClick={() => void save(null)}>
                   Wala, isulat para kay Doc
                 </button>
               </>
@@ -198,9 +223,25 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                 <p className="mt-2.5 mb-5 text-[18px]">
                   {area === "chest" ? "Kapag dibdib ang masakit, huwag nang hintayin si Doc." : "Sa ganitong pakiramdam, huwag nang hintayin si Doc."}
                 </p>
-                <button type="button" className="btn-main mt-auto gap-2.5 bg-danger hover:bg-danger" onClick={openHelp}>
+                <button type="button" className="btn-main mt-auto gap-2.5 bg-danger hover:bg-danger" onClick={() => openHelp("body")}>
                   <Icon name="phone" size={22} /> Humingi ng tulong
                 </button>
+                {note?.state === "saved" && (
+                  <>
+                    <p className="mt-4">Naisulat ko na ito para kay Doc. Makikita niya lang ito kapag ibinahagi mo. Huwag mong hintayin ang sagot niya.</p>
+                    <Link href={`/p/${patientKey}/share`} className="btn-text mt-1">
+                      Ibahagi kay Doc
+                    </Link>
+                  </>
+                )}
+                {note?.state === "lost" && (
+                  <>
+                    <p className="mt-4">Hindi ko ito naisulat para kay Doc. Unahin mo ang tulong ngayon.</p>
+                    <button type="button" className="btn-text mt-1" onClick={() => void keep(note.pain)}>
+                      Subukang isulat ulit
+                    </button>
+                  </>
+                )}
               </>
             )}
             {step === "saved" && (

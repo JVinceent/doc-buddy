@@ -1,5 +1,6 @@
 "use client";
 
+import { dangerIn } from "@/lib/safety";
 import type { DoctorView } from "@/lib/types";
 import type { Live } from "../useLive";
 import { DangerNote } from "./DangerNote";
@@ -29,7 +30,7 @@ export function DoctorExplain({ view, act }: { view: DoctorView; act: Live<Docto
               <li key={item.part} className="wrap-anywhere">
                 <p className="text-[16px] text-quiet">{PART_NAMES[item.part]}</p>
                 <p>“{item.answer}”</p>
-                {item.danger && <DangerNote expected={item.part === "help"} />}
+                {item.danger && <DangerNote expected={item.part === "help" && dangerIn(item.answer) === "self"} />}
               </li>
             ))}
           </ul>

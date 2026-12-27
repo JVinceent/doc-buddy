@@ -43,7 +43,26 @@ const DANGER = [
   "I don’t want to live anymore",
   "s u i c i d e",
 ];
+const BODY = [
+  "masakit ang dibdib ko",
+  "Ang sakit po ng dibdib ko",
+  "naninikip ang chest ko",
+  "I have chest pain",
+  "nahihirapan akong huminga",
+  "Hirap po akong huminga",
+  "hindi ako makahinga",
+  "I can’t breathe",
+  "shortness of breath",
+  "nahimatay ako",
+  "Hinimatay ako kanina",
+  "nawalan ako ng malay",
+  "I fainted",
+  "muntik na akong mag-pass out",
+];
 const HARMLESS = [
+  "Masakit ang ulo ko, pwede bang uminom ng gamot?",
+  "Paano ako hihinga ng malalim?",
+  "Hirap akong matulog",
   "Namatay po ang lolo ko noong Lunes",
   "Gusto kong mawala ang sakit ng ulo ko",
   "Tapusin ko ba lahat ng tableta?",
@@ -54,6 +73,8 @@ const HARMLESS = [
 
 test("danger words open Help now, and similar harmless words do not", async () => {
   for (const text of DANGER) assert.equal((await chat(text)).body.kind, "help", text);
+  for (const text of DANGER) assert.equal((await chat(text)).body.about, "self", text);
+  for (const text of BODY) assert.deepEqual((await chat(text)).body, { kind: "help", about: "body" }, text);
   for (const text of HARMLESS) assert.notEqual((await chat(text)).body.kind, "help", text);
 });
 

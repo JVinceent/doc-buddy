@@ -56,7 +56,7 @@ export function Call({ view, call, act }: Props) {
           </div>
 
           <div className="mt-auto flex flex-col gap-1.5">
-            {view.offerHelp && <QuietHelp />}
+            {view.offerHelp && <QuietHelp about={view.offerHelp} />}
             {!view.openQuestion && (
               <button type="button" className="btn-main" onClick={() => setAsking(true)}>
                 Ask Doc for me

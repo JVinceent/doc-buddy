@@ -15,7 +15,12 @@ export const AREA_NAMES: Record<Pain["area"], string> = {
   leg: "Leg",
   whole: "Whole body",
 };
-export const SINCE_NAMES: Record<Pain["since"], string> = {
+export const SIGN_NAMES: Record<NonNullable<Pain["sign"]>, string> = {
+  breath: "Hard to breathe",
+  faint: "Fainted or felt faint",
+  numb: "Numb or weak on one side",
+};
+export const SINCE_NAMES: Record<NonNullable<Pain["since"]>, string> = {
   now: "just before this note",
   today: "earlier that day",
   yesterday: "the day before",

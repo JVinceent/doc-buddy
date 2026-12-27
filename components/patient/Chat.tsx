@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
-import { hasDangerWords } from "@/lib/safety";
+import { type Danger, dangerIn } from "@/lib/safety";
 import type { ChatReply } from "@/lib/types";
 import { DemoLabel } from "../DemoLabel";
 import { HelpButton, useHelp } from "../help/HelpProvider";
@@ -29,6 +29,7 @@ type Talk = {
 
 const HELLO: Talk = { you: "", says: "Hi Mia. Ano ang gusto mong itanong tungkol sa plano mo?", feeling: "welcome" };
 const HELPING = "Salamat at sinabi mo. Hindi ka mag-isa. Nasa Tulong ang mga puwede mong tawagan ngayon.";
+const HELPING_BODY = "Salamat at sinabi mo. Huwag nang hintayin si Doc. Tumawag sa 911 o pumunta sa pinakamalapit na ER.";
 const LATER = "Hindi ako makasagot ngayon. Pakisubukan ulit, o tingnan mo muna ang Plano.";
 
 export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; ideas: string[]; sampleMode: boolean }) {
@@ -40,17 +41,18 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
   const [busy, setBusy] = useState(false);
   const [gone, setGone] = useState(false);
 
-  function help(you: string) {
-    setTalk({ you, says: HELPING, feeling: "listen" });
+  function help(you: string, about: Danger) {
+    setTalk({ you, says: about === "body" ? HELPING_BODY : HELPING, feeling: "listen" });
     setText("");
-    openHelp();
+    openHelp(about);
   }
 
   async function send(action: "ask" | "save", raw: string) {
     const words = raw.trim();
     if (!words || busy) return;
     // The same rules run on the server. Running them here too means Help now needs no connection.
-    if (hasDangerWords(words)) return help(words);
+    const about = dangerIn(words);
+    if (about) return help(words, about);
 
     setBusy(true);
     try {
@@ -63,7 +65,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
       if (answer.status === 403) return router.replace(`/p/${patientKey}`);
       if (!answer.ok) throw new Error();
       const reply = (await answer.json()) as ChatReply;
-      if (reply.kind === "help") return help(words);
+      if (reply.kind === "help") return help(words, reply.about);
 
       setTalk({
         you: action === "ask" ? words : "",
@@ -177,7 +179,8 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
               <VoiceButton
                 heard={(said) => {
                   // Danger words open Help now without waiting for her to press send.
-                  if (hasDangerWords(said)) help(said);
+                  const about = dangerIn(said);
+                  if (about) help(said, about);
                   else setText((before) => `${before.trim()} ${said}`.trim().slice(0, MAX_TEXT));
                 }}
               />

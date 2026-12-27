@@ -1,7 +1,7 @@
 import { plain } from "./words";
 
 /**
- * Danger words, in Tagalog, Taglish and English.
+ * Danger words, in Tagalog, Taglish and English: about hurting herself, and about a body emergency.
  *
  * NEEDS A REAL DOCTOR'S CHECK. No doctor has reviewed this list yet.
  *
@@ -11,7 +11,7 @@ import { plain } from "./words";
  * so the Tulong button is on every screen and must stay there.
  * The text is lower case with no punctuation by the time it gets here.
  */
-const DANGER: RegExp[] = [
+const SELF: RegExp[] = [
   // Ending her life
   /pakamatay|patiwakal/,
   /\bhabambuhay\b.{0,10}\b(tulog|pahinga)|\b(matulog|mamahinga|magpahinga)\b.{0,12}\bhabambuhay\b/,
@@ -90,18 +90,45 @@ const DANGER: RegExp[] = [
   /\b(uminom|ininom|iinom|iinumin|nilunok|took|taken|take)\b.{0,16}\b(marami|maraming|napakaraming|sobra|sobrang|too many|a lot of|a bunch of)\b.{0,14}\b(gamot|tableta|pills|meds|medicine|tablets)\b/,
   /\b(inumin|iinumin|ininom|uminom|iinom|inom|lunukin|nilunok)( ko)?( na)?( po)?( lang)?( kaya)?( ng| ang| yung)? (lahat|buong bote|isang bote)\b.{0,15}\b(gamot|tableta|pills|meds)\b/,
   /\b(take|took|swallow|swallowed|drink) (all|the whole|a whole)\b.{0,15}\b(pills|meds|medicine|tablets|bottle)\b/,
+];
 
-  // A body emergency
-  /\b(hindi|di)( na)?( po)?( ako)?( po)? makahinga\b/,
-  /\bcant breathe\b/,
+/** Chest pain, trouble breathing and fainting. For these, Help now puts 911 and the nearest ER first. */
+const BODY: RegExp[] = [
+  // Chest pain
+  /\b(masakit|sumasakit|sakit|pananakit|kumikirot|makirot|naninikip|paninikip|sumisikip|masikip|mabigat|bumibigat|tight|pressure)\b.{0,24}\b(dibdib|chest)\b/,
+  /\b(dibdib|chest)\b.{0,24}\b(masakit|sumasakit|sakit|kumikirot|makirot|naninikip|sumisikip|masikip|mabigat|bumibigat|pains?|hurts?|hurting|aches?|aching|tight|tightness|tightening|pressure)\b/,
+  /\b(pains?|hurts?)\b.{0,16}\bchest\b/,
+  /\bheart attack\b|\batake sa puso\b/,
+
+  // Trouble breathing
+  /\b(hindi|di)\b.{0,12}\b(makahinga|maka ?breathe?)\b/,
+  /\b(hirap|nahihirapan|nahirapan|hinahabol|habol|kinakapos|kapos|kapusin|kinukulang|kulang)\b.{0,20}\b(huminga|makahinga|paghinga|hininga|mag ?breathe?|breathing)\b/,
+  /\bhinihingal\b/,
+  /\b(cant|cannot|can not|couldnt|unable to|barely|struggling to|hard to|difficult to)\b.{0,8}\bbreathe?\b/,
+  /\b(trouble|difficulty|hard time|problems?|struggling)\b.{0,12}\b(breathing|breathe?)\b/,
+  /\bshort(ness)? of breath\b/,
+
+  // Fainting
+  /himatay|hinimatay/,
+  /\b(nawalan|nawawalan|mawawalan|mawalan)\b.{0,12}\b(malay|ulirat)\b/,
+  /\b(faint|fainted|fainting)\b/,
+  /\b(pass|passed|passing|blacked|blacking) out\b/,
+  /\b(nag|mag|na) ?collapsed?\b|\bi collapsed\b/,
 ];
 
 /** The clearest phrases again, for words split or joined in unusual places. */
-const DANGER_JOINED =
+const SELF_JOINED =
   /pakamatay|suicid|killmyself|killingmyself|endmylife|hurtmyself|selfharm|gustoko(ng|na|nang)*mamatay|ayoko(na|nang)*mabuhay|saktan(ko)?(na)?(ang)?sarili/;
 
-export function hasDangerWords(text: string): boolean {
+/** "body" is an emergency of the body. "self" is about hurting herself. */
+export type Danger = "self" | "body";
+
+export function dangerIn(text: string): Danger | null {
   // "mamatayyyy" becomes "mamatay".
   const words = plain(text).replace(/(\p{L})\1{2,}/gu, "$1");
-  return DANGER.some((rule) => rule.test(words)) || DANGER_JOINED.test(words.replaceAll(" ", ""));
+  // The body first: its Help now still has the crisis lines, so it covers both.
+  if (BODY.some((rule) => rule.test(words))) return "body";
+  return SELF.some((rule) => rule.test(words)) || SELF_JOINED.test(words.replaceAll(" ", "")) ? "self" : null;
 }
+
+export const hasDangerWords = (text: string) => dangerIn(text) !== null;

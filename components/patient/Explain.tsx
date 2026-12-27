@@ -78,7 +78,7 @@ export function Explain({ view, asking, act }: Props) {
       </div>
       {view.offerHelp && (
         <div className="mt-2">
-          <QuietHelp />
+          <QuietHelp about={view.offerHelp} />
         </div>
       )}
     </PatientScreen>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import { reviewTitle } from "@/lib/review";
+import { dangerIn } from "@/lib/safety";
 import { type Draft, PARTS, type DoctorView, type PlanText, type ReviewPart } from "@/lib/types";
 import { Tick } from "../icons";
 import type { Live } from "../useLive";
@@ -44,7 +45,7 @@ export function DoctorReview({ view, draft, act }: { view: DoctorView; draft: Dr
                   <strong>Clear:</strong> {PART_NAMES[item.part].toLowerCase()} {item.check.sample && <SampleTag />}
                 </p>
                 <p className="text-[16px] text-quiet">“{item.answer}”</p>
-                {item.danger && <DangerNote expected={item.part === "help"} />}
+                {item.danger && <DangerNote expected={item.part === "help" && dangerIn(item.answer) === "self"} />}
               </div>
             </li>
           ))}
@@ -89,7 +90,7 @@ function Compare({ item, main, act }: { item: ReviewPart; main: boolean; act: Ac
         <Said title="You said" text={item.said || "Doc Buddy could not find your exact words for this part."} />
         <Said title="Mia said back" text={`“${item.answer}”`} />
       </div>
-      {item.danger && <DangerNote expected={item.part === "help"} />}
+      {item.danger && <DangerNote expected={item.part === "help" && dangerIn(item.answer) === "self"} />}
 
       {!checking && <form
         className="mt-4"

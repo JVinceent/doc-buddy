@@ -1,7 +1,7 @@
 import "server-only";
 import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
 import { hasOpenQuestion, linesSaid, nextCaptionIn, skipToEnd, syncClock } from "./clock";
-import { hasDangerWords } from "./safety";
+import { type Danger, dangerIn, hasDangerWords } from "./safety";
 import { PLAN_SAID_AFTER, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
 import {
   type Approved,
@@ -262,6 +262,12 @@ export function approvedPlan(c: Consult): Approved | null {
   return c.stage === "approved" ? c.approved : null;
 }
 
+/** Which Help now to offer quietly. A body emergency comes first. */
+function helpFor(texts: string[]): Danger | null {
+  if (!texts.length) return null;
+  return texts.some((text) => dangerIn(text) === "body") ? "body" : "self";
+}
+
 /** Everything Mia's side may know. Build it field by field, and never pass the consult through. */
 export function patientView(c: Consult, now = Date.now()): PatientView {
   return {
@@ -275,7 +281,7 @@ export function patientView(c: Consult, now = Date.now()): PatientView {
     sampleQuestion: SAMPLE_QUESTION,
     openQuestion: c.questions.find((q) => q.status === "open")?.text ?? null,
     savedQuestion: justSettled(c, now, "saved")?.text ?? null,
-    offerHelp: c.questions.some((q) => q.danger) || c.answers.some((a) => a.danger),
+    offerHelp: helpFor([...c.questions, ...c.answers].filter((said) => said.danger).map((said) => said.text)),
     nextInMs: nextCaptionIn(c, now),
   };
 }

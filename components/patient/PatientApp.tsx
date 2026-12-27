@@ -53,7 +53,7 @@ function Screen({ view, act }: Pick<ReturnType<typeof useLive<PatientView>>, "vi
       <p className="mt-2 mb-4 text-[18px]" role="status">
         Tinitingnan na ni Doc ang plano mo. Dito ka lang muna, Mia.
       </p>
-      {view.offerHelp && <QuietHelp />}
+      {view.offerHelp && <QuietHelp about={view.offerHelp} />}
     </PatientScreen>
   );
 }
