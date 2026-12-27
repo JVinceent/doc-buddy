@@ -20,8 +20,8 @@ Some patients say "Opo" (yes) out of shyness when they have not understood, and 
 ## How it works
 
 1. **Agree.** The patient and the doctor both agree before Doc Buddy takes notes.
-2. **Ask Doc for me.** The patient types or says a question, and Doc Buddy passes on her exact words during the call.
-3. **Explain back.** Doc Buddy asks the patient about the medicine, when to get help and the next visit.
+2. **"I'm not sure about this."** During the call, Doc Buddy shows one instruction at a time as the doctor says it. One tap asks the doctor to explain that part again. The patient can also type or say her own question.
+3. **Explain back.** When the patient has said "Yes, Doc", Doc Buddy steps in by herself. She puts the note away and asks the patient about the medicine, when to get help and the next visit.
 4. **Doctor's review.** The doctor sees her own words beside the patient's, with a line she could say to clear it up. Doc Buddy can ask the patient again. The doctor then reads the plan, edits it if needed and approves it.
 5. **After the call.** The patient gets her plan, which her phone can read aloud, Chat, a daily check-in for medicine, mood and sleep, and a drawing to mark where it hurts.
 6. **Before the next visit.** She sees her notes and chooses what to share. The doctor gets one page with 14 days and what is worth asking. She can take it back or erase her notes.

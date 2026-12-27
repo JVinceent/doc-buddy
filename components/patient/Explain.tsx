@@ -38,7 +38,7 @@ export function Explain(props: Props) {
 }
 
 function OneQuestion({ view, asking, act }: Props) {
-  /** Beside the question: "Ask Doc for me", or a look back at what the call covered. */
+  /** Beside the question: "Ask Doc a question", or a look back at what the call covered. */
   const [aside, setAside] = useState<"ask" | "call" | null>(null);
   const [writing, setWriting] = useState<Writing | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -53,7 +53,7 @@ function OneQuestion({ view, asking, act }: Props) {
         <Covered />
         <div className="mt-auto flex flex-col gap-1.5 pt-5">
           <button type="button" className="btn-text" onClick={() => setAside("ask")}>
-            Ask Doc for me
+            Ask Doc a question
           </button>
           <button type="button" className="btn-main" onClick={() => setAside(null)}>
             Back to the question
@@ -68,7 +68,7 @@ function OneQuestion({ view, asking, act }: Props) {
   const full = busy || typed !== null || view.doctorSays.length > 0 || view.offerHelp !== null;
   const askDoc = (
     <button type="button" className="btn-text" onClick={() => setAside("ask")}>
-      Ask Doc for me
+      Ask Doc a question
     </button>
   );
 

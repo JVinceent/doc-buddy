@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { CallNote, CallView, PatientView } from "@/lib/types";
 import { HelpButton, QuietHelp } from "../help/HelpProvider";
 import type { Live } from "../useLive";
 import { AskDoc, AskedCard, SAVED_LINE } from "./AskDoc";
 import { PatientScreen } from "./PatientScreen";
+
+/** Time to read the last words before Doc Buddy steps in: a short "Yes, Doc", or an answer from the doctor. */
+const AFTER_YES = 3500;
+const AFTER_ANSWER = 8000;
 
 type Props = { view: PatientView; call: CallView; act: Live<PatientView>["act"] };
 
@@ -13,6 +17,16 @@ export function Call({ view, call, act }: Props) {
   const [asking, setAsking] = useState(false);
   const stopped = call.paused || view.openQuestion !== null;
   const writing = asking && !view.openQuestion;
+  const newest = call.notes.length - 1;
+
+  // A shy "Yes, Doc" is where Doc Buddy steps in by herself, so Mika never has to say she is ready. It tries again if the connection drops.
+  const stepIn = call.done && !stopped && !writing;
+  const wait = view.savedQuestion || call.caption?.who === "doctor" ? AFTER_ANSWER : AFTER_YES;
+  useEffect(() => {
+    if (!stepIn) return;
+    const timer = setInterval(() => void act("wrapUp"), wait);
+    return () => clearInterval(timer);
+  }, [stepIn, wait, act]);
 
   return (
     <PatientScreen
@@ -56,19 +70,21 @@ export function Call({ view, call, act }: Props) {
               )
             )}
           </div>
-          <CallNotes notes={call.notes} />
+          {newest >= 0 && !view.openQuestion && <NewestNote note={call.notes[newest]} number={newest} />}
 
           <div className="mt-auto flex flex-col gap-1.5 pt-5 short:pt-2">
             {view.offerHelp && <QuietHelp about={view.offerHelp} />}
             {!view.openQuestion && (
-              <button type="button" className="btn-text" onClick={() => setAsking(true)}>
-                Ask Doc for me
-              </button>
-            )}
-            {!stopped && (
-              <button type="button" className="btn-main" onClick={() => act("wrapUp")}>
-                We’re wrapping up
-              </button>
+              <>
+                {newest >= 0 && (
+                  <button type="button" className="btn-main" onClick={() => act("unsure", { note: newest })}>
+                    I’m not sure about this
+                  </button>
+                )}
+                <button type="button" className="btn-text" onClick={() => setAsking(true)}>
+                  Ask Doc a question
+                </button>
+              </>
             )}
           </div>
         </>
@@ -77,43 +93,24 @@ export function Call({ view, call, act }: Props) {
   );
 }
 
-/** What Doc Buddy writes down, one line at a time as Doc says it. Nothing shows before the first one. */
-function CallNotes({ notes }: { notes: readonly CallNote[] }) {
-  const list = useRef<HTMLUListElement>(null);
-  /** The ones already there when this opened do not move in again. */
-  const [before] = useState(notes.length);
-  const toNewest = () => {
-    // Some browsers hand back a Promise from scrollTo, and an effect must not return one.
-    list.current?.scrollTo({ top: list.current.scrollHeight });
-  };
-  useEffect(toNewest, [notes.length]);
-  const arrive = (i: number) => (i >= before ? "arrive" : "");
-
+/**
+ * Only the newest thing Doc Buddy wrote down, so Mika listens instead of reading. A list here would also give her the answers
+ * before Doc Buddy asks. She gets all of it once the doctor approves it.
+ */
+function NewestNote({ note, number }: { note: CallNote; number: number }) {
   return (
-    <section aria-label="Your notes so far">
-      {notes.length > 0 && (
-        <div className={`grid ${arrive(0)}`}>
-          <div className="min-h-0 overflow-hidden">
-            <div className="mt-4 border-t border-rest pt-4 pb-1 short:mt-2.5 short:pt-2.5">
-              <h2 className="text-[20px] leading-[26px]">Your notes so far</h2>
-              <p className="text-[15px] leading-[22px] text-quiet">Dra. Cruz will check these first.</p>
+    <section aria-label="Doc Buddy wrote this down" className="arrive -mx-3 grid">
+      <div className="min-h-0 overflow-hidden px-3">
+        <div className="mt-4 border-t border-rest pt-4 short:mt-2.5 short:pt-2.5">
+          <p className="text-[15px] leading-[22px] text-quiet">I wrote this down</p>
+          <div aria-live="polite">
+            <div key={number} className="light-up -mx-3 mt-0.5 min-h-[94px] px-3 py-1.5 wrap-anywhere">
+              <p className="font-title text-[23px] leading-[30px] font-bold tracking-[-0.01em]">{note.say}</p>
+              <p className="mt-0.5 text-[18px] leading-[26px]">{note.when}</p>
             </div>
           </div>
         </div>
-      )}
-      <ul ref={list} aria-live="polite" onAnimationEnd={toNewest} className="max-h-[max(124px,calc(100svh-560px))] overflow-y-auto">
-        {notes.map(({ say, when }, i) => (
-          <li key={i} className={`grid ${arrive(i)}`}>
-            <div className="min-h-0 overflow-hidden">
-              <div className="relative py-1.5 pl-[23px] wrap-anywhere">
-                <span aria-hidden="true" className="absolute top-[15px] left-px size-2 rounded-full bg-press" />
-                <p className="font-title text-[18px] leading-[25px] font-bold tracking-[-0.01em]">{say}</p>
-                <p className="text-[16px] leading-[23px]">{when}</p>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+      </div>
     </section>
   );
 }

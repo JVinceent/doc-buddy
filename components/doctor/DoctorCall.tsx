@@ -18,7 +18,7 @@ export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallVi
   return (
     <DoctorScreen
       sampleMode={view.sampleMode}
-      title={question ? "Mika has a question." : call.paused ? "Mika has paused Doc Buddy." : "Doc Buddy is taking notes."}
+      title={question ? (question.unsure ? "Mika isn’t sure about one part." : "Mika has a question.") : call.paused ? "Mika has paused Doc Buddy." : "Doc Buddy is taking notes."}
     >
       {question ? (
         <Reply key={question.id} question={question} act={act} />

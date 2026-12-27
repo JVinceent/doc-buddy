@@ -15,6 +15,7 @@ const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
   skip: (c, now) => patientCan.skip(c, now),
   wrapUp: (c, now) => patientCan.wrapUp(c, now),
   ask: (c, now, body) => patientCan.ask(c, now, textFrom(body)),
+  unsure: (c, now, body) => patientCan.unsure(c, now, Number(body.note)),
   answer: (c, _now, body) => patientCan.answer(c, textFrom(body, "id"), textFrom(body)),
 };
 

@@ -3,7 +3,7 @@ import type { CallNote, Consult } from "./types";
 
 const STARTS = SAMPLE_CALL.map((_, i) => SAMPLE_CALL.slice(0, i).reduce((sum, line) => sum + line.ms, 0));
 const TOTAL = SAMPLE_CALL.reduce((sum, line) => sum + line.ms, 0);
-const NOTES = SAMPLE_CALL.flatMap(({ notes = [] }, i) => notes.map(({ after, say, when }) => ({ at: STARTS[i] + after, note: { say, when } })));
+const NOTES = SAMPLE_CALL.flatMap(({ notes = [] }, i) => notes.map(({ after, say, when, again }) => ({ at: STARTS[i] + after, note: { say, when }, again })));
 /** Every time something new shows: a caption or a note. */
 const MOMENTS = [...STARTS, ...NOTES.map(({ at }) => at)].sort((a, b) => a - b);
 
@@ -26,6 +26,9 @@ export function notesTaken(c: Consult, now: number): CallNote[] {
   const at = elapsed(c, now);
   return NOTES.filter((one) => one.at <= at).map(({ note }) => note);
 }
+
+/** What the doctor could say when Mika isn't sure about a note. */
+export const sayAgain = (note: number): string | null => NOTES[note]?.again ?? null;
 
 /** Milliseconds until the next caption or note, or null when nothing is on its way. */
 export function nextChangeIn(c: Consult, now: number): number | null {

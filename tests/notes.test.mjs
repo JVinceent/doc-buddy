@@ -96,3 +96,26 @@ test("in the call, a note shows only once the doctor has said something for the 
     ["Take 1 tablet", "Keep taking it", "Do not stop taking it", "Get help right away", "Next video call"],
   );
 });
+
+test("one tap asks the doctor to explain a note again, and only a note she has seen", async () => {
+  const { patientKey, doctorKey } = (await send("/api/demo")).body;
+  const mia = (body) => send(`/api/p/${patientKey}`, body);
+  const doctor = (body) => send(`/api/d/${doctorKey}`, body);
+  await mia({ action: "agree" });
+  await doctor({ action: "agree" });
+  assert.equal((await mia({ action: "unsure", note: 0 })).status, 409);
+  await doctor({ action: "skip" });
+  for (const note of [5, -1, 0.5, "x", undefined]) assert.equal((await mia({ action: "unsure", note })).status, 409);
+
+  assert.equal((await mia({ action: "unsure", note: 3 })).body.offerHelp, null);
+  const { openQuestion } = await (await fetch(`${SITE}/api/d/${doctorKey}`)).json();
+  assert.equal(openQuestion.unsure, "Get help right away if you feel worse, or think about hurting yourself.");
+  assert.ok(openQuestion.sampleAnswer);
+  // Doc Buddy waits while the doctor explains.
+  assert.equal((await mia({ action: "wrapUp" })).status, 409);
+  await doctor({ action: "reply", id: openQuestion.id, text: "Tell someone right away." });
+  const next = (await mia({ action: "wrapUp" })).body;
+  assert.equal(next.stage, "explain");
+  assert.equal(next.call, null);
+  assert.match(next.asking.opening, /in your own words/);
+});

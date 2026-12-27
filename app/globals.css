@@ -161,12 +161,15 @@
   }
 }
 
-/* A new note opens its own space and lights up for a moment, so she sees what was added. */
+/* The first note opens its own space. */
 @utility arrive {
-  animation:
-    arrive 0.45s ease-out,
-    arrive-light 2.2s ease-out;
-  border-radius: 14px;
+  animation: arrive 0.45s ease-out;
+}
+
+/* Each new note lights up for a moment, so she sees that it changed. */
+@utility light-up {
+  border-radius: 18px;
+  animation: light-up 1.8s ease-out;
 }
 
 @keyframes arrive {
@@ -181,7 +184,7 @@
   }
 }
 
-@keyframes arrive-light {
+@keyframes light-up {
   from,
   40% {
     background: var(--color-pale);

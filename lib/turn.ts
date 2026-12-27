@@ -9,7 +9,8 @@ export function turnOf(view: DoctorView): Side | null {
       if (view.patientAgreed === false || view.doctorAgreed === view.patientAgreed) return null;
       return view.patientAgreed ? "doctor" : view.doctorAgreed ? "mia" : null;
     case "call":
-      return view.openQuestion || (view.canWrapUp && view.call?.done) ? "doctor" : null;
+      // Doc Buddy starts the questions by herself, so only Mika's question waits for the doctor.
+      return view.openQuestion ? "doctor" : null;
     case "explain":
       return view.openQuestion ? "doctor" : "mia";
     case "review":

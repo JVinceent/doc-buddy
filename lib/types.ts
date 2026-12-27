@@ -22,6 +22,8 @@ export type Question = {
   danger: boolean;
   /** Saved by Mika in Chat. The doctor sees it only once Mika shares it. */
   fromChat?: boolean;
+  /** She tapped "I'm not sure about this" under this note, counted from 0. */
+  note?: number;
   /** Where the consult was when this was settled, so the answer shows until things move on. */
   moment: string | null;
 };
@@ -195,7 +197,7 @@ export type CallView = {
   caption: Line | null;
   /** The parts of the plan Dra. Cruz has said so far. */
   heard: Part[];
-  /** What Doc Buddy has written down so far. Empty until something belongs in the plan. */
+  /** What Doc Buddy has written down so far. Mika sees only the newest one. Empty until something belongs in the plan. */
   notes: CallNote[];
   done: boolean;
   paused: boolean;
@@ -240,7 +242,8 @@ export type DoctorView = {
   patientAgreed: boolean | null;
   call: CallView | null;
   canWrapUp: boolean;
-  openQuestion: { id: string; text: string; danger: boolean; sampleAnswer: string | null } | null;
+  /** `unsure` is the line Mika tapped "I'm not sure about this" under. */
+  openQuestion: { id: string; text: string; danger: boolean; unsure: string | null; sampleAnswer: string | null } | null;
   answered: { text: string; answer: string; danger: boolean }[];
   saved: { text: string; danger: boolean }[];
   /** Mika's latest answer to each part, once she has given one. */

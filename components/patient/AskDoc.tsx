@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type Writing, WriteBox } from "./WriteBox";
 
-/** "Ask Doc for me": Doc Buddy passes on Mika's exact words. No AI rewrites them. */
+/** "Ask Doc a question": Doc Buddy passes on Mika's exact words. No AI rewrites them. */
 export function AskDoc({ sample, voice, send, close }: { sample: string; voice: boolean; send: (text: string) => Promise<boolean>; close: () => void }) {
   const [writing, setWriting] = useState<Writing>({ step: "write", text: "" });
   return (

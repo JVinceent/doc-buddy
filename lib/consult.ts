@@ -1,10 +1,11 @@
 import "server-only";
 import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
-import { hasOpenQuestion, linesSaid, nextChangeIn, notesTaken, skipToEnd, syncClock } from "./clock";
+import { hasOpenQuestion, linesSaid, nextChangeIn, notesTaken, sayAgain, skipToEnd, syncClock } from "./clock";
 import { type Danger, dangerIn, hasDangerWords } from "./safety";
 import { PLAN_SAID_AFTER, SAMPLE_AGAIN, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY, earlierPlan } from "./sample-consult";
 import {
   type Approved,
+  type CallNote,
   type CallView,
   type Check,
   type Consult,
@@ -75,6 +76,9 @@ export const ASKS: Record<Part, string> = {
   help: "When should you get help right away?",
   visit: "When will you talk to Doc again?",
 };
+
+/** A note as one sentence. */
+const inOneLine = ({ say, when }: CallNote) => `${say} ${when[0].toLowerCase()}${when.slice(1)}.`;
 
 /* ---------- What each side can do ---------- */
 
@@ -150,6 +154,21 @@ export const patientCan = {
       status: "open",
       answer: null,
       danger: hasDangerWords(text),
+      moment: null,
+    });
+    syncClock(c, now);
+  },
+  /** One tap under a note, for when she is too shy to say it. The words are the doctor's own, so no danger rule runs on them. */
+  unsure(c: Consult, now: number, number: number) {
+    const note = Number.isInteger(number) ? notesTaken(c, now)[number] : undefined;
+    allow(c.stage === "call" && !hasOpenQuestion(c) && note !== undefined);
+    c.questions.push({
+      id: String(c.questions.length + 1),
+      text: `Can you explain this again? ${inOneLine(note!)}`,
+      status: "open",
+      answer: null,
+      danger: false,
+      note: number,
       moment: null,
     });
     syncClock(c, now);
@@ -294,7 +313,7 @@ function askingView(c: Consult): PatientView["asking"] {
   const again = c.round > 1;
   const total = again ? 1 : PARTS.length;
   const number = total - c.asking.length + 1;
-  const opening = again ? "Let’s clear this up, so my notes are right." : number === 1 ? "Mika, before the call ends, please help me." : "Thanks, I wrote it down.";
+  const opening = again ? "Let’s clear this up, so my notes are right." : number === 1 ? "Mika, before the call ends, tell me in your own words." : "Thanks, I wrote it down.";
   return {
     id: askingId(c),
     opening,
@@ -359,7 +378,8 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
           id: open.id,
           text: open.text,
           danger: open.danger,
-          sampleAnswer: sameWords(open.text, SAMPLE_QUESTION) ? SAMPLE_REPLY : null,
+          unsure: open.note === undefined ? null : open.text.slice(open.text.indexOf("?") + 2),
+          sampleAnswer: open.note !== undefined ? sayAgain(open.note) : sameWords(open.text, SAMPLE_QUESTION) ? SAMPLE_REPLY : null,
         }
       : null,
     answered: c.questions
