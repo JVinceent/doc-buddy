@@ -1,0 +1,28 @@
+import { answerFromPlan } from "@/lib/ai";
+import { badRequest, handle, ok, textFrom, unknownKey, waiting } from "@/lib/api";
+import { approvedPlan, patientCan } from "@/lib/consult";
+import { hasDangerWords } from "@/lib/safety";
+import { changeConsult, findConsult } from "@/lib/store";
+import type { ChatReply } from "@/lib/types";
+
+/** Chat reads the approved copy only, and the danger rules read Mia's words before anything else does. */
+export async function POST(request: Request, { params }: RouteContext<"/api/p/[key]/chat">) {
+  const { key } = await params;
+  const consult = await findConsult("patient", key);
+  if (!consult) return unknownKey();
+  const approved = approvedPlan(consult);
+  if (!approved) return waiting();
+
+  return handle(request, async (body) => {
+    const text = textFrom(body);
+    const reply = (answer: ChatReply) => ok(answer);
+    if (hasDangerWords(text)) return reply({ kind: "help" });
+
+    if (body.action === "ask") return reply(answerFromPlan(approved, text));
+    if (body.action === "save") {
+      await changeConsult("patient", key, (c) => patientCan.save(c, text));
+      return reply({ kind: "saved", says: `Naka-save na. Makikita ni ${approved.by} ang tanong mo.` });
+    }
+    return badRequest();
+  });
+}

@@ -9,11 +9,13 @@ type Props = {
   feeling?: Feeling;
   /** The part of the drawing to show: "x y width height". */
   viewBox?: string;
+  /** A small picture that does not move. */
+  still?: boolean;
   className?: string;
 };
 
 /** Doc Buddy herself. The drawing code needs a browser, so it loads after the page does. */
-export function Mascot({ feeling = "welcome", viewBox = "330 150 1388 1340", className }: Props) {
+export function Mascot({ feeling = "welcome", viewBox = "330 150 1388 1340", still = false, className }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const buddy = useRef<DocBuddy | null>(null);
   const latest = useRef<Feeling>(feeling);
@@ -25,8 +27,9 @@ export function Mascot({ feeling = "welcome", viewBox = "330 150 1388 1340", cla
     import("./doc-buddy.js").then(({ DocBuddy }) => {
       // The page may have gone while the file was loading.
       if (left || !host.current) return;
-      const made = new DocBuddy(host.current, { emotion: latest.current, viewBox, background: null });
+      const made = new DocBuddy(host.current, { emotion: latest.current, viewBox, background: null, autoplay: false });
       buddy.current = made;
+      if (still) return;
       // She rests while she is off the screen.
       watch = new IntersectionObserver((entries) => {
         if (entries[entries.length - 1].isIntersecting) made.start();
@@ -41,7 +44,7 @@ export function Mascot({ feeling = "welcome", viewBox = "330 150 1388 1340", cla
       buddy.current?.destroy();
       buddy.current = null;
     };
-  }, [viewBox]);
+  }, [viewBox, still]);
 
   useEffect(() => {
     latest.current = feeling;

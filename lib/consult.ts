@@ -26,6 +26,8 @@ const allow = (ok: boolean) => {
 /** An answer stays on screen this long before the call goes on. */
 const ANSWER_HOLD = 5000;
 
+const MAX_QUESTIONS = 100;
+
 /** Changes whenever the consult moves on. */
 function moment(c: Consult, now: number): string {
   if (c.stage === "call") return `line:${linesSaid(c, now)}`;
@@ -90,6 +92,12 @@ export const patientCan = {
     const part = c.asking.shift()!;
     c.answers.push({ part, round: c.round, text, danger: hasDangerWords(text), check: checkAnswer(part, c.round, text) });
     if (!c.asking.length) c.stage = "review";
+  },
+  /** Keeps a question from Chat for the doctor. Asking twice saves it once. */
+  save(c: Consult, text: string) {
+    allow(c.stage === "approved" && c.questions.length < MAX_QUESTIONS);
+    if (c.questions.some((q) => q.status === "saved" && sameWords(q.text, text))) return;
+    c.questions.push({ id: String(c.questions.length + 1), text, status: "saved", answer: null, danger: false, moment: null });
   },
 };
 
