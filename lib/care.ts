@@ -1,7 +1,9 @@
 import "server-only";
 import { NotNow, approvedPlan } from "./consult";
 import { greeting, manilaDay } from "./day";
-import type { Consult, Day, Dose, TodayView } from "./types";
+import type { Consult, Day, Dose, Pain, TodayView } from "./types";
+
+const MAX_PAINS = 50;
 
 /** What Mia notes down after the call. All of it waits for approval, like the plan itself. */
 function today(c: Consult, now: number): Day {
@@ -19,6 +21,10 @@ export const careCan = {
   },
   mood(c: Consult, now: number, level: number) {
     today(c, now).mood = level;
+  },
+  pain(c: Consult, now: number, pain: Omit<Pain, "at">) {
+    if (!approvedPlan(c) || c.pains.length >= MAX_PAINS) throw new NotNow();
+    c.pains.push({ ...pain, at: now });
   },
 };
 
