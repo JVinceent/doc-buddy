@@ -13,9 +13,14 @@ export const addDays = (day: string, count: number) => new Date(Date.parse(day) 
 
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
-export function greeting(at: number): string {
+/** From 6 PM to 6 AM in the Philippines. */
+export function isNight(at = Date.now()): boolean {
   const hour = Number(HOUR.format(at));
-  if (hour < 11) return "Magandang umaga";
-  if (hour < 13) return "Magandang tanghali";
-  return hour < 18 ? "Magandang hapon" : "Magandang gabi";
+  return hour >= 18 || hour < 6;
+}
+
+export function greeting(at = Date.now()): string {
+  const hour = Number(HOUR.format(at));
+  if (hour < 12) return "Good morning";
+  return hour < 18 ? "Good afternoon" : "Good evening";
 }

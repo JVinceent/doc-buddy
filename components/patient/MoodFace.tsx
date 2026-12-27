@@ -1,20 +1,27 @@
-export const MOODS = ["Mabigat", "Medyo mabigat", "Sakto lang", "Medyo magaan", "Magaan"];
+export const MOODS = ["Heavy", "A bit heavy", "Okay", "A bit light", "Light"];
 /** Hours slept. */
-export const SLEEPS = ["4 pababa", "5 o 6", "7 pataas"];
-const MOUTHS = ["M88 164q24-30 48 0", "M92 157q20-13 40 0", "M92 150h40", "M92 144q20 15 40 0", "M87 139q25 34 50 0"];
+export const SLEEPS = ["4 or less", "5 or 6", "7 or more"];
 
-/** One of five faces. 1 is heavy, 5 is light. */
-export function MoodFace({ level, size = 54 }: { level: number; size?: number }) {
+/** Calm blue to warm yellow. No red, so a heavy day never looks like a wrong answer. */
+const COLORS = ["#8FA6C9", "#A3C1E6", "#BFDDF5", "#FFE39A", "#FFD25E"];
+const MOUTHS = ["M34 70q16-15 32 0", "M36 68q14-8 28 0", "M36 66h28", "M35 63q15 10 30 0", "M32 60q18 22 36 0"];
+
+/** One of five round faces. 1 is heavy, 5 is light. */
+export function MoodFace({ level, size = 50 }: { level: number; size?: number }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="12 0 200 200" className="block flex-none">
-      <path fill="#006BBF" d="M34 60.3a8 8 0 0 1 2.3-5.7L74.6 16.3A8 8 0 0 1 80.3 14H104a86 86 0 0 1 0 172H46a12 12 0 0 1-12-12Z" />
-      <path fill="#93D0FF" d="M78 14.3V44a14 14 0 0 1-14 14H34.3Q34.9 56 36.3 54.6L74.6 16.3Q76 14.9 78 14.3Z" />
-      <g fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round">
-        <circle cx="82" cy="101" r="22" />
-        <circle cx="142" cy="101" r="22" />
-        <path d="M104 98q8-7 16 0" />
+    <svg aria-hidden="true" width={size} height={size} viewBox="4 4 92 92" className="block flex-none">
+      <circle cx="50" cy="50" r="46" fill={COLORS[level - 1]} />
+      <g fill="none" stroke="#22304A" strokeWidth="5" strokeLinecap="round">
+        {level === 1 && <path d="M30 45q5 4 10 0M60 45q5 4 10 0" />}
+        {level === 5 && <path d="M30 46q5-6 10 0M60 46q5-6 10 0" />}
         <path d={MOUTHS[level - 1]} />
       </g>
+      {level > 1 && level < 5 && (
+        <g fill="#22304A">
+          <circle cx="35" cy="44" r="4.5" />
+          <circle cx="65" cy="44" r="4.5" />
+        </g>
+      )}
     </svg>
   );
 }

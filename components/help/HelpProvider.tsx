@@ -26,7 +26,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
       {children}
       <dialog
         ref={box}
-        aria-label="Tulong ngayon"
+        aria-label="Help now"
         onClose={() => setOpen(null)}
         className="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-pale text-ink"
       >
@@ -34,13 +34,13 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
           <HelpNow
             body={open === "body"}
             close={
-              <button type="button" onClick={hide} aria-label="Isara" className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-white text-press-dark">
+              <button type="button" onClick={hide} aria-label="Close" className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-white text-press-dark">
                 <Icon name="close" size={22} />
               </button>
             }
             done={
               <button type="button" onClick={hide} className="btn-text">
-                Okay na ako ngayon
+                I’m okay now
               </button>
             }
           />
@@ -64,17 +64,17 @@ export function HelpButton() {
       className="btn-soft min-h-11 flex-none gap-2 rounded-[22px] bg-white px-[18px] text-[15px] whitespace-nowrap"
     >
       <Icon name="help" />
-      Tulong
+      Help
     </a>
   );
 }
 
-/** The quiet offer, shown when her words may mean she needs help now. */
-export function QuietHelp({ about = "self" }: { about?: Danger }) {
+/** The quiet offer on Home after a heavy mood. Never in a consult: she is already with her doctor, who sees the danger note instead. */
+export function QuietHelp() {
   const show = useHelp();
   return (
-    <button type="button" onClick={() => show(about)} className="btn-soft w-full">
-      Kailangan mo ba ng tulong ngayon?
+    <button type="button" onClick={() => show()} className="btn-soft w-full">
+      Do you need help now?
     </button>
   );
 }

@@ -9,9 +9,11 @@ export function turnOf(view: DoctorView): Side | null {
       if (view.patientAgreed === false || view.doctorAgreed === view.patientAgreed) return null;
       return view.patientAgreed ? "doctor" : view.doctorAgreed ? "mia" : null;
     case "call":
-      return view.openQuestion || (view.canWrapUp && view.call?.done) ? "doctor" : null;
+      return "doctor";
     case "explain":
-      return view.openQuestion ? "doctor" : "mia";
+      if (view.openQuestion) return "doctor";
+      if (!view.answered) return "mia";
+      return view.review.some((item) => item.check.result === "checking") ? null : "doctor";
     case "review":
       return "doctor";
     case "approved":

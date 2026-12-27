@@ -1,7 +1,7 @@
 "use client";
 
 import type { CallView, DoctorView } from "@/lib/types";
-import { Tile } from "../CallTiles";
+import { Face } from "../Face";
 import type { Live } from "../useLive";
 import { DoctorScreen } from "./DoctorScreen";
 import { Reply } from "./Reply";
@@ -9,53 +9,71 @@ import { AnsweredQuestions, SavedQuestions } from "./SavedQuestions";
 
 type Act = Live<DoctorView>["act"];
 
+/** Beside the doctor's own video call: what was just said, the one next thing to do, and what Doc Buddy wrote down. */
 export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallView; act: Act }) {
   const question = view.openQuestion;
-  const stopped = call.paused || question !== null;
-  const speaker = stopped || call.done ? null : call.caption?.who;
+  if (question) {
+    return (
+      <DoctorScreen step={0} sampleMode={view.sampleMode} title="Mika has a question.">
+        <Reply key={question.id} question={question} act={act} />
+      </DoctorScreen>
+    );
+  }
 
   return (
     <DoctorScreen
+      step={0}
       sampleMode={view.sampleMode}
-      title={question ? "Mika has a question." : call.paused ? "Mika has paused Doc Buddy." : "On the call with Mika"}
+      title={view.paused ? "Mika has paused Doc Buddy." : call.done ? "Mika said “Opo.” Let’s check." : "Doc Buddy is taking notes."}
     >
-      <div className="grid grid-cols-2 gap-4">
-        <Tile who="mia" name="Mika" speaking={speaker === "mia"} className="relative h-[200px] rounded-[24px]" />
-        <Tile who="doctor" name="You" speaking={speaker === "doctor"} className="relative h-[200px] rounded-[24px]" />
+      <div aria-live="polite" className="card flex min-h-[208px] flex-col gap-5">
+        <Words who="You" text={call.doctor} />
+        {call.mia && <Words who="Mika" text={call.mia} />}
       </div>
 
-      {question ? (
-        <Reply key={question.id} question={question} act={act} />
-      ) : (
-        <section className="card mt-4">
-          <div aria-live="polite" className="min-h-[96px]">
-            {call.paused ? (
-              <p className="caption">The captions wait until Mika is ready.</p>
-            ) : (
-              call.caption && (
-                <>
-                  <p className="text-[16px] font-semibold text-quiet">{call.caption.who === "doctor" ? "You" : "Mika"}</p>
-                  <p className="caption">{call.caption.text}</p>
-                </>
-              )
-            )}
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button type="button" className="btn-main" disabled={!view.canWrapUp} onClick={() => act("wrapUp")}>
-              Wrap up with Mika
-            </button>
-            {!stopped && !call.done && (
-              <button type="button" className="btn-text" onClick={() => act("skip")}>
-                Skip to the end
-              </button>
-            )}
-            {!view.canWrapUp && !stopped && <p className="text-[16px] text-quiet">You can wrap up once the whole plan has been said.</p>}
-          </div>
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-5">
+        <Face feeling="listen" className="size-24" />
+        <p className="flex-[1_1_300px] text-[19px]">
+          {view.paused
+            ? "You can keep talking. She takes notes again when Mika is ready."
+            : call.done
+              ? "A yes doesn’t show what she understood. Doc Buddy can ask her to say it in her own words."
+              : "Talk with Mika as usual. Nothing reaches her until you approve it."}
+        </p>
+        {call.done ? (
+          <button type="button" className="btn-main" disabled={view.paused} onClick={() => act("wrapUp")}>
+            Ask Mika to explain
+          </button>
+        ) : (
+          <button type="button" className="btn-main min-w-[140px]" disabled={view.paused} onClick={() => act("next", { step: call.step })}>
+            Next
+          </button>
+        )}
+      </div>
+
+      {call.notes.length > 0 && (
+        <section className="mt-10 border-t border-rest pt-6">
+          <h2 className="text-[21px]">Doc Buddy wrote down</h2>
+          <ul aria-live="polite" className="mt-3 -ml-3 grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+            {call.notes.map(({ say, when }) => (
+              <li key={say} className="light-up px-3 py-1.5 wrap-anywhere">
+                <p className="font-title text-[18px] leading-[25px] font-bold">{say}</p>
+                <p className="text-[16px] leading-[24px]">{when}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      <AnsweredQuestions answered={view.answered} />
+      <AnsweredQuestions answered={view.questions} />
       <SavedQuestions saved={view.saved} />
     </DoctorScreen>
   );
 }
+
+const Words = ({ who, text }: { who: string; text: string }) => (
+  <div className="wrap-anywhere">
+    <p className="text-[16px] font-semibold text-quiet">{who}</p>
+    <p className="mt-0.5 font-title text-[21px] leading-[1.4] font-bold">“{text}”</p>
+  </div>
+);

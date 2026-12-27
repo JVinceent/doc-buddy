@@ -1,3 +1,4 @@
+import type { Point } from "./notes";
 import type { Danger } from "./safety";
 
 export type Who = "doctor" | "mia";
@@ -29,8 +30,10 @@ export type Question = {
 export type Result = "clear" | "repeat" | "unchecked" | "checking";
 export type Check = {
   result: Result;
-  /** What is worth repeating, in a few words. */
-  note: string | null;
+  /** What Mika has in mind instead, as a short heading for the doctor. */
+  title: string | null;
+  /** The doctor's exact words that her answer is compared with. */
+  said?: string | null;
   /** A line the doctor could say. */
   suggestion: string | null;
   /** This is a saved sample result, not a real check. */
@@ -46,16 +49,24 @@ export type Answer = {
 };
 
 /** `said` is the doctor's exact words, or "" when they could not be found in the call. */
-export type Draft = { text: PlanText; said: PlanText; sample: boolean };
+export type Draft = {
+  text: PlanText;
+  said: PlanText;
+  /** One or two gentle lines on what they talked about. The doctor can change it or leave it out. */
+  talked?: string;
+  sample: boolean;
+};
 
-/** The fixed copy that approval saves. My Plan and Chat read this and nothing else. */
+/** The fixed copy that approval saves. Notes and Chat read this and nothing else. */
 export type Approved = {
   plan: PlanText;
   asked: { question: string; answer: string }[];
   by: string;
   at: number;
-  /** Only on the demo's made-up earlier plan: how the story opens on Today. */
-  story?: { day: number; hello: string; medicine: string };
+  /** What they talked about, as the doctor approved it. Missing when she left it out. */
+  talked?: string;
+  /** Only on the demo's made-up earlier plan: the medicine in fewer words for Today, and the short lines in Notes. */
+  story?: { medicine: string; agreed?: Point[] };
 };
 
 /** Mika's own notes for one day. Nothing here is a score. */
@@ -99,9 +110,22 @@ export type Shared = {
   questions: string[] | null;
   /** Goes with the moods. */
   sleeps?: { day: string; hours: number }[] | null;
+  /** The demo's made-up two weeks, before Mika shares notes of her own. */
+  story?: boolean;
 };
 /** `moods` covers her sleep too. */
 export type ShareChoice = Record<"doses" | "moods" | "pains" | "questions", boolean>;
+
+export type NextVisit = {
+  /** "Jan 5" */
+  day: string;
+  /** Days from today. Below 0 when it has passed. */
+  left: number;
+  /** How much of the wait is over, from 0 to 1. */
+  done: number;
+  /** The plan only says two weeks, so the date is a guess. */
+  about: boolean;
+};
 
 export type TodayView = {
   hello: string;
@@ -110,10 +134,8 @@ export type TodayView = {
   dose: Dose | null;
   mood: number | null;
   sleep: number | null;
-  /** Days since the plan was approved, counting that day as 1. */
-  dayNumber: number;
-  /** "Dec 23", or "mga Dec 23" when the plan only says two weeks. null when it says neither. */
-  back: string | null;
+  /** null when the plan names no date. */
+  visit: NextVisit | null;
   remind: Reminders;
 };
 
@@ -128,24 +150,20 @@ export type Consult = {
   /** null means Mika has not chosen yet. */
   patientAgreed: boolean | null;
 
-  /** The captions are worked out from these times, so both sides stay together. */
-  startedAt: number | null;
-  pausedSince: number | null;
-  resumeAt: number | null;
-  pausedMs: number;
-  skippedMs: number;
+  /** How far into the call they are. Only the doctor moves it. Older consults have none. */
+  step?: number;
   patientPaused: boolean;
 
   questions: Question[];
 
   /** The plan as the doctor is still working on it. null while it is being written. */
   draft: Draft | null;
-  /** Each time the doctor explains something again, a new round starts. */
+  /** Her try at the part Doc Buddy is asking about now. Each time the doctor explains it again, a new one starts. */
   round: number;
-  /** The parts Doc Buddy still has to ask about in this round. */
+  /** The parts still to go over. The first one is asked about, or waits for the doctor, now. */
   asking: Part[];
   answers: Answer[];
-  /** What the doctor said to start this round. */
+  /** What the doctor said to start this try. */
   repeated: string | null;
   approved: Approved | null;
   /** The plan Mika already had when this consult began. She keeps it while the new one waits for the doctor. */
@@ -165,13 +183,19 @@ export type Consult = {
   calls: { all: number; chat: number };
 };
 
+/** One thing for Mika to do, in a few words, written down as the doctor says it. */
+export type CallNote = { say: string; when: string };
+
+/** Only the doctor sees this. */
 export type CallView = {
-  said: Line[];
-  caption: Line | null;
-  /** The parts of the plan Dra. Cruz has said so far. */
-  heard: Part[];
+  step: number;
+  /** What was said last. */
+  doctor: string;
+  mia: string | null;
+  /** What Doc Buddy has written down so far. */
+  notes: CallNote[];
+  /** The whole plan has been said. */
   done: boolean;
-  paused: boolean;
 };
 
 export type PatientView = {
@@ -179,18 +203,16 @@ export type PatientView = {
   sampleMode: boolean;
   doctorAgreed: boolean;
   patientAgreed: boolean | null;
-  call: CallView | null;
-  /** What Doc Buddy is asking her to explain now. */
-  asking: { id: string; opening: string; words: string; number: number; total: number; sample: string } | null;
-  /** What Dra. Cruz has just said during the explain-back: the part she explained again, or an answer. */
+  paused: boolean;
+  /** What Doc Buddy is asking her to explain now. null while the doctor goes over her answer. */
+  asking: { id: string; opening: string; words: string; first: boolean; sample: string } | null;
+  /** What Dra. Cruz has just told her through Doc Buddy: the part she explained again, or an answer. */
   doctorSays: string[];
   sampleQuestion: string;
   /** The question Dra. Cruz has in front of her now. */
   openQuestion: string | null;
   /** The last question she chose to answer another time, until the consult moves on. */
   savedQuestion: string | null;
-  /** Show the quiet "do you need help now?" button. */
-  offerHelp: Danger | null;
   /** She has an approved plan already, so she can leave the consult and go back to her pages. */
   hasPlan: boolean;
   /** Milliseconds until the next caption, so both sides ask at the same moment. */
@@ -202,6 +224,8 @@ export type ReviewPart = {
   /** The doctor's exact words from the call, or "" when they could not be found. */
   said: string;
   answer: string;
+  /** Her words before the doctor explained it again. */
+  before: string | null;
   danger: boolean;
   check: Check;
 };
@@ -212,13 +236,18 @@ export type DoctorView = {
   doctorAgreed: boolean;
   patientAgreed: boolean | null;
   call: CallView | null;
-  canWrapUp: boolean;
+  paused: boolean;
   openQuestion: { id: string; text: string; danger: boolean; sampleAnswer: string | null } | null;
-  answered: { text: string; answer: string; danger: boolean }[];
+  questions: { text: string; answer: string; danger: boolean }[];
   saved: { text: string; danger: boolean }[];
   /** Mika's latest answer to each part, once she has given one. */
   review: ReviewPart[];
-  round: number;
+  /** The part Doc Buddy is on now. */
+  asking: Part | null;
+  /** Mika has answered it, so it is being checked or waits for the doctor. */
+  answered: boolean;
+  /** The next visit, such as "Jan 5 at 4:00 PM". */
+  visitWhen: string | null;
   draft: Draft | null;
   approved: Approved | null;
   /** Only what Mika agreed to share. */
@@ -226,9 +255,16 @@ export type DoctorView = {
   nextInMs: number | null;
 };
 
+/** Something Mika shared in Chat, and how Doc Buddy listened. */
+export type Heard = { you: string; says: string };
+
 /** What Doc Buddy answers in Chat. An answer always carries the approved text it came from. */
 export type ChatReply =
   | { kind: "help"; about: Danger }
   | { kind: "plan"; says: string; source: { label: string; text: string }; sample: boolean }
   | { kind: "not-covered"; says: string }
+  /** Nothing was asked, so there is nothing to look up or save. */
+  | { kind: "here"; says: string }
+  /** She shared a feeling, and Doc Buddy listens. The first time, it also offers to save it for the doctor. */
+  | { kind: "heard"; says: string; offer: boolean }
   | { kind: "saved"; says: string };

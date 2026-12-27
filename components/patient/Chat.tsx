@@ -1,52 +1,107 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { MAX_TEXT } from "@/lib/limits";
 import { type Danger, dangerIn } from "@/lib/safety";
 import type { ChatReply } from "@/lib/types";
+import { plain } from "@/lib/words";
 import { Go } from "../Go";
 import { HelpButton, useHelp } from "../help/HelpProvider";
-import { Icon } from "../icons";
-import { type Feeling, Mascot } from "../mascot/Mascot";
+import { Icon, Stop } from "../icons";
+import { Mascot } from "../mascot/Mascot";
 import { SampleMode } from "../SampleMode";
+import { chatFor, keepChat, type Reply, type Turn } from "./keptChat";
 import { PatientGone } from "./PatientGone";
 import { PatientNav } from "./PatientNav";
 import { useCanRecord, useVoice } from "./useVoice";
 
-type Talk = {
-  you: string;
-  says: string;
-  feeling: Feeling;
-  source?: { label: string; text: string };
-  /** A saved sample stood in, because the AI could not answer. */
-  sample?: boolean;
-  /** Saved, so the next step is to share it. */
-  saved?: boolean;
-  /** The question she can save for the doctor. */
-  canSave?: string;
-};
+const HELLO: Turn = { you: "", reply: { says: "Hi Mika. What do you want to ask about your plan?", feeling: "welcome" } };
+const HELPING = "Thank you for telling me. You are not alone. Help has people you can call now.";
+const HELPING_BODY = "Thank you for telling me. Don’t wait for Doc. Call 911 or go to the nearest ER.";
+const LATER = "I can’t answer right now. Please try again, or check Notes first.";
 
-const HELLO: Talk = { you: "", says: "Hi Mika. Ano ang gusto mong itanong tungkol sa plano mo?", feeling: "welcome" };
-const HELPING = "Salamat at sinabi mo. Hindi ka mag-isa. Nasa Tulong ang mga puwede mong tawagan ngayon.";
-const HELPING_BODY = "Salamat at sinabi mo. Huwag nang hintayin si Doc. Tumawag sa 911 o pumunta sa pinakamalapit na ER.";
-const LATER = "Hindi ako makasagot ngayon. Pakisubukan ulit, o tingnan mo muna ang Plan.";
-
-const CHIP = "btn-soft min-h-[50px] w-full rounded-[25px]";
 const ROUND =
   "absolute right-1.5 bottom-1.5 flex size-11 cursor-pointer touch-manipulation items-center justify-center rounded-full bg-press text-white disabled:cursor-default disabled:bg-rest disabled:text-quiet";
+
+/** How long Doc Buddy moves, in milliseconds. She needs longer to walk into the chat the first time. */
+const WALK = 700;
+const STEP = 340;
+/** The dots stay at least this long, so an instant answer doesn't flash. */
+const LOOKING = 1100;
+
+/** Typed answers to "Should I save your question?" */
+const YES = /^(yes|yep|yeah|oo|opo|sige|ok|okay)( po| please)*$/;
+const NO = /^(no|nope|hindi|huwag|wag|not now)( po| na| lang| thanks| thank you)*$/;
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; ideas: string[]; sampleMode: boolean }) {
   const router = useRouter();
   const openHelp = useHelp();
-  const [talk, setTalk] = useState<Talk>(HELLO);
-  const [used, setUsed] = useState<string[]>([]);
+  const [turns, setTurns] = useState<Turn[]>(() => chatFor(patientKey) ?? [HELLO]);
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
   const [gone, setGone] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const buddy = useRef<HTMLDivElement>(null);
+
+  const busy = turns.some((turn) => !turn.reply);
+  const hello = turns.length === 1;
+  const last = turns[turns.length - 1].reply;
+
+  useEffect(() => keepChat(patientKey, turns.filter((turn) => turn.reply)), [patientKey, turns]);
+
+  /** Changes the chat, then slides everything from where it was to where it is now. */
+  function change(update: () => void, ms: number) {
+    const all = list.current;
+    const her = buddy.current;
+    const bubble = [...(all?.querySelectorAll<HTMLElement>("[data-hers]") ?? [])].at(-1);
+    if (!all || !her || !bubble || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      flushSync(update);
+      scroller.current?.scrollTo(0, 0);
+      return;
+    }
+
+    const count = all.children.length;
+    // Read from the page, because an answer can arrive long after the tap that asked for it.
+    const first = count === 1;
+    const herBefore = her.getBoundingClientRect();
+    const before = bubble.getBoundingClientRect();
+    for (const one of [all, her, bubble]) for (const moving of one.getAnimations()) moving.cancel();
+    flushSync(update);
+    // The list is upside down, so 0 is the newest message.
+    scroller.current?.scrollTo(0, 0);
+
+    const herNow = her.getBoundingClientRect();
+    const now = bubble.getBoundingClientRect();
+    const how = { duration: ms, easing: "cubic-bezier(.3, .9, .3, 1)" };
+    // On her first message only the greeting moves aside. After that the whole list slides up.
+    const slid = first ? 0 : before.top - now.top;
+    if (first) {
+      const from = `translate(${before.left - now.left}px, ${before.top - now.top}px)`;
+      bubble.animate([{ transform: from, opacity: 0.2 }, { opacity: 1, offset: 0.6 }, { transform: "none" }], how);
+    } else if (slid) all.animate([{ transform: `translateY(${slid}px)` }, { transform: "none" }], how);
+    const back = `translate(${herBefore.left - herNow.left}px, ${herBefore.top - herNow.top - slid}px) scale(${herBefore.width / herNow.width})`;
+    her.animate([{ transform: back }, { transform: "none" }], how);
+
+    // New messages come in one after the other: hers, then Doc Buddy's.
+    [...all.children].slice(count).forEach((row, i) => {
+      row.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], {
+        duration: 260,
+        delay: i * (ms / 2),
+        easing: "ease-out",
+        fill: "backwards",
+      });
+    });
+  }
+
+  const add = (turn: Turn) => change(() => setTurns((before) => [...before, turn]), hello ? WALK : STEP);
+  const answer = (reply: Reply) => change(() => setTurns((before) => before.map((turn) => (turn.reply ? turn : { ...turn, reply }))), STEP);
 
   function help(you: string, about: Danger) {
-    setTalk({ you, says: about === "body" ? HELPING_BODY : HELPING, feeling: "listen" });
+    add({ you, reply: { says: about === "body" ? HELPING_BODY : HELPING, feeling: "listen" } });
     setText("");
     openHelp(about);
   }
@@ -59,125 +114,165 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
     else setText((before) => `${before.trim()} ${said}`.trim().slice(0, MAX_TEXT));
   });
 
-  async function send(action: "ask" | "save", raw: string) {
+  const notNow = (you: string) => add({ you, reply: { says: "Okay. I’m right here.", feeling: "welcome" } });
+
+  function say() {
+    const words = plain(text);
+    if (busy || !last?.canSave) return void send("ask", text);
+    if (YES.test(words)) return void send("save", last.canSave, text.trim());
+    if (!NO.test(words)) return void send("ask", text);
+    setText("");
+    notNow(text.trim());
+  }
+
+  /** `shown` is what her bubble says, when that isn't what is sent. */
+  async function send(action: "ask" | "save", raw: string, shown?: string) {
     const words = raw.trim();
-    if (!words || busy) return;
+    if (!words) return;
     // The same rules run on the server. Running them here too means Help now needs no connection.
     const about = dangerIn(words);
     if (about) return help(words, about);
+    if (busy) return;
 
+    // Only what she shared before, so Doc Buddy can follow along. Messages that opened Help are never sent.
+    const earlier = turns.flatMap(({ reply }) => (reply?.heard ? [{ you: reply.heard, says: reply.says }] : [])).slice(-4);
     voice.clear();
-    setBusy(true);
+    add({ you: shown ?? words });
+    setText("");
+    const looked = wait(LOOKING);
     try {
-      const answer = await fetch(`/api/p/${patientKey}/chat`, {
+      const response = await fetch(`/api/p/${patientKey}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, text: words }),
+        body: JSON.stringify({ action, text: words, earlier }),
       });
-      if (answer.status === 404) return setGone(true);
-      if (answer.status === 403) return router.replace(`/p/${patientKey}`);
-      if (!answer.ok) throw new Error();
-      const reply = (await answer.json()) as ChatReply;
-      if (reply.kind === "help") return help(words, reply.about);
+      if (response.status === 404) return setGone(true);
+      if (response.status === 403) return router.replace(`/p/${patientKey}`);
+      if (!response.ok) throw new Error();
+      const reply = (await response.json()) as ChatReply;
+      if (reply.kind === "help") {
+        answer({ says: reply.about === "body" ? HELPING_BODY : HELPING, feeling: "listen" });
+        return openHelp(reply.about);
+      }
       if (reply.kind === "saved") router.refresh();
 
-      setTalk({
-        you: action === "ask" ? words : "",
+      await looked;
+      answer({
         says: reply.says,
         feeling: reply.kind === "saved" ? "happy" : reply.kind === "plan" ? "welcome" : "listen",
         source: reply.kind === "plan" ? reply.source : undefined,
         sample: reply.kind === "plan" && reply.sample,
-        canSave: reply.kind === "not-covered" ? words : undefined,
+        canSave: reply.kind === "not-covered" || (reply.kind === "heard" && reply.offer) ? words : undefined,
+        heard: reply.kind === "heard" ? words : undefined,
         saved: reply.kind === "saved",
       });
-      setUsed((before) => [...before, words]);
-      setText("");
     } catch {
-      setTalk({ you: words, says: LATER, feeling: "listen", canSave: action === "save" ? words : undefined });
-      if (action === "ask") setText(words);
-    } finally {
-      setBusy(false);
+      await looked;
+      answer({ says: LATER, feeling: "listen", canSave: action === "save" ? words : undefined });
+      // Her words go back in the box, unless she is already writing something new.
+      if (action === "ask") setText((now) => now || words);
     }
   }
 
   if (gone) return <PatientGone />;
   // After her first question: one more idea, and a way to say that something hurts.
-  const talking = talk.you !== "" || talk.saved;
-  const next = ideas.filter((idea) => !used.includes(idea)).slice(0, talking ? 1 : 2);
+  const next = ideas.filter((idea) => !turns.some((turn) => turn.you === idea)).slice(0, hello ? 2 : 1);
   const speaking = canRecord && (!text.trim() || voice.step !== "ready");
-  // She gets smaller when her answer is long, or the phone is short.
-  const room = talk.source ? "clamp(110px, 100svh - 660px, 282px)" : "clamp(130px, 100svh - 562px, 282px)";
+  const chip = `btn-soft flex-auto ${hello ? "min-h-[50px]" : "min-h-[46px] px-3! text-[15px]!"}`;
 
   return (
-    <div className="paint flex min-h-svh flex-col overflow-hidden">
-      <main className="flex flex-1 flex-col">
-        <header className="mx-auto flex w-full max-w-[480px] items-center justify-between gap-3 pt-5 pr-5 pl-6">
+    // Before her first message Doc Buddy fills the space that is left, which is --room. She gets smaller on a short phone.
+    <div className="paint flex h-svh flex-col overflow-hidden" style={{ "--room": "clamp(76px, 100svh - 512px, 282px)" } as CSSProperties}>
+      <main className="flex min-h-0 flex-1 flex-col">
+        <header className="mx-auto flex w-full max-w-[480px] flex-none items-center justify-between gap-3 pt-5 pr-5 pb-2.5 pl-6">
           <div>
             <h1 className="text-[20px] leading-tight">Doc Buddy</h1>
             <div className="flex flex-wrap gap-x-3 text-[14px] leading-snug">
-              <p>AI ako, hindi doktor.</p>
+              <p>I’m an AI, not a doctor.</p>
               <SampleMode on={sampleMode} />
             </div>
           </div>
           <HelpButton />
         </header>
 
-        <div className="mx-auto mt-3 flex w-full max-w-[480px] flex-1 flex-col justify-end">
-          <div role="status" className="relative z-10 mx-6 rounded-[28px] bg-white px-[22px] py-5">
-            <span aria-hidden="true" className="absolute -bottom-2 left-1/2 -ml-3 size-6 rotate-45 rounded-[5px] bg-white" />
-            <p className="relative text-[19px] leading-[1.42] font-semibold">{talk.says}</p>
-            {talk.source && (
-              <blockquote className="relative mt-3 max-h-[240px] overflow-y-auto rounded-[20px] bg-pale px-4 py-3 wrap-anywhere">
-                <p className="text-[18px] leading-[1.42]">{talk.source.text}</p>
-                <footer className="mt-1.5 text-[15px] leading-snug text-quiet">{talk.sample && "Sample result. "}Mula sa plano mo. {talk.source.label}</footer>
-              </blockquote>
-            )}
-          </div>
-          <div className="relative -mt-0.5 -mb-2 flex-none" style={{ height: room }}>
-            <Mascot feeling={talk.feeling} viewBox="330 190 1388 975" className="pointer-events-none absolute inset-0" />
+        {/* Upside down, so it stays at the newest message when the space below grows. */}
+        <div ref={scroller} className="flex min-h-0 flex-1 flex-col-reverse overflow-x-hidden overflow-y-auto overscroll-contain">
+          <div className={`relative mx-auto w-full max-w-[480px] flex-none ${hello ? "px-6 pb-[calc(var(--room)+10px)]" : "pt-3 pr-3.5 pb-[18px]"}`}>
+            <div ref={list} role="log" aria-label="Chat with Doc Buddy" className="relative z-10 flex flex-col gap-3">
+              {turns.flatMap(({ you, reply }, i) => [
+                you && (
+                  <p key={`you-${i}`} className="bubble ml-[78px] max-h-none! px-[18px]! py-3! text-[17px]!">
+                    {you}
+                  </p>
+                ),
+                <div key={`doc-${i}`} className={hello ? "" : "pl-[72px]"}>
+                  <Bubble reply={reply} hello={hello} newest={i === turns.length - 1} />
+                </div>,
+              ])}
+            </div>
+            {/* One Doc Buddy. She stands beside the newest message. */}
+            <div
+              ref={buddy}
+              className={`pointer-events-none absolute origin-top-left ${
+                hello
+                  ? "top-[calc(100%-var(--room))] left-[calc(50%-var(--room)*0.525)] h-[calc(var(--room)*1.735)] w-[calc(var(--room)*1.119)]"
+                  : "bottom-[15px] left-1.5 h-24 w-[62px]"
+              }`}
+            >
+              <Mascot feeling={last?.feeling ?? "listen"} viewBox="470 110 1180 1830" className="size-full" />
+            </div>
           </div>
         </div>
 
-        <section aria-label="Ikaw" className="relative rounded-t-[32px] bg-white">
-          <div className="mx-auto flex w-full max-w-[480px] flex-col gap-2 px-6 pt-7 pb-4 short:pb-2">
-            {talk.you && <p className="bubble -mt-14 mb-1 max-h-[96px]! max-w-[85%]!">{talk.you}</p>}
-            {talk.saved && (
-              <Go href={`/p/${patientKey}/share`} className={CHIP}>
-                Tingnan at ibahagi kay Doc
-              </Go>
-            )}
-            {talk.canSave ? (
-              <>
-                <button type="button" className="btn-main" disabled={busy} onClick={() => send("save", talk.canSave!)}>
-                  Oo, i-save para kay Doc
-                </button>
-                <button type="button" className="btn-text" onClick={() => setTalk({ you: "", says: "Okay. Nandito lang ako.", feeling: "welcome" })}>
-                  Huwag na muna
-                </button>
-              </>
-            ) : (
-              <>
-                {next.map((idea) => (
-                  <button key={idea} type="button" className={CHIP} disabled={busy} onClick={() => send("ask", idea)}>
-                    {idea}
+        <section aria-label="You" className="relative flex-none rounded-t-[28px] bg-white">
+          <div className={`mx-auto flex w-full max-w-[480px] flex-col gap-2.5 ${hello ? "px-6 pt-6 pb-4 short:pb-2" : "px-4 py-3.5 short:pb-2"}`}>
+            {!busy && (
+              <div className={`flex gap-2 ${hello ? "flex-col" : ""}`}>
+                {last?.canSave ? (
+                  <>
+                    <button type="button" className="btn-main min-h-[46px]! flex-auto px-3! text-[15px]!" onClick={() => send("save", last.canSave!, "Yes, save it for Doc")}>
+                      Yes, save it for Doc
+                    </button>
+                    <button type="button" className={chip} onClick={() => notNow("Not now")}>
+                      Not now
+                    </button>
+                  </>
+                ) : last?.heard ? (
+                  // She is sharing something, so no questions about the plan get in the way.
+                  <button type="button" className={chip} onClick={() => send("save", last.heard!, "Save this for Doc")}>
+                    Save this for Doc
                   </button>
-                ))}
-                {talking && (
-                  <Go href={`/p/${patientKey}/pain`} className={CHIP}>
-                    May nararamdaman ako
-                  </Go>
+                ) : (
+                  <>
+                    {last?.saved ? (
+                      <Go href={`/p/${patientKey}/share`} className={chip}>
+                        Review and share with Doc
+                      </Go>
+                    ) : (
+                      next.map((idea) => (
+                        <button key={idea} type="button" className={chip} onClick={() => send("ask", idea)}>
+                          {idea}
+                        </button>
+                      ))
+                    )}
+                    {!hello && (
+                      <Go href={`/p/${patientKey}/pain`} className={chip}>
+                        Something hurts
+                      </Go>
+                    )}
+                  </>
                 )}
-              </>
+              </div>
             )}
             <form
-              className="relative mt-1"
+              className="relative"
               onSubmit={(event) => {
                 event.preventDefault();
-                void send("ask", text);
+                say();
               }}
             >
               <label htmlFor="message" className="sr-only">
-                Tanong kay Doc Buddy
+                Question for Doc Buddy
               </label>
               <textarea
                 id="message"
@@ -189,36 +284,64 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
                 onKeyDown={(event) => {
                   if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
                   event.preventDefault();
-                  void send("ask", text);
+                  say();
                 }}
-                placeholder={voice.step === "writing" ? "Isinusulat ko na…" : canRecord ? "O sabihin mo rito…" : "O isulat mo rito…"}
+                placeholder={voice.step === "writing" ? "Writing it down…" : canRecord ? "Or say it here…" : "Or type it here…"}
                 className="field field-sizing-content block max-h-[120px] min-h-14 rounded-[28px]! py-[15px]! pr-16! pl-[22px]!"
               />
               {speaking ? (
                 <button
                   type="button"
-                  aria-label={voice.step === "recording" ? "Tapos na ako" : "Magsalita"}
-                  disabled={voice.step === "writing" || busy}
+                  aria-label={voice.step === "recording" ? "I’m done" : "Speak"}
+                  disabled={voice.step === "writing" || (busy && voice.step !== "recording")}
                   onClick={voice.step === "recording" ? voice.stop : voice.start}
                   className={ROUND}
                 >
-                  {voice.step === "recording" ? <span className="animate-pulse font-title font-bold">{voice.left}</span> : <Icon name="mic" size={22} />}
+                  {voice.step === "recording" ? <Stop size={17} /> : <Icon name="mic" size={22} />}
                 </button>
               ) : (
-                <button type="submit" aria-label="Ipadala" disabled={!text.trim() || busy} className={ROUND}>
+                <button type="submit" aria-label="Send" disabled={!text.trim() || busy} className={ROUND}>
                   <Icon name="send" />
                 </button>
               )}
             </form>
             {(voice.note || voice.step !== "ready") && (
               <p role="status" className="text-center text-[14px] leading-snug text-quiet">
-                {voice.note ?? "Isang AI ang magsusulat. Hindi sine-save ang boses."}
+                {voice.note ?? "An AI writes it down. Your voice is not saved."}
               </p>
             )}
           </div>
         </section>
       </main>
       <PatientNav patientKey={patientKey} on="chat" />
+    </div>
+  );
+}
+
+/** One message from Doc Buddy, or three dots while she looks in the plan. */
+function Bubble({ reply, hello, newest }: { reply?: Reply; hello: boolean; newest: boolean }) {
+  const shape = hello ? "rounded-[28px] px-[22px] py-5 text-[19px]" : `w-fit rounded-[24px] px-[18px] py-[13px] text-[17px] ${newest ? "rounded-bl-[6px]" : ""}`;
+  return (
+    <div data-hers className={`relative bg-white leading-[1.42] wrap-anywhere ${shape}`}>
+      {hello && <span aria-hidden="true" className="absolute -bottom-2 left-1/2 -ml-3 size-6 rotate-45 rounded-[5px] bg-white" />}
+      {reply ? (
+        <p className="relative font-semibold">{reply.says}</p>
+      ) : (
+        <p className="flex h-6 items-center gap-1.5">
+          <span className="sr-only">Doc Buddy is looking in your plan.</span>
+          {[0, 200, 400].map((delay) => (
+            <span key={delay} aria-hidden="true" className="size-2 animate-pulse rounded-full bg-quiet" style={{ animationDelay: `${delay}ms` }} />
+          ))}
+        </p>
+      )}
+      {reply?.source && (
+        <blockquote className="-mx-1.5 mt-2.5 mb-0.5 lit rounded-[18px] bg-pale px-3.5 py-[11px]">
+          <p>{reply.source.text}</p>
+          <footer className="mt-1 text-[14px] leading-snug text-quiet">
+            {reply.sample && "Sample result. "}From your plan. {reply.source.label}
+          </footer>
+        </blockquote>
+      )}
     </div>
   );
 }

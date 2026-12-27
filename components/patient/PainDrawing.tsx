@@ -134,7 +134,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
         <HelpButton />
       </header>
 
-      {first && <h1 className="mt-14 px-6 text-center text-[26px] leading-[1.24] tracking-[-0.01em] short:mt-4">Saan mo nararamdaman?</h1>}
+      {first && <h1 className="mt-14 px-6 text-center text-[26px] leading-[1.24] tracking-[-0.01em] short:mt-4">Where do you feel it?</h1>}
 
       <div className={`relative mx-auto w-full max-w-[390px] flex-none ${first ? "mt-[52px] h-[396px] short:mt-5" : "overflow-hidden"}`} style={first ? undefined : { height: VIEW }}>
         {/* While she answers, the drawing moves up so the mark stays in view above the card. */}
@@ -152,7 +152,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
       {first ? (
         <div className="mx-auto mt-auto pt-3 pb-[60px] text-center max-[380px]:pb-4 short:pb-4">
           <button type="button" className="btn-text text-press-dark" onClick={() => choose("whole")}>
-            Buong katawan
+            Whole body
           </button>
         </div>
       ) : (
@@ -161,27 +161,27 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
             {step === "level" && (
               <>
                 <label htmlFor="level" className="font-title text-[26px] leading-[1.24] font-bold tracking-[-0.01em]">
-                  Gaano kalakas?
+                  How strong is it?
                 </label>
                 <p className="mt-5 text-[18px]">
                   <output htmlFor="level" className="font-title text-[44px] leading-none font-bold">
                     {level}
                   </output>{" "}
-                  sa 10
+                  of 10
                 </p>
                 <input id="level" type="range" min={0} max={10} value={level} onChange={(event) => setLevel(Number(event.target.value))} className="slider mt-2 w-full" />
                 <div className="mb-5 flex justify-between text-[15px] text-quiet">
-                  <span>Hindi masakit</span>
-                  <span>Sobrang sakit</span>
+                  <span>No pain</span>
+                  <span>Worst pain</span>
                 </div>
                 <button type="button" className="btn-main mt-auto" onClick={next}>
-                  Sunod
+                  Next
                 </button>
               </>
             )}
             {step === "since" && (
               <>
-                <h1 className="text-[26px] leading-[1.24]">Kailan nagsimula?</h1>
+                <h1 className="text-[26px] leading-[1.24]">When did it start?</h1>
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   {SINCE.map((one) => (
                     <button
@@ -201,7 +201,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
             )}
             {step === "signs" && (
               <>
-                <h1 className="text-[24px] leading-[1.24]">May ganito ka rin ba ngayon?</h1>
+                <h1 className="text-[24px] leading-[1.24]">Do you also have any of these now?</h1>
                 <div className="mt-4 flex flex-col gap-2">
                   {SIGNS.map((sign) => (
                     <button key={sign} type="button" className="btn-soft w-full" onClick={() => void save(sign)}>
@@ -211,36 +211,36 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                 </div>
                 {lost && (
                   <p role="status" className="mt-3">
-                    Hindi ko pa naisulat. Pakisubukan ulit.
+                    I haven’t written it down yet. Please try again.
                   </p>
                 )}
                 <button type="button" className="btn-main mt-4" disabled={busy} onClick={() => void save(null)}>
-                  Wala, isulat para kay Doc
+                  None, write it down for Doc
                 </button>
               </>
             )}
             {step === "urgent" && (
               <>
-                <h1 className="text-[26px] leading-[1.24]">Kailangan mo ng tulong ngayon.</h1>
+                <h1 className="text-[26px] leading-[1.24]">You need help now.</h1>
                 <p className="mt-2.5 mb-5 text-[18px]">
-                  {area === "chest" ? "Kapag dibdib ang masakit, huwag nang hintayin si Doc." : "Sa ganitong pakiramdam, huwag nang hintayin si Doc."}
+                  {area === "chest" ? "When your chest hurts, don’t wait for Doc." : "When you feel like this, don’t wait for Doc."}
                 </p>
                 <button type="button" className="btn-main mt-auto gap-2.5 bg-danger hover:bg-danger" onClick={() => openHelp("body")}>
-                  <Icon name="phone" size={22} /> Humingi ng tulong
+                  <Icon name="phone" size={22} /> Get help
                 </button>
                 {note?.state === "saved" && (
                   <>
-                    <p className="mt-4">Naisulat ko na ito para kay Doc. Makikita niya lang ito kapag ibinahagi mo. Huwag mong hintayin ang sagot niya.</p>
+                    <p className="mt-4">I wrote this down for Doc. She will only see it if you share it. Don’t wait for her answer.</p>
                     <Go href={`/p/${patientKey}/share`} className="btn-text mt-1">
-                      Ibahagi kay Doc
+                      Share with Doc
                     </Go>
                   </>
                 )}
                 {note?.state === "lost" && (
                   <>
-                    <p className="mt-4">Hindi ko ito naisulat para kay Doc. Unahin mo ang tulong ngayon.</p>
+                    <p className="mt-4">I couldn’t write this down for Doc. Get help first.</p>
                     <button type="button" className="btn-text mt-1" onClick={() => void keep(note.pain)}>
-                      Subukang isulat ulit
+                      Try writing it again
                     </button>
                   </>
                 )}
@@ -250,14 +250,14 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
               <>
                 <div className="flex items-center gap-3.5">
                   <Tick large />
-                  <h1 className="text-[26px] leading-[1.24]">Nakasulat na.</h1>
+                  <h1 className="text-[26px] leading-[1.24]">It’s written down.</h1>
                 </div>
-                <p className="mt-3 mb-5 text-[18px]">Makikita ito ni Doc kapag ibinahagi mo. Kapag lumakas ang sakit, pindutin agad ang Tulong.</p>
+                <p className="mt-3 mb-5 text-[18px]">Doc will see this if you share it. If the pain gets stronger, tap Help right away.</p>
                 <Go href={home} className="btn-main mt-auto">
                   Okay
                 </Go>
                 <Go href={`/p/${patientKey}/share`} className="btn-text mt-1">
-                  Ibahagi kay Doc
+                  Share with Doc
                 </Go>
               </>
             )}

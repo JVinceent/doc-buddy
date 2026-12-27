@@ -23,10 +23,10 @@ export function HelpNow({ body = false, close, done }: { body?: boolean; close: 
           {close}
           <h1 className="mt-9 ml-1 w-[150px] text-[28px] leading-[1.24] tracking-[-0.01em] short:mt-3 short:text-[24px]">
             {body ? (
-              "Humingi ng tulong ngayon."
+              "Get help now."
             ) : (
               <>
-                Hindi ka <span className="whitespace-nowrap">mag-isa.</span>
+                You are not <span className="whitespace-nowrap">alone.</span>
               </>
             )}
           </h1>
@@ -34,21 +34,21 @@ export function HelpNow({ body = false, close, done }: { body?: boolean; close: 
       </div>
       <div className="relative flex flex-1 flex-col rounded-t-[32px] bg-white">
         <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-3 px-4 pt-6 pb-6 short:pt-4 short:pb-3">
-          <Call tel="911" title="Tumawag sa 911" note="Kapag nasa panganib ka ngayon" icon="warning" look="bg-danger text-white" />
+          <Call tel="911" title="Call 911" note="If you are in danger now" icon="warning" look="bg-danger text-white" />
           {body && (
             <>
               <p className={`${ROW} bg-page text-danger`}>
                 <Icon name="hospital" size={28} />
-                <Words title="Pumunta sa pinakamalapit na ER" note="Magpasama ka kung kaya" />
+                <Words title="Go to the nearest ER" note="Bring someone with you if you can" />
               </p>
-              <h2 className="mt-2 px-2 text-[17px]">Kung kailangan mo rin ng kausap</h2>
+              <h2 className="mt-2 px-2 text-[17px]">If you also need someone to talk to</h2>
             </>
           )}
-          <Call tel="1553" title="Tumawag sa 1553" note="NCMH Crisis Hotline" icon="phone" look="bg-press text-white" />
+          <Call tel="1553" title="Call 1553" note="NCMH Crisis Hotline" icon="phone" look="bg-press text-white" />
           <div className={`${ROW} bg-pale text-press-dark`}>
             <Icon name="phone" size={28} />
             <div>
-              <p className="text-[16px]">Kung cellphone ang gamit mo:</p>
+              <p className="text-[16px]">If you are using a cellphone:</p>
               {MOBILE.map(({ tel, name }) => (
                 <a key={tel} href={`tel:${tel}`} className="flex min-h-12 items-center font-title text-[20px] font-bold">
                   {name}

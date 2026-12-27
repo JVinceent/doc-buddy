@@ -8,7 +8,7 @@ import { plain } from "./words";
  * These are fixed rules. They run before anything else reads Mika's words, and they
  * lean towards offering help: "hindi ko sasaktan ang sarili ko" matches too.
  * They can't know every way to say it. In tests with new phrases they caught about half,
- * so the Tulong button is on every screen and must stay there.
+ * so the Help button is on every screen and must stay there.
  * The text is lower case with no punctuation by the time it gets here.
  */
 const SELF: RegExp[] = [

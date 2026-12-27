@@ -1,8 +1,8 @@
 import "server-only";
 import { NotNow, approvedPlan } from "./consult";
-import { addDays, daysBetween, greeting, manilaDay, shortDay } from "./day";
-import type { Approved, Consult, Day, Dose, Pain, Reminders, ShareChoice, Shared, TodayView } from "./types";
-import { plain } from "./words";
+import { greeting, manilaDay } from "./day";
+import type { Consult, Day, Dose, Pain, Reminders, ShareChoice, Shared, TodayView } from "./types";
+import { nextVisit } from "./visit";
 
 const MAX_PAINS = 50;
 const FIVE_MINUTES = 5 * 60 * 1000;
@@ -59,7 +59,7 @@ export const careCan = {
     if (!approvedPlan(c)) throw new NotNow();
     c.sharing = { at: now, pick };
     if (!c.shared) return;
-    const { at, doses, moods, sleeps, pains, questions } = c.shared;
+    const { at, doses, moods, sleeps, pains, questions, story } = c.shared;
     c.shared = orNothing({
       at,
       doses: pick.doses ? doses : null,
@@ -67,6 +67,7 @@ export const careCan = {
       pains: pick.pains ? pains : null,
       questions: pick.questions ? questions : null,
       sleeps: pick.moods ? (sleeps ?? null) : null,
+      story,
     });
   },
   /** Everything she noted down herself, here and on the doctor's page. The plan stays. */
@@ -91,7 +92,7 @@ export function sharingNow(c: Consult): ShareChoice {
 export const remindersOf = (c: Consult): Reminders => c.reminders ?? { dose: true, mood: true, hide: false };
 
 /** Everything Mika could share. The page shows her this, and sharing copies the parts she picks. */
-export function shareable(c: Consult, now = Date.now()): { [K in keyof Shared]-?: NonNullable<Shared[K]> } {
+export function shareable(c: Consult, now = Date.now()): { [K in keyof Omit<Shared, "story">]-?: NonNullable<Shared[K]> } {
   return {
     at: now,
     doses: c.days.flatMap(({ day, dose }) => (dose ? [{ day, taken: dose.value === "taken" }] : [])),
@@ -102,11 +103,10 @@ export function shareable(c: Consult, now = Date.now()): { [K in keyof Shared]-?
   };
 }
 
-/** "Dec 23" when the plan has that date. When it only says two weeks, about that long after approval. */
-function backOn({ plan, at }: Approved): string | null {
-  const date = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/.exec(plan.visit)?.[0];
-  if (date) return date;
-  return /\b(two|2|dalawang) (weeks|linggo)\b/.test(plain(plan.visit)) ? `mga ${shortDay(addDays(manilaDay(at), 14))}` : null;
+/** The approved copy, the wait until the next visit, and what she wrote down to ask. null until the doctor has approved the plan. */
+export function notesView(c: Consult, now = Date.now()) {
+  const approved = approvedPlan(c);
+  return approved && { approved, visit: nextVisit(approved, now), questions: c.questions.filter((q) => q.fromChat).map((q) => q.text) };
 }
 
 /** null until the doctor has approved the plan. */
@@ -116,13 +116,12 @@ export function todayView(c: Consult, now = Date.now()): TodayView | null {
   const day = c.days.find((one) => one.day === manilaDay(now));
   const remind = remindersOf(c);
   return {
-    hello: `${approved.story?.hello ?? greeting(now)}, Mika`,
+    hello: `${greeting(now)}, Mika`,
     medicine: remind.hide ? null : (approved.story?.medicine ?? approved.plan.medicine),
     dose: day?.dose ?? null,
     mood: day?.mood ?? null,
     sleep: day?.sleep ?? null,
-    dayNumber: approved.story?.day ?? daysBetween(manilaDay(approved.at), manilaDay(now)) + 1,
-    back: backOn(approved),
+    visit: nextVisit(approved, now),
     remind,
   };
 }

@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect } from "react";
-import { Icon } from "../icons";
+import { Icon, Stop } from "../icons";
 import { useVoice } from "./useVoice";
 
 type Props = {
@@ -29,16 +29,16 @@ export function Speak({ heard, blocked, children }: Props) {
         type="button"
         disabled={voice.step === "writing"}
         onClick={on ? voice.stop : voice.start}
-        aria-label={on ? "Tapos na ako" : "Magsalita"}
+        aria-label={on ? "I’m done" : "Speak"}
         className="flex size-[104px] flex-none cursor-pointer touch-manipulation items-center justify-center rounded-full bg-press text-white disabled:bg-rest disabled:text-quiet"
       >
-        {on ? <span className="animate-pulse font-title text-[32px] font-bold">{voice.left}</span> : <Icon name="mic" size={44} />}
+        {on ? <Stop size={34} /> : <Icon name="mic" size={44} />}
       </button>
-      <p role="status" className="mt-[22px] short:mt-3 text-[18px]">
-        {on ? "Pindutin ulit kapag tapos ka na" : voice.step === "writing" ? "Isinusulat ko na…" : (voice.note ?? "Sabihin mo sa sarili mong salita")}
+      <p role="status" className="mt-5 text-[18px] leading-[1.4] whitespace-pre-line short:mt-3">
+        {on ? "Tap again when you’re done" : voice.step === "writing" ? "Writing it down…" : (voice.note ?? "Say it in your own words")}
       </p>
-      <p className="text-[14px] leading-snug text-quiet">Isang AI ang magsusulat. Hindi sine-save ang boses.</p>
-      <div className="mt-auto flex flex-wrap justify-center gap-x-2 pt-1">{children}</div>
+      <p className="mt-3 text-[14px] leading-snug text-quiet short:mt-1.5">An AI writes it down. Your voice is not saved.</p>
+      <div className="mt-auto flex flex-wrap justify-center gap-x-2 pt-3 short:pt-1">{children}</div>
     </div>
   );
 }

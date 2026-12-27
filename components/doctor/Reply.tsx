@@ -3,39 +3,57 @@
 import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import type { DoctorView } from "@/lib/types";
+import { Face } from "../Face";
 import type { Live } from "../useLive";
 import { DangerNote } from "./DangerNote";
+import { Said } from "./Said";
 
 type Act = Live<DoctorView>["act"];
 
-/** Mika's exact words, and the doctor's answer. */
+/** Mika's exact words beside the doctor's answer, laid out like the review. What she types replaces the suggested line. */
 export function Reply({ question, act }: { question: NonNullable<DoctorView["openQuestion"]>; act: Act }) {
   const [text, setText] = useState("");
-  const answer = text.trim();
+  const typed = text.trim();
+  const answer = typed || question.sampleAnswer;
+
   return (
-    <section className="card mt-4" aria-live="polite">
-      <p className="text-[18px]">Doc, may tanong si Mika:</p>
-      <p className="mt-1 max-h-[260px] overflow-y-auto font-title text-[23px] leading-[1.38] font-bold wrap-anywhere">“{question.text}”</p>
+    <form
+      aria-label="Mika’s question"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (answer) void act("reply", { id: question.id, text: answer });
+      }}
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        <Said title="Mika asked" text={`“${question.text}”`} />
+        <div className="flex flex-col rounded-[28px] bg-white px-8 pt-7 pb-8 max-sm:px-6">
+          <label htmlFor="answer" className="min-h-6 text-[16px] font-semibold text-quiet">
+            Your answer
+          </label>
+          <textarea
+            id="answer"
+            rows={2}
+            maxLength={MAX_TEXT}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder="Type it here"
+            className="mt-3 w-full flex-1 resize-none rounded-[8px] font-title text-[23px] leading-[1.38] font-bold placeholder:text-quiet"
+          />
+        </div>
+      </div>
       {question.danger && <DangerNote />}
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (answer) void act("reply", { id: question.id, text: answer });
-        }}
-      >
-        <label htmlFor="answer" className="mt-5 block font-semibold">
-          Your answer
-        </label>
-        <textarea
-          id="answer"
-          rows={2}
-          maxLength={MAX_TEXT}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Mika will see your exact words."
-          className="field mt-2"
-        />
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-5">
+        <Face feeling="listen" className="size-24" />
+        <p className="flex-[1_1_300px] text-[19px] wrap-anywhere">
+          {!typed && question.sampleAnswer ? (
+            <>
+              You could say: <strong>“{question.sampleAnswer}”</strong>
+            </>
+          ) : (
+            "Mika will see your exact words."
+          )}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <button type="submit" className="btn-main" disabled={!answer}>
             Send to Mika
           </button>
@@ -43,12 +61,7 @@ export function Reply({ question, act }: { question: NonNullable<DoctorView["ope
             Save for later
           </button>
         </div>
-      </form>
-      {question.sampleAnswer && (
-        <button type="button" className="btn-soft mt-3 text-left" onClick={() => act("reply", { id: question.id, text: question.sampleAnswer })}>
-          Send the sample answer: “{question.sampleAnswer}”
-        </button>
-      )}
-    </section>
+      </div>
+    </form>
   );
 }

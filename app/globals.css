@@ -16,6 +16,10 @@
   --color-ink: #242933;
   --color-quiet: #5e6470;
   --color-rest: #d2d7e0;
+  /* Doc Buddy's hair, for the doctor's name. */
+  --color-hair: #b4483c;
+  /* A thin line straight on the paint. */
+  --color-rule: rgb(0 85 152 / 35%);
 
   --font-title: var(--font-montserrat), "Segoe UI", sans-serif;
   --font-body: var(--font-open-sans), "Segoe UI", sans-serif;
@@ -32,7 +36,8 @@
 
   /* Phones fill the strip behind the gesture bar with this colour, so it matches the bottom of the screen. */
   body:has(.paint) {
-    background: var(--color-pale);
+    /* The middle color of the paint. */
+    background: #c2e4f8;
   }
 
   body:has([data-ends-white]) {
@@ -67,7 +72,7 @@
   }
 }
 
-/* Behind the patient's screens: the paint texture at 20% strength over pale blue. */
+/* Behind the patient's screens: the paint texture at 30% strength over pale blue. Text straight on it is ink or dark blue, so it stays readable. */
 @utility paint {
   position: relative;
   isolation: isolate;
@@ -79,7 +84,7 @@
     inset: 0;
     z-index: -1;
     background: url("/paint.webp") center / cover;
-    opacity: 0.2;
+    opacity: 0.3;
     pointer-events: none;
   }
 }
@@ -153,6 +158,23 @@
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Each new note lights up for a moment, so the doctor sees that it was added. */
+@utility light-up {
+  border-radius: 18px;
+  animation: light-up 1.8s ease-out;
+}
+
+@keyframes light-up {
+  from,
+  40% {
+    background: var(--color-pale);
+  }
+
+  to {
+    background: transparent;
   }
 }
 
@@ -238,4 +260,153 @@
   border-radius: 28px;
   background: #fff;
   padding: 24px 28px;
+}
+
+/* Mika's words above a main button. A different color, so they don't look like a button too. */
+.bubble.quoted {
+  background: var(--color-pale);
+  color: var(--color-ink);
+}
+
+/*
+ * Mika's screens and the doctor's in dark mode. The names stay the same and only the colors change.
+ * These rules sit outside every layer, so they win over the class names on the page.
+ */
+[data-look="dark"] {
+  --color-page: #1b3355;
+  --color-pale: #3a5e92;
+  --color-press: #8bcbff;
+  --color-press-dark: #e3f1ff;
+  --color-done: #2fa567;
+  --color-ink: #eaf2fb;
+  --color-quiet: #c9d7e8;
+  --color-rest: #3f5a80;
+  --color-hair: #e37b70;
+  --color-rule: #34527e;
+  --night: #091529;
+  --night-card: #243f67;
+  --night-card-top: #2b4a76;
+  --night-edge: #4a6fa5;
+  --night-menu: #12233f;
+  color: var(--color-ink);
+  color-scheme: dark;
+
+  /* The doctor's cards are large, so they are darker than Mika's and easier on the eyes. */
+  .desk {
+    --color-page: #0f1f38;
+    --night-card: #182d4c;
+    --night-card-top: #1c3454;
+    --night-edge: #34527e;
+  }
+
+  /* The lower half of Notes: one large sheet, so it is darker than a card. */
+  .sheet {
+    --color-page: #0f2038;
+    --color-pale: #2b4a76;
+    --color-rest: #34527e;
+    --night-card: #182d4c;
+    --night-edge: #34527e;
+  }
+
+  .paint {
+    background: var(--night);
+
+    &::before {
+      opacity: 0.13;
+      filter: brightness(0.8);
+    }
+  }
+
+  /* Only slightly dimmer, so she sits in the night colors and still looks bright. */
+  [data-mascot] {
+    filter: brightness(0.93);
+  }
+
+  /*
+   * Cards and round buttons: lighter than the background, with a thin edge. The little tail of a speech bubble has no edge.
+   * :where() keeps these two weak, so the exceptions after them win.
+   */
+  .bg-white:where(:not([role="switch"] *)) {
+    background: var(--night-card);
+  }
+
+  .bg-white:where([class*="rounded-["], .rounded-full, .btn-soft, .field):where(:not(.rotate-45, [role="switch"] *)) {
+    box-shadow: inset 0 0 0 1.5px var(--night-edge);
+  }
+
+  .bg-white[class*="rounded-[28px]"],
+  .card {
+    background: linear-gradient(var(--night-card-top), var(--night-card));
+    box-shadow:
+      inset 0 0 0 1.5px var(--night-edge),
+      0 14px 34px rgb(0 0 0 / 55%),
+      0 0 28px rgb(90 169 255 / 12%);
+  }
+
+  .bg-white[class*="rounded-t-"] {
+    box-shadow: inset 0 1.5px 0 var(--night-edge);
+  }
+
+  nav.bg-white {
+    background: var(--night-menu);
+    box-shadow: inset 0 1.5px 0 #2c4870;
+  }
+
+  /* The bar to the next visit. */
+  .h-3.bg-white {
+    background: #3a5884;
+    box-shadow: none;
+
+    & .bg-done {
+      background: #3dbb77;
+    }
+  }
+
+  /* Light blue buttons need dark words. */
+  .btn-main:not(:disabled, .bg-danger),
+  .bg-press:not(:disabled),
+  .bg-ink,
+  .bubble {
+    color: var(--night);
+  }
+
+  .bubble.quoted {
+    background: var(--color-ink);
+    color: var(--night);
+  }
+
+  /* Soft blue by day, and the same light blue as the main button at night. */
+  .lit {
+    background: var(--color-press);
+    color: var(--night);
+
+    & .text-quiet {
+      color: #24405f;
+    }
+  }
+
+  .text-danger {
+    color: #ffada6;
+  }
+
+  [role="switch"] .bg-press {
+    background: #2f86d6;
+  }
+
+  :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+/* The strip behind the gesture bar again. */
+body:has([data-look="dark"]) {
+  background: #091529;
+}
+
+body:has([data-look="dark"] [data-ends-white]) {
+  background: #243f67;
+}
+
+body:has([data-look="dark"] nav[data-ends-white]) {
+  background: #12233f;
 }

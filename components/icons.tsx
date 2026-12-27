@@ -28,6 +28,11 @@ export function Icon({ name, size = 20 }: { name: keyof typeof SHAPES; size?: nu
   );
 }
 
+/** She is being recorded, and a tap ends it. No numbers, because a countdown rushes her. */
+export const Stop = ({ size }: { size: number }) => (
+  <span aria-hidden="true" className="block flex-none animate-pulse rounded-[22%] bg-current" style={{ width: size, height: size }} />
+);
+
 /** A green tick when something is done, a grey dot while it is not. */
 export function Tick({ done = true, large = false }: { done?: boolean; large?: boolean }) {
   return (

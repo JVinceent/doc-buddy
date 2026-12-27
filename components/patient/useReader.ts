@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const NO_VOICE = "Walang boses ang device na ito. Basahin muna natin dito.";
+const NO_VOICE = "This device has no voice. Let’s read it here for now.";
 
-/** iPhones and Android phones name the Filipino voice differently. */
-const filipino = (voice: SpeechSynthesisVoice) => /^(fil|tl)\b/i.test(voice.lang);
+/** A Philippine English voice first, then any other English one. */
+const english = (voices: SpeechSynthesisVoice[]) => voices.find(({ lang }) => /^en[-_]PH/i.test(lang)) ?? voices.find(({ lang }) => /^en\b|^en_/i.test(lang));
 
 /** Reads text aloud with the device's own voice. No AI is involved. */
 export function useReader() {
@@ -38,11 +38,11 @@ export function useReader() {
     if (!speech) return quiet();
     speech.cancel();
     const mine = (round.current += 1);
-    const voice = speech.getVoices().find(filipino);
+    const voice = english(speech.getVoices());
     setPlaying(true);
     parts.forEach((text, i) => {
       const words = new SpeechSynthesisUtterance(text);
-      words.lang = voice?.lang ?? "fil-PH";
+      words.lang = voice?.lang ?? "en-US";
       if (voice) words.voice = voice;
       words.rate = 0.95;
       words.onerror = () => mine === round.current && quiet();

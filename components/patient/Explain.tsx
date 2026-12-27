@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PARTS, type PatientView } from "@/lib/types";
-import { HelpButton, QuietHelp } from "../help/HelpProvider";
+import type { PatientView } from "@/lib/types";
+import { HelpButton } from "../help/HelpProvider";
 import { Mascot } from "../mascot/Mascot";
+import { Steps } from "../Steps";
 import type { Live } from "../useLive";
-import { AskDoc, AskedCard, SAVED_LINE } from "./AskDoc";
+import { AskDoc, AskedCard, DocSays, SAVED_LINE } from "./AskDoc";
 import { Back } from "./Back";
-import { Heard } from "./Call";
-import { PatientScreen } from "./PatientScreen";
+import { Name, PatientScreen } from "./PatientScreen";
 import { Speak } from "./Speak";
 import { useCanRecord } from "./useVoice";
 import { type Writing, WriteBox } from "./WriteBox";
@@ -22,63 +22,36 @@ export function Explain(props: Props) {
 }
 
 function OneQuestion({ view, asking, act }: Props) {
-  /** Beside the question: "Ask Doc for me", or a look back at what the call covered. */
-  const [aside, setAside] = useState<"ask" | "call" | null>(null);
+  const [toAsk, setToAsk] = useState(false);
   const [writing, setWriting] = useState<Writing | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const canRecord = useCanRecord() && !view.sampleMode && note === null;
   // With no microphone or no AI to write her words down, typing opens straight away.
   const typed = writing ?? (canRecord ? null : { step: "write" as const, text: "" });
 
-  if (aside === "call" && !view.openQuestion) {
-    return (
-      <PatientScreen start={<Back onClick={() => setAside(null)} />} sheet={460} feeling="listen" viewBox="331 -160 1389 1367" sampleMode={view.sampleMode}>
-        <p className="caption">Ito ang mga nasabi ni Doc sa tawag. May gusto ka bang itanong?</p>
-        <Heard parts={PARTS} />
-        <div className="mt-auto flex flex-col gap-1.5 pt-5">
-          <button type="button" className="btn-text" onClick={() => setAside("ask")}>
-            Ask Doc for me
-          </button>
-          <button type="button" className="btn-main" onClick={() => setAside(null)}>
-            Bumalik sa tanong
-          </button>
-        </div>
-      </PatientScreen>
-    );
-  }
-
-  const toDoc = aside === "ask" && !view.openQuestion;
+  const toDoc = toAsk && !view.openQuestion;
   const busy = toDoc || view.openQuestion !== null;
-  const full = busy || typed !== null || view.doctorSays.length > 0 || view.offerHelp !== null;
+  const full = busy || typed !== null || view.doctorSays.length > 0;
   const askDoc = (
-    <button type="button" className="btn-text" onClick={() => setAside("ask")}>
-      Ask Doc for me
+    <button type="button" className="btn-text" onClick={() => setToAsk(true)}>
+      Ask Doc a question
     </button>
   );
 
+  const checking = typed?.step === "check";
+  const canGoBack = toDoc || checking || (writing !== null && canRecord);
+
   function back() {
-    if (toDoc) setAside(null);
-    else if (typed?.step === "check") setWriting({ step: "write", text: typed.text });
-    else if (writing && canRecord) setWriting(null);
-    else setAside("call");
+    if (toDoc) setToAsk(false);
+    else if (checking) setWriting({ step: "write", text: typed.text });
+    else setWriting(null);
   }
 
   return (
     <PatientScreen
       sampleMode={view.sampleMode}
       sheet={320}
-      start={
-        <div className="flex flex-1 items-center gap-4">
-          <Back onClick={back} />
-          {asking.total > 1 && (
-            <span role="img" aria-label={`Tanong ${asking.number} sa ${asking.total}`} className="flex flex-1 gap-1.5">
-              {Array.from({ length: asking.total }, (_, i) => (
-                <i key={i} className={`h-2 flex-1 rounded ${i < asking.number - 1 ? "bg-done" : "bg-white"}`} />
-              ))}
-            </span>
-          )}
-        </div>
-      }
+      start={canGoBack && !view.openQuestion ? <Back onClick={back} /> : <Name />}
       end={<HelpButton />}
       scene={
         <>
@@ -88,30 +61,30 @@ function OneQuestion({ view, asking, act }: Props) {
             <h1 className="relative text-[22px] leading-[1.24] tracking-[-0.01em]">{asking.words}</h1>
           </div>
           {/* She is smaller while the card below is full, so the buttons stay on the screen. */}
-          <div className="relative -mt-0.5 flex-none" style={{ height: `clamp(110px, calc(100svh - ${full ? 660 : 570}px), ${full ? 184 : 274}px)` }}>
-            <ThankingMascot thanks={asking.number > 1} />
+          <div className="relative -mt-0.5 flex-none" style={{ height: `clamp(110px, calc(100svh - ${full ? 700 : 610}px), ${full ? 184 : 274}px)` }}>
+            <ThankingMascot thanks={!asking.first} />
           </div>
         </>
       }
     >
+      {!busy && (
+        <div className="mb-5 flex-none short:mb-3">
+          <Steps side="mia" now={1} />
+        </div>
+      )}
       {view.doctorSays.length > 0 && !busy && (
-        <div aria-live="polite" className="mb-3 max-h-[190px] flex-none overflow-y-auto">
-          <p className="text-[16px] font-semibold text-quiet">Dra. Cruz</p>
-          {view.doctorSays.map((line, i) => (
-            <p key={i} className="caption text-[19px]!">
-              “{line}”
-            </p>
-          ))}
+        <div aria-live="polite" className="mb-3 flex-none">
+          <DocSays lines={view.doctorSays} />
         </div>
       )}
       {view.savedQuestion && !busy && <p className="mb-4 text-[18px]">{SAVED_LINE}</p>}
       {view.openQuestion && <AskedCard text={view.openQuestion} />}
-      {toDoc && <AskDoc sample={view.sampleQuestion} voice={!view.sampleMode} send={(text) => act("ask", { text })} close={() => setAside(null)} />}
+      {toDoc && <AskDoc sample={view.sampleQuestion} voice={!view.sampleMode} send={(text) => act("ask", { text })} close={() => setToAsk(false)} />}
 
       {!busy && typed === null && (
         <Speak heard={(text) => setWriting({ step: "check", text })} blocked={setNote}>
           <button type="button" className="btn-text" onClick={() => setWriting({ step: "write", text: "" })}>
-            Mag-type na lang
+            Type instead
           </button>
           {askDoc}
         </Speak>
@@ -121,10 +94,10 @@ function OneQuestion({ view, asking, act }: Props) {
           {note && typed.step === "write" && <p className="mb-2">{note}</p>}
           <WriteBox
             id="answer"
-            label="Isulat mo sa sarili mong salita"
-            checkTitle="Tama ba ang sulat ko?"
-            sendLabel="Oo, tama"
-            sample={{ text: asking.sample, label: "Gamitin ang sample na sagot" }}
+            label="Write it in your own words"
+            checkTitle="Did I write it right?"
+            sendLabel="Yes, that’s right"
+            sample={{ text: asking.sample, label: "Use the sample answer" }}
             voice={false}
             writing={typed}
             change={setWriting}
@@ -132,11 +105,6 @@ function OneQuestion({ view, asking, act }: Props) {
           />
           {typed.step === "write" && <div className="mt-1 flex justify-center">{askDoc}</div>}
         </>
-      )}
-      {view.offerHelp && (
-        <div className="mt-2">
-          <QuietHelp about={view.offerHelp} />
-        </div>
       )}
     </PatientScreen>
   );

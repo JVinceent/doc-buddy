@@ -1,6 +1,6 @@
 /** The longest thing either side can type, in characters. */
 export const MAX_TEXT = 1000;
-/** The longest recording, in seconds. */
-export const MAX_VOICE_SECONDS = 30;
-/** Room for 30 seconds of speech from any phone. */
+/** The longest recording, in seconds. No countdown shows it, so it is long enough that few answers reach it. */
+export const MAX_VOICE_SECONDS = 60;
+/** Room for a minute of speech from any phone. */
 export const MAX_VOICE_BYTES = 1_500_000;

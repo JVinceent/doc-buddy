@@ -1,10 +1,20 @@
-import { answerFromPlan } from "@/lib/ai";
+import { answerChat } from "@/lib/ai";
 import { badRequest, handle, ok, textFrom, unknownKey, waiting } from "@/lib/api";
 import { approvedPlan, patientCan } from "@/lib/consult";
+import { MAX_TEXT } from "@/lib/limits";
 import { dangerIn } from "@/lib/safety";
 import { changeConsult, findConsult } from "@/lib/store";
-import type { ChatReply } from "@/lib/types";
+import type { ChatReply, Heard } from "@/lib/types";
 import { spendFrom } from "@/lib/work";
+
+/** The last few things she shared, so Doc Buddy can follow the conversation. They come from her page, and are not saved. */
+function earlierIn(value: unknown): Heard[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item) => typeof item?.you === "string" && typeof item?.says === "string")
+    .slice(-4)
+    .map(({ you, says }) => ({ you: you.slice(0, MAX_TEXT), says: says.slice(0, MAX_TEXT) }));
+}
 
 /** Chat reads the approved copy only, and the danger rules read Mika's words before anything else does. */
 export async function POST(request: Request, { params }: RouteContext<"/api/p/[key]/chat">) {
@@ -20,10 +30,10 @@ export async function POST(request: Request, { params }: RouteContext<"/api/p/[k
     const about = dangerIn(text);
     if (about) return reply({ kind: "help", about });
 
-    if (body.action === "ask") return reply(await answerFromPlan(approved, text, spendFrom("patient", key, "chat")));
+    if (body.action === "ask") return reply(await answerChat(approved, text, earlierIn(body.earlier), spendFrom("patient", key, "chat")));
     if (body.action === "save") {
       await changeConsult("patient", key, (c) => patientCan.save(c, text));
-      return reply({ kind: "saved", says: `Naka-save na. Makikita ito ni ${approved.by} kapag ibinahagi mo.` });
+      return reply({ kind: "saved", says: `Saved. ${approved.by} will see it if you share it.` });
     }
     return badRequest();
   });
