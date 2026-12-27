@@ -16,6 +16,10 @@
   --color-ink: #242933;
   --color-quiet: #5e6470;
   --color-rest: #d2d7e0;
+  /* Doc Buddy's hair, for the doctor's name. */
+  --color-hair: #b4483c;
+  /* A thin line straight on the paint. */
+  --color-rule: rgb(0 85 152 / 35%);
 
   --font-title: var(--font-montserrat), "Segoe UI", sans-serif;
   --font-body: var(--font-open-sans), "Segoe UI", sans-serif;
@@ -254,6 +258,8 @@
   --color-ink: #eaf2fb;
   --color-quiet: #c9d7e8;
   --color-rest: #3f5a80;
+  --color-hair: #e37b70;
+  --color-rule: #34527e;
   --night: #091529;
   --night-card: #243f67;
   --night-card-top: #2b4a76;
@@ -267,6 +273,15 @@
     --color-page: #0f1f38;
     --night-card: #182d4c;
     --night-card-top: #1c3454;
+    --night-edge: #34527e;
+  }
+
+  /* The lower half of Notes: one large sheet, so it is darker than a card. */
+  .sheet {
+    --color-page: #0f2038;
+    --color-pale: #2b4a76;
+    --color-rest: #34527e;
+    --night-card: #182d4c;
     --night-edge: #34527e;
   }
 

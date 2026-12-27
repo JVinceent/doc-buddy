@@ -20,7 +20,7 @@ import { useCanRecord, useVoice } from "./useVoice";
 const HELLO: Turn = { you: "", reply: { says: "Hi Mika. What do you want to ask about your plan?", feeling: "welcome" } };
 const HELPING = "Thank you for telling me. You are not alone. Help has people you can call now.";
 const HELPING_BODY = "Thank you for telling me. Don’t wait for Doc. Call 911 or go to the nearest ER.";
-const LATER = "I can’t answer right now. Please try again, or check Plan first.";
+const LATER = "I can’t answer right now. Please try again, or check Notes first.";
 
 const ROUND =
   "absolute right-1.5 bottom-1.5 flex size-11 cursor-pointer touch-manipulation items-center justify-center rounded-full bg-press text-white disabled:cursor-default disabled:bg-rest disabled:text-quiet";

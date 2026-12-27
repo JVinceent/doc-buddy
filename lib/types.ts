@@ -1,3 +1,4 @@
+import type { Point } from "./notes";
 import type { Danger } from "./safety";
 
 export type Who = "doctor" | "mia";
@@ -50,14 +51,14 @@ export type Answer = {
 /** `said` is the doctor's exact words, or "" when they could not be found in the call. */
 export type Draft = { text: PlanText; said: PlanText; sample: boolean };
 
-/** The fixed copy that approval saves. My Plan and Chat read this and nothing else. */
+/** The fixed copy that approval saves. Notes and Chat read this and nothing else. */
 export type Approved = {
   plan: PlanText;
   asked: { question: string; answer: string }[];
   by: string;
   at: number;
-  /** Only on the demo's made-up earlier plan: the medicine in fewer words for Today. */
-  story?: { medicine: string };
+  /** Only on the demo's made-up earlier plan: the medicine in fewer words for Today, and the short lines in Notes. */
+  story?: { medicine: string; talked?: string; agreed?: Point[] };
 };
 
 /** Mika's own notes for one day. Nothing here is a score. */

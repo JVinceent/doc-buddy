@@ -103,6 +103,12 @@ export function shareable(c: Consult, now = Date.now()): { [K in keyof Omit<Shar
   };
 }
 
+/** The approved copy, the wait until the next visit, and what she wrote down to ask. null until the doctor has approved the plan. */
+export function notesView(c: Consult, now = Date.now()) {
+  const approved = approvedPlan(c);
+  return approved && { approved, visit: nextVisit(approved, now), questions: c.questions.filter((q) => q.fromChat).map((q) => q.text) };
+}
+
 /** null until the doctor has approved the plan. */
 export function todayView(c: Consult, now = Date.now()): TodayView | null {
   const approved = approvedPlan(c);

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { MyPlan } from "@/components/patient/MyPlan";
+import { Notes } from "@/components/patient/Notes";
 import { sampleMode } from "@/lib/ai";
-import { approvedOrBack } from "../approved";
+import { notesView } from "@/lib/care";
+import { approvedConsult } from "../approved";
 
-export const metadata: Metadata = { title: "Your plan" };
+export const metadata: Metadata = { title: "Your visit" };
 
-export default async function PlanPage({ params }: PageProps<"/p/[key]/plan">) {
+export default async function NotesPage({ params }: PageProps<"/p/[key]/plan">) {
   const { key } = await params;
-  return <MyPlan patientKey={key} approved={await approvedOrBack(key)} sampleMode={sampleMode()} />;
+  return <Notes patientKey={key} {...notesView(await approvedConsult(key))!} sampleMode={sampleMode()} />;
 }

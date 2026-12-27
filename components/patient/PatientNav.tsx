@@ -5,7 +5,7 @@ import { Icon } from "../icons";
 const PLACES = [
   { at: "today", name: "Home", icon: "homeLine", iconOn: "home" },
   { at: "chat", name: "Doc Buddy", page: "talk" },
-  { at: "plan", name: "Plan", icon: "plan", iconOn: "planFull" },
+  { at: "plan", name: "Notes", icon: "plan", iconOn: "planFull" },
 ] as const;
 
 /** The menu below Mika's pages. */

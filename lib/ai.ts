@@ -205,9 +205,9 @@ const TALK_FIRST =
 const save = (says: string): ChatReply => ({ kind: "not-covered", says });
 const NOT_COVERED = "That’s not in your plan, so I won’t guess. Should I save your question for Dra. Cruz?";
 const NOT_READY =
-  "In sample mode I can only answer a few questions, so I won’t guess. Check Plan, or I can save your question for Dra. Cruz. If you’re feeling very low right now, tap Help.";
+  "In sample mode I can only answer a few questions, so I won’t guess. Check Notes, or I can save your question for Dra. Cruz. If you’re feeling very low right now, tap Help.";
 const NO_ANSWER_NOW =
-  "I can’t answer right now, so I won’t guess. Check Plan, or I can save your question for Dra. Cruz. If you’re feeling very low right now, tap Help.";
+  "I can’t answer right now, so I won’t guess. Check Notes, or I can save your question for Dra. Cruz. If you’re feeling very low right now, tap Help.";
 
 /** Only "uhmm", "ok", "hi" or "salamat po", with no question in it. */
 const SMALL_TALK =

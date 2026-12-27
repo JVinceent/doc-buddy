@@ -166,7 +166,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
                 )}
               </div>
               {/* The name waits for a tap, in case someone is beside her. */}
-              {medicine === null ? <p className="mt-2">The details are in Plan.</p> : named && <p className="mt-2 font-semibold wrap-anywhere">{medicine}</p>}
+              {medicine === null ? <p className="mt-2">The details are in Notes.</p> : named && <p className="mt-2 font-semibold wrap-anywhere">{medicine}</p>}
               <div className="mt-auto -mb-3.5 flex flex-col gap-0.5 pt-5">
                 <button type="button" className="btn-main" disabled={busy} onClick={() => note({ dose: "taken" })}>
                   I took it

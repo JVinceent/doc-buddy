@@ -55,18 +55,28 @@ export function earlierPlan(now: number): Approved {
   const today = manilaDay(now);
   return {
     plan: {
-      medicine: "Sertraline 50 mg, 1 tablet every morning, after breakfast. Keep taking it even when you feel okay.",
-      help: "Get help right away if you think about hurting yourself, feel very anxious or restless, or have barely slept for several nights.",
+      medicine: "Sertraline 50 mg, 1 tablet every morning, after breakfast. Keep taking it even when you feel okay. Do not stop taking it without talking to Dra. Cruz.",
+      help: "Get help right away if you feel worse, or think about hurting yourself.",
       visit: `${VISIT_DAY.format(new Date(addDays(today, 9)))}, 4:00 PM, online.`,
     },
-    asked: [],
+    asked: [{ question: SAMPLE_QUESTION, answer: SAMPLE_REPLY.replace("Good question! ", "") }],
     by: "Dra. Cruz",
     at: Date.parse(`${addDays(today, -5)}T16:00:00+08:00`),
-    story: { medicine: "Sertraline 50 mg, 1 tablet, after breakfast" },
+    // Each short line says the same as the plan above. Change both together.
+    story: {
+      medicine: "Sertraline 50 mg, 1 tablet, after breakfast",
+      talked: "You told Dra. Cruz you’ve been tired for about a month. You made this plan together.",
+      agreed: [
+        { say: "Take one tablet", when: "Every morning, after breakfast", hidden: { text: "Sertraline 50 mg", label: "Show medicine name" } },
+        { say: "Keep taking it", when: "Even when you feel okay" },
+        { say: "Talk to Dra. Cruz", when: "Before you stop taking it" },
+        { say: "Get help right away", when: "If you feel worse, or think about hurting yourself", help: true },
+      ],
+    },
   };
 }
 
-/** What the doctor's summary shows before Mika shares notes of her own: Dec 10 to 23, from fortnight.ts. Her switches and "Erase my notes" work on it too. */
+/** What the doctor's summary shows before Mika shares notes of her own: Dec 10 to 23, from fortnight.ts. Her switches and erasing work on it too. */
 export const EARLIER_NOTES: Shared = {
   at: Date.parse("2026-12-23T08:12:00+08:00"),
   doses: [],

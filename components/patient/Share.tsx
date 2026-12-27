@@ -77,7 +77,7 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
     if (!(await save({ erase: true }))) return;
     forgetChat();
     setSure(false);
-    setNote("Your notes are erased. Your plan is still here.");
+    setNote("Your check-ins and questions are erased. Your visit notes are still here.");
   }
 
   if (gone) return <PatientGone />;
@@ -148,7 +148,7 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
           <div className="pb-4">
             <p>When you speak, an AI writes it down. Your voice is not saved.</p>
             {sure ? (
-              <div role="group" aria-label="Erase my notes" className="mt-3">
+              <div role="group" aria-label="Erase my check-ins and questions" className="mt-3">
                 <p className="font-semibold">This erases your medicine, mood, sleep, pain and question notes, and what you already shared with Doc.</p>
                 <div className="mt-1 flex flex-wrap gap-x-5">
                   <button type="button" className="btn-text px-0 text-danger" disabled={busy} onClick={erase}>
@@ -161,7 +161,7 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
               </div>
             ) : (
               <button type="button" className="btn-text px-0 text-danger" onClick={() => setSure(true)}>
-                Erase my notes
+                Erase my check-ins and questions
               </button>
             )}
             <div className="flex flex-col items-start">
