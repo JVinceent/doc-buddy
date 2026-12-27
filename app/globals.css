@@ -270,6 +270,11 @@
     }
   }
 
+  /* Only slightly dimmer, so she sits in the night colors and still looks bright. */
+  [data-mascot] {
+    filter: brightness(0.93);
+  }
+
   /*
    * Cards and round buttons: lighter than the background, with a thin edge. The little tail of a speech bubble has no edge.
    * :where() keeps these two weak, so the exceptions after them win.

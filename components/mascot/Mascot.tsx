@@ -52,5 +52,5 @@ export function Mascot({ feeling = "welcome", viewBox = "330 150 1388 1340", sti
     buddy.current?.play(feeling);
   }, [feeling]);
 
-  return <div ref={host} aria-hidden="true" className={className} />;
+  return <div ref={host} data-mascot aria-hidden="true" className={className} />;
 }
