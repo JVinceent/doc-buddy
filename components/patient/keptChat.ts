@@ -8,6 +8,8 @@ export type Reply = {
   sample?: boolean;
   /** Saved, so the next step is to share it. */
   saved?: boolean;
+  /** What she shared, when Doc Buddy only listened. */
+  heard?: string;
   /** The question she can save for the doctor. */
   canSave?: string;
 };

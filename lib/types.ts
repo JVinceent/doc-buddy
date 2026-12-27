@@ -255,6 +255,9 @@ export type DoctorView = {
   nextInMs: number | null;
 };
 
+/** Something Mika shared in Chat, and how Doc Buddy listened. */
+export type Heard = { you: string; says: string };
+
 /** What Doc Buddy answers in Chat. An answer always carries the approved text it came from. */
 export type ChatReply =
   | { kind: "help"; about: Danger }
@@ -262,4 +265,6 @@ export type ChatReply =
   | { kind: "not-covered"; says: string }
   /** Nothing was asked, so there is nothing to look up or save. */
   | { kind: "here"; says: string }
+  /** She shared a feeling, and Doc Buddy listens. The first time, it also offers to save it for the doctor. */
+  | { kind: "heard"; says: string; offer: boolean }
   | { kind: "saved"; says: string };

@@ -95,6 +95,17 @@ test("a word that asks nothing gets a kind reply, not an offer to save it", asyn
   assert.equal((await chat("ok gusto ko nang mamatay")).body.kind, "help");
 });
 
+test("a feeling is listened to, and the offer to save it comes only once", async () => {
+  const first = (await chat("Everything feels heavy today")).body;
+  assert.equal(first.kind, "heard");
+  assert.equal(first.offer, true);
+  assert.match(first.says, /That sounds hard\. I’m glad you told me\. .*tap Help\.$/);
+  const { patientKey } = (await send("/api/demo")).body;
+  const next = (await send(`/api/p/${patientKey}/chat`, { action: "ask", text: "My classmates left me out again", earlier: [{ you: "Everything feels heavy today", says: first.says }] })).body;
+  assert.deepEqual([next.kind, next.offer], ["heard", false]);
+  assert.equal((await chat("I feel tired, is it the medicine?")).body.kind, "not-covered");
+});
+
 test("the plan's own words answer the questions Doc Buddy suggests", async () => {
   const about = async (text) => (await chat(text)).body;
   assert.match((await about("What did Doc say about my medicine?")).source.text, /^Sertraline 50 mg, 1 tablet every day/);

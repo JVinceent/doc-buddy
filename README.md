@@ -36,6 +36,7 @@ Mika's screens and the doctor's have a light and a dark mode. By default they tu
 - For chest pain, trouble breathing or fainting, Help now shows 911 and the nearest ER first, with the crisis lines below.
 - A strong or dangerous pain report also opens Help now. It is saved and marked urgent, but the doctor sees it only after the patient shares it. Nobody is alerted automatically.
 - In Chat, the AI only picks which part of the approved plan fits the question. The app then shows that part word for word. If nothing fits, it says so and offers to save the question.
+- When the patient shares a feeling instead of a question, the AI writes a short, kind reply. It only listens. A fixed rule swaps the reply for a safe line if it contains advice, medicine or promises. If the AI notices a hint of self-harm that the danger words missed, Help now opens.
 - If the AI is unavailable, answers show as "Not checked yet". Saved sample results are always labelled.
 
 ## What is simulated
@@ -80,7 +81,7 @@ Open http://localhost:3000. This works without any account, in sample mode.
 
 ## Known limits
 
-- No doctor has reviewed the medicine, coffee, warning, danger-word or pain rules yet. A real doctor must check them before any real use.
+- No doctor has reviewed the medicine, coffee, warning, danger-word or pain rules yet, or how Chat replies to feelings. A real doctor must check them before any real use.
 - The danger-word rules will miss some phrases. In our last test with 21 new self-harm phrases they caught 10, and we then added the others. The help button is on every patient screen for this reason.
 - The app's text is in English for now. Patients can still type or speak in Tagalog or Taglish, and the danger-word rules cover both.
 - Taglish speech to text has not been tested with real voices, and the AI can misjudge an answer. The doctor always sees the patient's exact words and decides.
@@ -89,7 +90,7 @@ Open http://localhost:3000. This works without any account, in sample mode.
 - Consults cannot be opened after one day. They are deleted the next time someone starts a demo.
 - Reminders appear inside the page only. There are no notifications.
 - Reading the plan aloud uses the phone's own voice. It uses an English voice, or says that the device has none.
-- Each demo has a limit of 25 AI calls, and the free AI service has its own daily limit.
+- Each demo has a limit of 40 AI calls, and the free AI service has its own daily limit.
 
 ## License
 

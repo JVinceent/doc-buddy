@@ -134,6 +134,8 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
     if (about) return help(words, about);
     if (busy) return;
 
+    // Only what she shared before, so Doc Buddy can follow along. Messages that opened Help are never sent.
+    const earlier = turns.flatMap(({ reply }) => (reply?.heard ? [{ you: reply.heard, says: reply.says }] : [])).slice(-4);
     voice.clear();
     add({ you: shown ?? words });
     setText("");
@@ -142,7 +144,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
       const response = await fetch(`/api/p/${patientKey}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, text: words }),
+        body: JSON.stringify({ action, text: words, earlier }),
       });
       if (response.status === 404) return setGone(true);
       if (response.status === 403) return router.replace(`/p/${patientKey}`);
@@ -160,7 +162,8 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
         feeling: reply.kind === "saved" ? "happy" : reply.kind === "plan" ? "welcome" : "listen",
         source: reply.kind === "plan" ? reply.source : undefined,
         sample: reply.kind === "plan" && reply.sample,
-        canSave: reply.kind === "not-covered" ? words : undefined,
+        canSave: reply.kind === "not-covered" || (reply.kind === "heard" && reply.offer) ? words : undefined,
+        heard: reply.kind === "heard" ? words : undefined,
         saved: reply.kind === "saved",
       });
     } catch {
@@ -234,6 +237,11 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
                       Not now
                     </button>
                   </>
+                ) : last?.heard ? (
+                  // She is sharing something, so no questions about the plan get in the way.
+                  <button type="button" className={chip} onClick={() => send("save", last.heard!, "Save this for Doc")}>
+                    Save this for Doc
+                  </button>
                 ) : (
                   <>
                     {last?.saved ? (

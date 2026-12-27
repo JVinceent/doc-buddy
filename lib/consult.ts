@@ -30,9 +30,9 @@ const LIVE_EVERY = 1000;
 
 const MAX_QUESTIONS = 100;
 
-/** AI calls for one demo: at most 25, and at most 8 of them in Chat. */
-const MAX_CALLS = 25;
-const MAX_CHAT_CALLS = 8;
+/** AI calls for one demo: at most 40, and at most 24 of them in Chat, so talking is not cut short. */
+const MAX_CALLS = 40;
+const MAX_CHAT_CALLS = 24;
 /** Before approval, speech stops here, so there is always enough left to check Mika's answers. */
 const SPEECH_STOPS_AT = 18;
 
