@@ -256,10 +256,19 @@
   --color-rest: #3f5a80;
   --night: #091529;
   --night-card: #243f67;
+  --night-card-top: #2b4a76;
   --night-edge: #4a6fa5;
   --night-menu: #12233f;
   color: var(--color-ink);
   color-scheme: dark;
+
+  /* The doctor's cards are large, so they are darker than Mika's and easier on the eyes. */
+  .desk {
+    --color-page: #0f1f38;
+    --night-card: #182d4c;
+    --night-card-top: #1c3454;
+    --night-edge: #34527e;
+  }
 
   .paint {
     background: var(--night);
@@ -289,7 +298,7 @@
 
   .bg-white[class*="rounded-[28px]"],
   .card {
-    background: linear-gradient(#2b4a76, var(--night-card));
+    background: linear-gradient(var(--night-card-top), var(--night-card));
     box-shadow:
       inset 0 0 0 1.5px var(--night-edge),
       0 14px 34px rgb(0 0 0 / 55%),
