@@ -161,6 +161,37 @@
   }
 }
 
+/* A new note opens its own space and lights up for a moment, so she sees what was added. */
+@utility arrive {
+  animation:
+    arrive 0.45s ease-out,
+    arrive-light 2.2s ease-out;
+  border-radius: 14px;
+}
+
+@keyframes arrive {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes arrive-light {
+  from,
+  40% {
+    background: var(--color-pale);
+  }
+
+  to {
+    background: transparent;
+  }
+}
+
 /* A box to type in. */
 @utility field {
   width: 100%;

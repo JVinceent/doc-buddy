@@ -1,6 +1,6 @@
 import "server-only";
 import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
-import { hasOpenQuestion, linesSaid, nextCaptionIn, skipToEnd, syncClock } from "./clock";
+import { hasOpenQuestion, linesSaid, nextChangeIn, notesTaken, skipToEnd, syncClock } from "./clock";
 import { type Danger, dangerIn, hasDangerWords } from "./safety";
 import { PLAN_SAID_AFTER, SAMPLE_AGAIN, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY, earlierPlan } from "./sample-consult";
 import {
@@ -282,6 +282,7 @@ function callView(c: Consult, now: number): CallView | null {
     said,
     caption: answer ? { who: "doctor", text: answer } : (said.at(-1) ?? null),
     heard: PARTS.filter((part) => said.length >= SAMPLE_PLAN[part].line),
+    notes: notesTaken(c, now),
     done: said.length === SAMPLE_CALL.length,
     paused: c.patientPaused,
   };
@@ -332,7 +333,7 @@ export function patientView(c: Consult, now = Date.now()): PatientView {
     savedQuestion: justSettled(c, now, "saved")?.text ?? null,
     offerHelp: helpFor([...c.questions, ...c.answers].filter((said) => said.danger).map((said) => said.text)),
     hasPlan: approvedPlan(c) !== null,
-    nextInMs: nextCaptionIn(c, now),
+    nextInMs: nextChangeIn(c, now),
   };
 }
 
@@ -378,6 +379,6 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
     draft: c.draft,
     approved: approvedPlan(c),
     shared: c.shared,
-    nextInMs: nextCaptionIn(c, now),
+    nextInMs: nextChangeIn(c, now),
   };
 }

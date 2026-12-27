@@ -81,3 +81,18 @@ test("a sentence is split only when half of it can't mislead her, and a medicine
     assert.doesNotMatch(page, /Take 1 tablet|sertraline|escitalopram/i, medicine);
   }
 });
+
+test("in the call, a note shows only once the doctor has said something for the plan", async () => {
+  const { patientKey, doctorKey } = (await send("/api/demo")).body;
+  await send(`/api/p/${patientKey}`, { action: "agree" });
+  await send(`/api/d/${doctorKey}`, { action: "agree" });
+  const call = async () => (await (await fetch(`${SITE}/api/p/${patientKey}`)).json()).call;
+  const start = await call();
+  assert.ok(start.caption);
+  assert.deepEqual(start.notes, []);
+  await send(`/api/d/${doctorKey}`, { action: "skip" });
+  assert.deepEqual(
+    (await call()).notes.map(({ say }) => say),
+    ["Take 1 tablet", "Keep taking it", "Do not stop taking it", "Get help right away", "Next video call"],
+  );
+});

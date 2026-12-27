@@ -1,19 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PARTS, type PatientView } from "@/lib/types";
+import { PARTS, type Part, type PatientView } from "@/lib/types";
 import { HelpButton, QuietHelp } from "../help/HelpProvider";
+import { Tick } from "../icons";
 import { Mascot } from "../mascot/Mascot";
 import type { Live } from "../useLive";
 import { AskDoc, AskedCard, SAVED_LINE } from "./AskDoc";
 import { Back } from "./Back";
-import { Heard } from "./Call";
 import { PatientScreen } from "./PatientScreen";
 import { Speak } from "./Speak";
 import { useCanRecord } from "./useVoice";
 import { type Writing, WriteBox } from "./WriteBox";
 
 type Props = { view: PatientView; asking: NonNullable<PatientView["asking"]>; act: Live<PatientView>["act"] };
+
+const PART_NAMES: Record<Part, string> = { medicine: "Medicine", help: "When to get help", visit: "Next visit" };
+
+/** The parts of the plan Doc covered. Names only, because the notes themselves would answer the question for her. */
+function Covered() {
+  return (
+    <ul className="mt-8 flex flex-col gap-[18px] text-[18px] short:mt-4 short:gap-2">
+      {PARTS.map((part) => (
+        <li key={part} className="flex items-center gap-3.5">
+          <Tick />
+          {PART_NAMES[part]}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Doc Buddy asks one thing at a time, and thanks her each time. She never sees how it went. */
 export function Explain(props: Props) {
@@ -34,7 +50,7 @@ function OneQuestion({ view, asking, act }: Props) {
     return (
       <PatientScreen start={<Back onClick={() => setAside(null)} />} sheet={460} feeling="listen" viewBox="331 -160 1389 1367" sampleMode={view.sampleMode}>
         <p className="caption">This is what Doc covered in the call. Do you want to ask anything?</p>
-        <Heard parts={PARTS} />
+        <Covered />
         <div className="mt-auto flex flex-col gap-1.5 pt-5">
           <button type="button" className="btn-text" onClick={() => setAside("ask")}>
             Ask Doc for me

@@ -187,11 +187,16 @@ export type Consult = {
   calls: { all: number; chat: number };
 };
 
+/** One thing for Mika to do, in a few words, written down as the doctor says it. */
+export type CallNote = { say: string; when: string };
+
 export type CallView = {
   said: Line[];
   caption: Line | null;
   /** The parts of the plan Dra. Cruz has said so far. */
   heard: Part[];
+  /** What Doc Buddy has written down so far. Empty until something belongs in the plan. */
+  notes: CallNote[];
   done: boolean;
   paused: boolean;
 };

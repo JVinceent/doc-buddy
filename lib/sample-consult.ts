@@ -1,11 +1,12 @@
 import { addDays, manilaDay } from "./day";
-import type { Approved, Line, Part, Shared } from "./types";
+import type { Approved, CallNote, Line, Part, Shared } from "./types";
 
 /**
  * A made-up consult. Mika and Dra. Cruz are not real people.
  * Needs a real doctor's check: the medicine, coffee and warning lines.
+ * `notes` is what Doc Buddy writes down, and how long after the line starts. Each says the same as the line. Change both together.
  */
-export const SAMPLE_CALL: (Line & { ms: number })[] = [
+export const SAMPLE_CALL: (Line & { ms: number; notes?: (CallNote & { after: number })[] })[] = [
   { who: "doctor", text: "Hi Mika, how have you been these past few weeks?", ms: 3000 },
   { who: "mia", text: "I’m always tired, Doc. It’s been about a month.", ms: 3000 },
   {
@@ -18,13 +19,24 @@ export const SAMPLE_CALL: (Line & { ms: number })[] = [
     who: "doctor",
     text: "Okay, this is our plan. One tablet every day, after breakfast. Keep taking it even when you feel okay. Don’t stop taking it without talking to me first.",
     ms: 5000,
+    notes: [
+      { after: 600, say: "Take 1 tablet", when: "Every day, after breakfast" },
+      { after: 2100, say: "Keep taking it", when: "Even when you feel okay" },
+      { after: 3600, say: "Do not stop taking it", when: "Without talking to Dra. Cruz" },
+    ],
   },
   {
     who: "doctor",
     text: "If you feel worse, or think about hurting yourself, get help right away.",
     ms: 5000,
+    notes: [{ after: 1200, say: "Get help right away", when: "If you feel worse, or think about hurting yourself" }],
   },
-  { who: "doctor", text: "Come back after two weeks, at 4:00 PM, for another video call. Do you understand?", ms: 5000 },
+  {
+    who: "doctor",
+    text: "Come back after two weeks, at 4:00 PM, for another video call. Do you understand?",
+    ms: 5000,
+    notes: [{ after: 1200, say: "Next video call", when: "After two weeks, at 4:00 PM" }],
+  },
   { who: "mia", text: "Yes, Doc.", ms: 3000 },
 ];
 

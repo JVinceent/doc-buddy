@@ -1,8 +1,11 @@
 import { SAMPLE_CALL } from "./sample-consult";
-import type { Consult } from "./types";
+import type { CallNote, Consult } from "./types";
 
 const STARTS = SAMPLE_CALL.map((_, i) => SAMPLE_CALL.slice(0, i).reduce((sum, line) => sum + line.ms, 0));
 const TOTAL = SAMPLE_CALL.reduce((sum, line) => sum + line.ms, 0);
+const NOTES = SAMPLE_CALL.flatMap(({ notes = [] }, i) => notes.map(({ after, say, when }) => ({ at: STARTS[i] + after, note: { say, when } })));
+/** Every time something new shows: a caption or a note. */
+const MOMENTS = [...STARTS, ...NOTES.map(({ at }) => at)].sort((a, b) => a - b);
 
 export const hasOpenQuestion = (c: Consult) => c.questions.some((q) => q.status === "open");
 
@@ -18,13 +21,20 @@ export function linesSaid(c: Consult, now: number): number {
   return STARTS.filter((start) => start <= at).length;
 }
 
-/** Milliseconds until the next caption, or null when nothing is on its way. */
-export function nextCaptionIn(c: Consult, now: number): number | null {
+/** What Doc Buddy has written down so far. */
+export function notesTaken(c: Consult, now: number): CallNote[] {
+  const at = elapsed(c, now);
+  return NOTES.filter((one) => one.at <= at).map(({ note }) => note);
+}
+
+/** Milliseconds until the next caption or note, or null when nothing is on its way. */
+export function nextChangeIn(c: Consult, now: number): number | null {
   if (c.stage !== "call" || (c.pausedSince !== null && c.resumeAt === null)) return null;
-  const next = STARTS[linesSaid(c, now)];
+  const at = elapsed(c, now);
+  const next = MOMENTS.find((one) => one > at);
   if (next === undefined) return null;
   const hold = c.resumeAt === null ? 0 : Math.max(0, c.resumeAt - now);
-  return hold + next - elapsed(c, now);
+  return hold + next - at;
 }
 
 /** Stops or restarts the captions after a change. `hold` keeps an answer on screen first. */
