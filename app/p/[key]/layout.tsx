@@ -6,7 +6,7 @@ import { LOOK_COOKIE, lookFrom } from "@/lib/look";
 
 export default async function PatientLayout({ children }: { children: React.ReactNode }) {
   return (
-    <LookProvider first={lookFrom((await cookies()).get(LOOK_COOKIE)?.value)} firstNight={isNight()}>
+    <LookProvider cookie={LOOK_COOKIE} first={lookFrom((await cookies()).get(LOOK_COOKIE)?.value)} firstNight={isNight()}>
       <HelpProvider>{children}</HelpProvider>
     </LookProvider>
   );

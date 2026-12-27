@@ -1,4 +1,5 @@
 import { Brand } from "../Brand";
+import { LookButtons } from "../LookButtons";
 import { SampleMode } from "../SampleMode";
 
 type Props = {
@@ -13,7 +14,7 @@ type Props = {
 
 export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sampleMode, children }: Props) {
   return (
-    <main lang="en" className="min-h-svh bg-page px-[clamp(20px,4vw,48px)] pt-8 pb-12">
+    <main lang="en" className="min-h-svh px-[clamp(20px,4vw,48px)] pt-8 pb-12">
       <div className="mx-auto max-w-[960px]">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <Brand large />
@@ -31,6 +32,12 @@ export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sam
           </p>
         )}
         {children}
+        <footer className="mt-14 flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+          <p id="look" className="text-[15px] text-quiet">
+            Light or dark mode
+          </p>
+          <LookButtons labelledBy="look" className="w-[260px] bg-white" />
+        </footer>
       </div>
     </main>
   );
