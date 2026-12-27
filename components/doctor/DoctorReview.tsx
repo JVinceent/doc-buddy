@@ -200,7 +200,8 @@ type PlanProps = { draft: Draft; asked: DoctorView["answered"]; labelled: boolea
 
 /** Nothing here reaches Mika until the doctor approves it. */
 function Plan({ draft, asked, labelled, editing, back, act }: PlanProps) {
-  const [edit, setEdit] = useState<PlanText | null>(editing ? draft.text : null);
+  const now = { ...draft.text, talked: draft.talked ?? "" };
+  const [edit, setEdit] = useState<(PlanText & { talked: string }) | null>(editing ? now : null);
   const [busy, setBusy] = useState(false);
   const complete = PARTS.every((part) => draft.text[part].trim());
   const ready = edit !== null && PARTS.every((part) => edit[part].trim());
@@ -210,6 +211,17 @@ function Plan({ draft, asked, labelled, editing, back, act }: PlanProps) {
       <p className="flex flex-wrap items-center gap-2 text-[16px] text-quiet">Mika can’t see this until you approve it. {draft.sample && labelled && <SampleTag />}</p>
 
       <dl className="mt-4 flex flex-col gap-4 text-[18px]">
+        <div>
+          <dt className="text-[16px] font-semibold text-quiet">{edit ? <label htmlFor="plan-talked">What you talked about</label> : "What you talked about"}</dt>
+          <dd className="wrap-anywhere">
+            {edit ? (
+              <textarea id="plan-talked" rows={2} maxLength={MAX_TEXT} value={edit.talked} onChange={(event) => setEdit({ ...edit, talked: event.target.value })} className="field mt-1" />
+            ) : (
+              draft.talked || <em>Left out.</em>
+            )}
+            <p className="mt-0.5 text-[16px] text-quiet">Someone else may see Mika’s phone, so keep private things out. {edit && "Leave it empty to skip it."}</p>
+          </dd>
+        </div>
         {PARTS.map((part) => (
           <div key={part}>
             <dt className="text-[16px] font-semibold text-quiet">{edit ? <label htmlFor={`plan-${part}`}>{PART_NAMES[part]}</label> : PART_NAMES[part]}</dt>
@@ -268,7 +280,7 @@ function Plan({ draft, asked, labelled, editing, back, act }: PlanProps) {
             <button type="button" className="btn-main" disabled={!complete} onClick={() => act("approve")}>
               Approve and send to Mika
             </button>
-            <button type="button" className="btn-text" onClick={() => setEdit(draft.text)}>
+            <button type="button" className="btn-text" onClick={() => setEdit(now)}>
               Edit
             </button>
             <button type="button" className="btn-text" onClick={back}>

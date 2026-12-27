@@ -38,7 +38,8 @@ test("a question she writes for the next visit is kept, and the doctor doesn't s
   assert.equal((await send(`/api/p/${patientKey}/chat`, { action: "save", text: "gusto ko nang mamatay" })).body.kind, "help");
 });
 
-test("a plan from a new consult shows the doctor's own sentences, and the first waits for a tap", async () => {
+/** A new consult after the demo's earlier visit, up to the doctor's approval. */
+async function visit(edit) {
   const { patientKey, doctorKey } = (await send("/api/demo")).body;
   const mia = (body) => send(`/api/p/${patientKey}`, body);
   const doctor = (body) => send(`/api/d/${doctorKey}`, body);
@@ -47,17 +48,36 @@ test("a plan from a new consult shows the doctor's own sentences, and the first 
   await doctor({ action: "skip" });
   await doctor({ action: "wrapUp" });
   let view = await (await fetch(`${SITE}/api/p/${patientKey}`)).json();
-  // Until the doctor approves, the notes are still the ones from the visit before.
   while (view.asking) view = (await mia({ action: "answer", id: view.asking.id, text: "Opo" })).body;
-  assert.match(await words(`/p/${patientKey}/plan`), /What we talked about/);
+  const before = await words(`/p/${patientKey}/plan`);
+  if (edit) assert.equal((await doctor({ action: "edit", help: "Call me if you feel worse.", visit: "Friday.", ...edit })).status, 200);
   await doctor({ action: "approve" });
+  return { before, page: await words(`/p/${patientKey}/plan`) };
+}
 
-  const { plan } = await (await fetch(`${SITE}/api/p/${patientKey}/plan`)).json();
-  const page = await words(`/p/${patientKey}/plan`);
-  assert.doesNotMatch(page, /What we talked about/);
-  const at = plan.medicine.indexOf(". ") + 1;
-  assert.ok(!page.includes(plan.medicine.slice(0, at)), "the first sentence waits for a tap");
-  for (const sentence of plan.medicine.slice(at + 1).split(/(?<=\.) (?=[A-Z])/)) if (!/Dra\.$/.test(sentence) && sentence !== "Cruz.") assert.ok(page.includes(sentence), sentence);
-  assert.ok(page.includes(plan.help));
-  assert.ok(page.includes(plan.visit));
+test("a new consult gives notes in the same layout, once the doctor approves them", async () => {
+  const { before, page } = await visit();
+  // Until then she reads the notes from the visit before.
+  assert.match(before, /Show medicine name/);
+  const order = ["What we talked about", "What we agreed", "Take 1 tablet Every day, after breakfast", "Keep taking it Even when you feel okay", "Do not stop taking it Without talking to Dra. Cruz", "Get help right away If you feel worse, or think about hurting yourself", "See who to call", "For your next visit"];
+  const places = order.map((title) => page.indexOf(title));
+  assert.ok(places.every((at, i) => at > (places[i - 1] ?? -1)), `${JSON.stringify(places)} ${page}`);
+});
+
+test("the doctor can change the recap or leave it out", async () => {
+  assert.match((await visit({ medicine: "Rest.", talked: "You talked about sleep." })).page, /What we talked about You talked about sleep\./);
+  assert.doesNotMatch((await visit({ medicine: "Rest.", talked: "" })).page, /What we talked about/);
+});
+
+test("a sentence is split only when half of it can't mislead her, and a medicine's name always waits", async () => {
+  const named = (await visit({ medicine: "Sertraline 50 mg, 1 tablet every morning. Stop taking it if you get a rash." })).page;
+  assert.match(named, /Take 1 tablet Every morning Show medicine name/);
+  assert.doesNotMatch(named, /sertraline/i);
+  assert.match(named, /Stop taking it if you get a rash\./);
+  assert.match(named, /When to get help Call me if you feel worse\./);
+  for (const medicine of ["Stop sertraline 50 mg, 1 tablet every morning.", "1 tablet only if you can’t sleep.", "Lower escitalopram to 5 mg."]) {
+    const { page } = await visit({ medicine });
+    assert.match(page, /Your medicine Show details/, medicine);
+    assert.doesNotMatch(page, /Take 1 tablet|sertraline|escitalopram/i, medicine);
+  }
 });

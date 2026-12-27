@@ -33,7 +33,7 @@ type Props = {
 /** Mika's notes from the visit: only what the doctor approved, and what she wants to ask next time. */
 export function Notes({ patientKey, approved, visit, questions, sampleMode }: Props) {
   const openHelp = useHelp();
-  const { plan, asked, by, at, story } = approved;
+  const { plan, asked, by, at, talked } = approved;
   const [shown, setShown] = useState(false);
   const { playing, note, read, stop } = useReader();
   const points = agreed(approved);
@@ -41,7 +41,7 @@ export function Notes({ patientKey, approved, visit, questions, sampleMode }: Pr
   /** The hidden words are read aloud only while they are on the screen. */
   function readAll() {
     read([
-      ...(story?.talked ? ["What we talked about.", story.talked] : []),
+      ...(talked ? ["What we talked about.", talked] : []),
       "What we agreed.",
       ...points.flatMap(({ say, when, hidden }) => [say, ...(when ? [when] : []), ...(hidden && shown ? [hidden.text] : [])]),
       ...asked.flatMap(({ question, answer }) => ["You asked.", question, `${by} said.`, answer]),
@@ -73,10 +73,10 @@ export function Notes({ patientKey, approved, visit, questions, sampleMode }: Pr
           </p>
         )}
 
-        {story?.talked && (
+        {talked && (
           <section className="mx-6 mt-1.5 border-t border-rule pt-[18px] pb-[18px]">
             <h2 className="text-[21px] leading-[28px]">What we talked about</h2>
-            <p className="mt-1 leading-[26px]">{story.talked}</p>
+            <p className="mt-1 leading-[26px]">{talked}</p>
           </section>
         )}
 

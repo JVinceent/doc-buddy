@@ -1,5 +1,5 @@
 import "server-only";
-import { SAMPLE_CALL, SAMPLE_CHAT, SAMPLE_PLAN, SAMPLE_RESULTS } from "./sample-consult";
+import { SAMPLE_CALL, SAMPLE_CHAT, SAMPLE_PLAN, SAMPLE_RESULTS, SAMPLE_TALKED } from "./sample-consult";
 import { type Approved, type ChatReply, type Check, type Draft, type Line, type Part, PARTS, type PlanText } from "./types";
 import { plain, sameWords } from "./words";
 
@@ -83,6 +83,7 @@ export function sampleDraft(): Draft {
   return {
     text: eachPart((part) => SAMPLE_PLAN[part].text),
     said: eachPart((part) => SAMPLE_CALL[SAMPLE_PLAN[part].line - 1].text),
+    talked: SAMPLE_TALKED,
     sample: true,
   };
 }
@@ -106,6 +107,8 @@ export async function draftPlan(call: Line[], spend: Spend): Promise<Draft | nul
       const quote = textIn(found[name], "quote");
       return reallySaid(call, quote) ? quote : "";
     }),
+    // Every call plays the same captions, so the recap is written by hand. No AI decides what is too private for her phone.
+    talked: SAMPLE_TALKED,
     sample: false,
   };
 }

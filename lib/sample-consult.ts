@@ -48,6 +48,9 @@ export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
   visit: { text: "Another video call with Dra. Cruz after two weeks, at 4:00 PM.", line: 7 },
 };
 
+/** The recap for the call above, and for the made-up visit before it. It leaves out the question about hurting herself: an old "no" on her phone could reassure someone wrongly. */
+export const SAMPLE_TALKED = "You told Dra. Cruz you’ve been tired for about a month. You made this plan together.";
+
 const VISIT_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
 
 /** The demo's made-up plan from a visit five days ago, so Today, Plan and Chat work before the consult. The next visit is always nine days away. */
@@ -62,10 +65,10 @@ export function earlierPlan(now: number): Approved {
     asked: [{ question: SAMPLE_QUESTION, answer: SAMPLE_REPLY.replace("Good question! ", "") }],
     by: "Dra. Cruz",
     at: Date.parse(`${addDays(today, -5)}T16:00:00+08:00`),
+    talked: SAMPLE_TALKED,
     // Each short line says the same as the plan above. Change both together.
     story: {
       medicine: "Sertraline 50 mg, 1 tablet, after breakfast",
-      talked: "You told Dra. Cruz you’ve been tired for about a month. You made this plan together.",
       agreed: [
         { say: "Take one tablet", when: "Every morning, after breakfast", hidden: { text: "Sertraline 50 mg", label: "Show medicine name" } },
         { say: "Keep taking it", when: "Even when you feel okay" },

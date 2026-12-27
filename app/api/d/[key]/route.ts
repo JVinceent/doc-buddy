@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { type Body, badRequest, handle, ok, textFrom, unknownKey } from "@/lib/api";
 import { doctorCan, doctorView, settleLate } from "@/lib/consult";
+import { MAX_TEXT } from "@/lib/limits";
 import { changeConsult, findConsult } from "@/lib/store";
 import type { Consult } from "@/lib/types";
 import { writeDraft } from "@/lib/work";
@@ -13,11 +14,15 @@ const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
   wrapUp: (c, now) => doctorCan.wrapUp(c, now),
   repeat: (c, _now, body) => doctorCan.repeat(c, textFrom(body, "part"), textFrom(body)),
   edit: (c, _now, body) =>
-    doctorCan.edit(c, {
-      medicine: textFrom(body, "medicine"),
-      help: textFrom(body, "help"),
-      visit: textFrom(body, "visit"),
-    }),
+    doctorCan.edit(
+      c,
+      {
+        medicine: textFrom(body, "medicine"),
+        help: textFrom(body, "help"),
+        visit: textFrom(body, "visit"),
+      },
+      typeof body.talked === "string" ? body.talked.trim().slice(0, MAX_TEXT) : undefined,
+    ),
   approve: (c, now) => doctorCan.approve(c, now),
 };
 

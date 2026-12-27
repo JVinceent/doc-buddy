@@ -49,7 +49,13 @@ export type Answer = {
 };
 
 /** `said` is the doctor's exact words, or "" when they could not be found in the call. */
-export type Draft = { text: PlanText; said: PlanText; sample: boolean };
+export type Draft = {
+  text: PlanText;
+  said: PlanText;
+  /** One or two gentle lines on what they talked about. The doctor can change it or leave it out. */
+  talked?: string;
+  sample: boolean;
+};
 
 /** The fixed copy that approval saves. Notes and Chat read this and nothing else. */
 export type Approved = {
@@ -57,8 +63,10 @@ export type Approved = {
   asked: { question: string; answer: string }[];
   by: string;
   at: number;
+  /** What they talked about, as the doctor approved it. Missing when she left it out. */
+  talked?: string;
   /** Only on the demo's made-up earlier plan: the medicine in fewer words for Today, and the short lines in Notes. */
-  story?: { medicine: string; talked?: string; agreed?: Point[] };
+  story?: { medicine: string; agreed?: Point[] };
 };
 
 /** Mika's own notes for one day. Nothing here is a score. */

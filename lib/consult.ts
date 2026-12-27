@@ -2,7 +2,7 @@ import "server-only";
 import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
 import { hasOpenQuestion, linesSaid, nextCaptionIn, skipToEnd, syncClock } from "./clock";
 import { type Danger, dangerIn, hasDangerWords } from "./safety";
-import { PLAN_SAID_AFTER, SAMPLE_AGAIN, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
+import { PLAN_SAID_AFTER, SAMPLE_AGAIN, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY, earlierPlan } from "./sample-consult";
 import {
   type Approved,
   type CallView,
@@ -204,9 +204,11 @@ export const doctorCan = {
     c.asking = [part as Part];
     c.repeated = text;
   },
-  edit(c: Consult, text: PlanText) {
+  /** An empty recap leaves it out. */
+  edit(c: Consult, text: PlanText, talked?: string) {
     allow(c.stage === "review" && c.draft !== null);
     c.draft!.text = text;
+    if (talked !== undefined) c.draft!.talked = talked;
   },
   /** Saves a fixed copy. No action changes it afterwards, and it can only happen once. */
   approve(c: Consult, now: number) {
@@ -217,6 +219,7 @@ export const doctorCan = {
       asked: c.questions.flatMap((q) => (q.status === "answered" && q.answer ? [{ question: q.text, answer: q.answer }] : [])),
       by: "Dra. Cruz",
       at: now,
+      ...(c.draft!.talked?.trim() && { talked: c.draft!.talked.trim() }),
     };
     c.stage = "approved";
   },
@@ -303,7 +306,9 @@ function askingView(c: Consult): PatientView["asking"] {
 
 /** The approved copy, or null while Mika still has to wait. This is the only way to it. During a new consult it is her earlier plan. */
 export function approvedPlan(c: Consult): Approved | null {
-  return c.stage === "approved" ? c.approved : (c.earlier ?? null);
+  const plan = c.stage === "approved" ? c.approved : (c.earlier ?? null);
+  // A demo started before the notes had a recap gets the sample as it is now, with the same dates.
+  return plan?.story && !plan.talked ? earlierPlan(plan.at + 5 * 86_400_000) : plan;
 }
 
 /** Which Help now to offer quietly. A body emergency comes first. */
