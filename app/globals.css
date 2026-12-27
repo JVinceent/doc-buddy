@@ -255,7 +255,7 @@
   --color-quiet: #c9d7e8;
   --color-rest: #3f5a80;
   --night: #091529;
-  --night-card: #294871;
+  --night-card: #243f67;
   --night-edge: #4a6fa5;
   --night-menu: #12233f;
   color: var(--color-ink);
@@ -266,19 +266,29 @@
 
     &::before {
       opacity: 0.13;
+      filter: brightness(0.8);
     }
   }
 
-  /* Cards and round buttons: lighter than the background, with a thin edge. The little tail of a speech bubble has no edge. */
-  .bg-white:not([role="switch"] *) {
+  /* So she doesn't glow in a dark room. */
+  [data-mascot] {
+    filter: brightness(0.86);
+  }
+
+  /*
+   * Cards and round buttons: lighter than the background, with a thin edge. The little tail of a speech bubble has no edge.
+   * :where() keeps these two weak, so the exceptions after them win.
+   */
+  .bg-white:where(:not([role="switch"] *)) {
     background: var(--night-card);
   }
 
-  .bg-white:is([class*="rounded-["], .rounded-full, .btn-soft):not(.rotate-45, [role="switch"] *) {
+  .bg-white:where([class*="rounded-["], .rounded-full, .btn-soft):where(:not(.rotate-45, [role="switch"] *)) {
     box-shadow: inset 0 0 0 1.5px var(--night-edge);
   }
 
   .bg-white[class*="rounded-[28px]"] {
+    background: linear-gradient(#2b4a76, var(--night-card));
     box-shadow:
       inset 0 0 0 1.5px var(--night-edge),
       0 14px 34px rgb(0 0 0 / 55%),
@@ -296,8 +306,12 @@
 
   /* The bar to the next visit. */
   .h-3.bg-white {
-    background: var(--color-rest);
+    background: #3a5884;
     box-shadow: none;
+
+    & .bg-done {
+      background: #3dbb77;
+    }
   }
 
   /* Light blue buttons need dark words. */
@@ -327,7 +341,7 @@ body:has([data-look="dark"]) {
 }
 
 body:has([data-look="dark"] [data-ends-white]) {
-  background: #294871;
+  background: #243f67;
 }
 
 body:has([data-look="dark"] nav[data-ends-white]) {

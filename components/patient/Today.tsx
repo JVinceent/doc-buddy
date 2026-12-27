@@ -114,7 +114,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
               <HelpButton />
             </span>
           </header>
-          <h1 className="relative mt-6 ml-6 w-[190px] text-[26px] leading-[1.24] tracking-[-0.01em]">{view.hello}</h1>
+          <h1 className="relative mt-6 ml-6 w-[172px] text-[26px] leading-[1.24] tracking-[-0.01em]">{view.hello}</h1>
         </div>
 
         <section aria-live="polite" className="relative mx-4 flex min-h-[272px] flex-col rounded-[28px] bg-white p-6">
