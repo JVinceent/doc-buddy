@@ -125,11 +125,11 @@ export const patientCan = {
     c.answers.push({ part, round: c.round, text, danger: hasDangerWords(text), check });
     if (!c.asking.length) c.stage = "review";
   },
-  /** Keeps a question from Chat for the doctor. Asking twice saves it once. */
+  /** Keeps a question from Chat, for Mia to share later. Asking twice saves it once. */
   save(c: Consult, text: string) {
     allow(c.stage === "approved" && c.questions.length < MAX_QUESTIONS);
     if (c.questions.some((q) => q.status === "saved" && sameWords(q.text, text))) return;
-    c.questions.push({ id: String(c.questions.length + 1), text, status: "saved", answer: null, danger: false, moment: null });
+    c.questions.push({ id: String(c.questions.length + 1), text, status: "saved", answer: null, danger: false, fromChat: true, moment: null });
   },
 };
 
@@ -285,7 +285,7 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
     answered: c.questions
       .filter((q) => q.status === "answered")
       .map((q) => ({ text: q.text, answer: q.answer ?? "", danger: q.danger })),
-    saved: c.questions.filter((q) => q.status === "saved").map((q) => ({ text: q.text, danger: q.danger })),
+    saved: c.questions.filter((q) => q.status === "saved" && !q.fromChat).map((q) => ({ text: q.text, danger: q.danger })),
     review: PARTS.flatMap((part) => {
       const last = c.answers.findLast((a) => a.part === part);
       if (!last) return [];
@@ -294,6 +294,7 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
     round: c.round,
     draft: c.draft,
     approved: approvedPlan(c),
+    shared: c.shared,
     nextInMs: nextCaptionIn(c, now),
   };
 }

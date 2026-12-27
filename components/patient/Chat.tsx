@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
@@ -20,6 +21,8 @@ type Talk = {
   source?: { label: string; text: string };
   /** A saved sample stood in, because the AI could not answer. */
   sample?: boolean;
+  /** Saved, so the next step is to share it. */
+  saved?: boolean;
   /** The question she can save for the doctor. */
   canSave?: string;
 };
@@ -69,6 +72,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
         source: reply.kind === "plan" ? reply.source : undefined,
         sample: reply.kind === "plan" && reply.sample,
         canSave: reply.kind === "not-covered" ? words : undefined,
+        saved: reply.kind === "saved",
       });
       setUsed((before) => [...before, words]);
       setText("");
@@ -82,7 +86,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
 
   if (gone) return <PatientGone />;
   // One idea once she has asked something, so the box stays on a small screen.
-  const next = ideas.filter((idea) => !used.includes(idea)).slice(0, talk.you ? 1 : 2);
+  const next = ideas.filter((idea) => !used.includes(idea)).slice(0, talk.you || talk.saved ? 1 : 2);
 
   return (
     <div className="paint flex min-h-svh flex-col overflow-hidden">
@@ -114,6 +118,11 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
         <section aria-label="Ikaw" className="relative rounded-t-[32px] bg-white">
           <div className="mx-auto flex w-full max-w-[480px] flex-col gap-2 px-6 pt-5 pb-1">
             {talk.you && <p className="bubble mb-1 max-h-[96px]! text-[16px]!">{talk.you}</p>}
+            {talk.saved && (
+              <Link href={`/p/${patientKey}/share`} className="btn-soft w-full">
+                Tingnan at ibahagi kay Doc
+              </Link>
+            )}
             {talk.canSave ? (
               <>
                 <button type="button" className="btn-main" disabled={busy} onClick={() => send("save", talk.canSave!)}>

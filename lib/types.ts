@@ -17,6 +17,8 @@ export type Question = {
   answer: string | null;
   /** Her words matched a danger rule. Only the doctor's page shows this. */
   danger: boolean;
+  /** Saved by Mia in Chat. The doctor sees it only once Mia shares it. */
+  fromChat?: boolean;
   /** Where the consult was when this was settled, so the answer shows until things move on. */
   moment: string | null;
 };
@@ -70,6 +72,16 @@ export type Pain = {
   since: "now" | "today" | "yesterday" | "days";
 };
 
+/** What Mia chose to show the doctor, copied when she tapped "share". null means she left it out. */
+export type Shared = {
+  at: number;
+  doses: { day: string; taken: boolean }[] | null;
+  moods: { day: string; level: number }[] | null;
+  pains: Pain[] | null;
+  questions: string[] | null;
+};
+export type ShareChoice = Record<"doses" | "moods" | "pains" | "questions", boolean>;
+
 export type TodayView = { hello: string; medicine: string; visit: string; by: string; dose: Dose | null; mood: number | null };
 
 export type Consult = {
@@ -105,6 +117,7 @@ export type Consult = {
   /** What Mia notes down after the call. */
   days: Day[];
   pains: Pain[];
+  shared: Shared | null;
 
   /** AI calls used so far. The server stops at a limit. */
   calls: { all: number; chat: number };
@@ -162,6 +175,8 @@ export type DoctorView = {
   round: number;
   draft: Draft | null;
   approved: Approved | null;
+  /** Only what Mia agreed to share. */
+  shared: Shared | null;
   nextInMs: number | null;
 };
 
