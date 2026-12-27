@@ -4,7 +4,7 @@ import { sampleMode } from "@/lib/ai";
 import { todayView } from "@/lib/care";
 import { approvedConsult } from "../approved";
 
-export const metadata: Metadata = { title: "Ngayon" };
+export const metadata: Metadata = { title: "Home" };
 
 export default async function TodayPage({ params, searchParams }: PageProps<"/p/[key]/today">) {
   const { key } = await params;

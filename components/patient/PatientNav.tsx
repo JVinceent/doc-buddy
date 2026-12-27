@@ -3,7 +3,7 @@ import { Go } from "../Go";
 import { Icon } from "../icons";
 
 const PLACES = [
-  { at: "today", name: "Ngayon", icon: "homeLine", iconOn: "home" },
+  { at: "today", name: "Home", icon: "homeLine", iconOn: "home" },
   { at: "chat", name: "Doc Buddy", page: "talk" },
   { at: "plan", name: "Plano", icon: "plan", iconOn: "planFull" },
 ] as const;

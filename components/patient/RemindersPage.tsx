@@ -39,10 +39,10 @@ export function RemindersPage({ patientKey, first, medicine }: { patientKey: str
   if (gone) return <PatientGone />;
   return (
     <SettingsScreen title="Mga paalala" back={`/p/${patientKey}/share`}>
-      <section aria-label="Makikita sa Ngayon" className="flex items-center gap-4 rounded-[28px] bg-white px-6 py-5">
+      <section aria-label="Makikita sa Home" className="flex items-center gap-4 rounded-[28px] bg-white px-6 py-5">
         <Face className="size-[52px]" />
         <div className="leading-[1.35]">
-          <p className="text-[15px] text-quiet">Sa Ngayon</p>
+          <p className="text-[15px] text-quiet">Sa Home</p>
           <p aria-live="polite" className="mt-0.5 text-[18px] font-semibold wrap-anywhere">
             {now.dose && !now.hide ? firstSentence(medicine)[0] : now.dose || now.mood ? "Hi Mika, may sandali ka ba?" : "Walang paalala"}
           </p>

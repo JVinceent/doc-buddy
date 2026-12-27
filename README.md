@@ -4,7 +4,7 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
-Press "Subukan ang demo" to open Mika's day. "Magsimula" does the same after a sample sign-up screen and three tips. To play both sides of a consult, tap the Doc Buddy tab, then "Ang doktor mo". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Ulitin" starts the story again. It is in "Iba pa", under the round button at the top left of Ngayon.
+Press "Subukan ang demo" to open Mika's day. "Magsimula" does the same after a sample sign-up screen and three tips. To play both sides of a consult, tap the Doc Buddy tab, then "Ang doktor mo". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Ulitin" starts the story again. It is in "Iba pa", under the round button at the top left of Home.
 
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 

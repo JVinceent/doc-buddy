@@ -108,7 +108,7 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
             </p>
             <p className="mx-6 my-2">{NOT_SEEN}</p>
             <Go href={`/p/${patientKey}/today`} className="btn-main">
-              Bumalik sa Ngayon
+              Bumalik sa Home
             </Go>
           </>
         )}
@@ -177,7 +177,7 @@ export function Share({ patientKey, notes, first, sharedAt }: Props) {
         Tingnan at ibahagi
       </button>
       <p role="status" className="mx-6 text-[16px]">
-        {note ?? (sharedAt ? `Huling ibinahagi: ${clock.format(sharedAt)}` : going.length ? "" : "Wala ka pang naisulat na maibabahagi. Magsimula sa Ngayon.")}
+        {note ?? (sharedAt ? `Huling ibinahagi: ${clock.format(sharedAt)}` : going.length ? "" : "Wala ka pang naisulat na maibabahagi. Magsimula sa Home.")}
       </p>
     </SettingsScreen>
   );
