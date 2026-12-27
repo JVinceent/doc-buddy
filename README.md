@@ -4,7 +4,7 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
-Press "Subukan ang demo" to play both sides of the consult. "Magsimula" does the same after a sample sign-up screen. A laptop shows Mia and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is.
+Press "Subukan ang demo" to play both sides of the consult. "Magsimula" does the same after a sample sign-up screen and three tips. A laptop shows Mia and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is.
 
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 
@@ -41,6 +41,7 @@ Some patients say "Opo" out of shyness when they have not understood, and then h
 - **All health data is made up.** Mia and Dra. Cruz are not real people. Please do not enter real health information.
 - The video call is a set of captions from one sample consult. There is no live video, and Doc Buddy does not listen to a real call.
 - Sign-up is a sample. The name is already filled in, and nothing is saved or sent.
+- The Today screen behind the tips is a fixed example with a made-up medicine. The real one shows only what the doctor approved.
 - The doctor's 14-day chart has only the days since the plan was approved from the patient. The earlier days are made up, and the chart says so. The heading above it also uses those days.
 - With no AI key, the app runs in sample mode and says so on the screen.
 

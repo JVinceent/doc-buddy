@@ -53,7 +53,8 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
 /** On every one of Mia's screens. Without JavaScript it is still a link to the same help. */
 export function HelpButton() {
   const show = useHelp();
-  const { key } = useParams<{ key: string }>();
+  // The tips come before any consult, so they have no key. Help never looks it up.
+  const { key = "tips" } = useParams<{ key?: string }>();
   return (
     <a
       href={`/p/${key}/help`}

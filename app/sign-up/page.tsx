@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Back } from "@/components/patient/Back";
 import { PatientScreen } from "@/components/patient/PatientScreen";
-import { StartDemo } from "@/components/StartDemo";
 
 export const metadata: Metadata = { title: "Magsimula" };
 
@@ -17,8 +17,9 @@ export default function SignUp() {
       </p>
       <p className="mt-2.5 ml-1 text-[16px] text-quiet">Palayaw lang, sapat na.</p>
       <div className="mt-auto pt-6 pb-1">
-        <p className="mb-3 text-center text-[14px] leading-snug text-quiet">Huwag maglagay ng totoong impormasyon sa kalusugan.</p>
-        <StartDemo label="Susunod" />
+        <Link href="/tips" className="btn-main">
+          Susunod
+        </Link>
       </div>
     </PatientScreen>
   );
