@@ -88,6 +88,8 @@ export type Consult = {
   patientKey: string;
   doctorKey: string;
   createdAt: number;
+  /** Goes up with every save, so one side can't overwrite the other. */
+  version: number;
   stage: Stage;
   doctorAgreed: boolean;
   /** null means Mia has not chosen yet. */
@@ -119,6 +121,8 @@ export type Consult = {
   pains: Pain[];
   shared: Shared | null;
 
+  /** When the AI work the doctor is waiting for began. */
+  aiSince: number | null;
   /** AI calls used so far. The server stops at a limit. */
   calls: { all: number; chat: number };
 };
