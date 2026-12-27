@@ -87,6 +87,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
 
   if (gone) return <PatientGone />;
   const { dose, mood, sleep, medicine, visit } = view;
+  const [greeting, name] = view.hello.split(", ");
   const taken = dose?.value === "taken";
   const heavy = mood !== null && mood <= 2;
   const noted = dose !== null || mood !== null || sleep !== null;
@@ -99,7 +100,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
             <Mascot
               feeling={heavy ? "listen" : step === "done" ? "happy" : "welcome"}
               viewBox="0 0 2048 2048"
-              className="absolute top-[58px] right-[-68px] size-[350px] max-[380px]:right-[-92px]"
+              className="absolute top-[58px] right-[-84px] size-[350px] max-[380px]:right-[-92px]"
             />
           </div>
           <header className="relative flex items-center justify-between px-5 pt-5">
@@ -114,7 +115,12 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
               <HelpButton />
             </span>
           </header>
-          <h1 className="relative mt-10 ml-6 w-[172px] text-[26px] leading-[1.24] tracking-[-0.01em]">{view.hello}</h1>
+          {/* Two lines: the greeting, then her name. "Good afternoon," is the longest and still clears Doc Buddy's hair. */}
+          <h1 className="relative mt-8 ml-6 w-fit text-[24px] leading-[1.28] tracking-[-0.01em] whitespace-nowrap max-[380px]:text-[22px]">
+            {greeting},
+            <br />
+            {name}
+          </h1>
         </div>
 
         <section aria-live="polite" className="relative mx-4 flex min-h-[272px] flex-col rounded-[28px] bg-white p-6">
