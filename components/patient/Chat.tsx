@@ -9,7 +9,7 @@ import type { ChatReply } from "@/lib/types";
 import { plain } from "@/lib/words";
 import { Go } from "../Go";
 import { HelpButton, useHelp } from "../help/HelpProvider";
-import { Icon } from "../icons";
+import { Icon, Stop } from "../icons";
 import { Mascot } from "../mascot/Mascot";
 import { SampleMode } from "../SampleMode";
 import { chatFor, keepChat, type Reply, type Turn } from "./keptChat";
@@ -289,7 +289,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
                   onClick={voice.step === "recording" ? voice.stop : voice.start}
                   className={ROUND}
                 >
-                  {voice.step === "recording" ? <span className="animate-pulse font-title font-bold">{voice.left}</span> : <Icon name="mic" size={22} />}
+                  {voice.step === "recording" ? <Stop size={17} /> : <Icon name="mic" size={22} />}
                 </button>
               ) : (
                 <button type="submit" aria-label="Send" disabled={!text.trim() || busy} className={ROUND}>

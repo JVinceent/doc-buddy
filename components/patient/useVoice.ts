@@ -6,13 +6,11 @@ import { MAX_VOICE_SECONDS } from "@/lib/limits";
 const TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
 
 const NO_MIC = "I can’t use the microphone. Please type for now.";
-const NO_WORDS = "I didn’t hear anything. Try again, or type instead.";
+const NO_WORDS = "I didn’t hear anything.\nTry again, or type instead.";
 const NOT_NOW = "I couldn’t write down what you said. Please type for now.";
 
 export type Voice = {
   step: "ready" | "recording" | "writing";
-  /** Seconds left to speak. */
-  left: number;
   /** What to tell her when it did not work. Typing always does. */
   note: string | null;
   /** The microphone would not open, so typing is the way. */
@@ -27,10 +25,9 @@ const never = () => () => {};
 /** False when this browser has no way to record. */
 export const useCanRecord = () => useSyncExternalStore(never, () => "MediaRecorder" in window && !!navigator.mediaDevices?.getUserMedia, () => true);
 
-/** Records up to 30 seconds and hands back the words. The sound itself is dropped straight away. */
+/** Records up to a minute and hands back the words. The sound itself is dropped straight away. */
 export function useVoice(patientKey: string, heard: (words: string) => void): Voice {
   const [step, setStep] = useState<Voice["step"]>("ready");
-  const [left, setLeft] = useState(MAX_VOICE_SECONDS);
   const [note, setNote] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -54,19 +51,13 @@ export function useVoice(patientKey: string, heard: (words: string) => void): Vo
 
   useEffect(() => {
     if (step !== "recording") return;
-    const end = Date.now() + MAX_VOICE_SECONDS * 1000;
-    const timer = setInterval(() => {
-      const seconds = Math.ceil((end - Date.now()) / 1000);
-      setLeft(Math.max(0, seconds));
-      if (seconds <= 0) stop();
-    }, 250);
-    return () => clearInterval(timer);
+    const timer = setTimeout(stop, MAX_VOICE_SECONDS * 1000);
+    return () => clearTimeout(timer);
   }, [step, stop]);
 
   async function start() {
     if (step !== "ready") return;
     setNote(null);
-    setLeft(MAX_VOICE_SECONDS);
     let mic: MediaStream | undefined;
     const release = () => mic?.getTracks().forEach((track) => track.stop());
     try {
@@ -108,5 +99,5 @@ export function useVoice(patientKey: string, heard: (words: string) => void): Vo
     else setNote(words === "" ? NO_WORDS : NOT_NOW);
   }
 
-  return { step, left, note, blocked, start, stop, clear: () => setNote(null) };
+  return { step, note, blocked, start, stop, clear: () => setNote(null) };
 }
