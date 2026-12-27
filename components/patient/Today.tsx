@@ -94,12 +94,12 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
   const page = (
     <div inert={tipping} className="paint flex min-h-svh flex-col overflow-clip">
       <main className="mx-auto w-full max-w-[480px] flex-1">
-        <div className="relative h-[232px]">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[240px] overflow-hidden">
+        <div className="relative h-[256px]">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[264px] overflow-hidden">
             <Mascot
               feeling={heavy ? "listen" : step === "done" ? "happy" : "welcome"}
               viewBox="0 0 2048 2048"
-              className="absolute top-[34px] right-[-68px] size-[350px] max-[380px]:right-[-92px]"
+              className="absolute top-[58px] right-[-68px] size-[350px] max-[380px]:right-[-92px]"
             />
           </div>
           <header className="relative flex items-center justify-between px-5 pt-5">
@@ -114,7 +114,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
               <HelpButton />
             </span>
           </header>
-          <h1 className="relative mt-6 ml-6 w-[172px] text-[26px] leading-[1.24] tracking-[-0.01em]">{view.hello}</h1>
+          <h1 className="relative mt-10 ml-6 w-[172px] text-[26px] leading-[1.24] tracking-[-0.01em]">{view.hello}</h1>
         </div>
 
         <section aria-live="polite" className="relative mx-4 flex min-h-[272px] flex-col rounded-[28px] bg-white p-6">
