@@ -10,6 +10,7 @@ const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
   resume: (c, now) => patientCan.resume(c, now),
   skip: (c, now) => patientCan.skip(c, now),
   ask: (c, now, body) => patientCan.ask(c, now, textFrom(body)),
+  answer: (c, _now, body) => patientCan.answer(c, textFrom(body, "id"), textFrom(body)),
 };
 
 export async function GET(_request: Request, { params }: RouteContext<"/api/p/[key]">) {

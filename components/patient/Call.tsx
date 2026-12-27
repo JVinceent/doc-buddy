@@ -6,7 +6,7 @@ import { Tile } from "../CallTiles";
 import { QuietHelp } from "../help/HelpProvider";
 import { Mascot } from "../mascot/Mascot";
 import type { Live } from "../useLive";
-import { AskDoc, AskedCard } from "./AskDoc";
+import { AskDoc, AskedCard, SAVED_LINE } from "./AskDoc";
 import { PatientScreen } from "./PatientScreen";
 
 type Props = { view: PatientView; call: CallView; act: Live<PatientView>["act"] };
@@ -18,6 +18,7 @@ export function Call({ view, call, act }: Props) {
 
   return (
     <PatientScreen
+      sampleMode={view.sampleMode}
       title={
         <>
           <span aria-hidden="true" className={`size-2.5 rounded-full ${call.paused ? "bg-rest" : "bg-done"}`} />
@@ -34,7 +35,7 @@ export function Call({ view, call, act }: Props) {
       }
     >
       {asking && !view.openQuestion ? (
-        <AskDoc send={(text) => act("ask", { text })} close={() => setAsking(false)} />
+        <AskDoc sample={view.sampleQuestion} send={(text) => act("ask", { text })} close={() => setAsking(false)} />
       ) : (
         <>
           <div aria-live="polite" className="mb-5 min-h-[92px]">
@@ -43,7 +44,7 @@ export function Call({ view, call, act }: Props) {
             ) : call.paused ? (
               <p className="caption">Hindi ako nakikinig ngayon. Sabihin mo lang kung ready ka na.</p>
             ) : view.savedQuestion ? (
-              <p className="caption">Sasagutin ni Doc ang tanong mo sa ibang araw. Naka-save na ito.</p>
+              <p className="caption">{SAVED_LINE}</p>
             ) : (
               call.caption && (
                 <>

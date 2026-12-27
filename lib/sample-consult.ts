@@ -1,4 +1,4 @@
-import type { Line } from "./types";
+import type { Line, Part } from "./types";
 
 /**
  * A made-up consult. Mia and Dra. Cruz are not real people.
@@ -33,3 +33,51 @@ export const PLAN_SAID_AFTER = 7;
 export const SAMPLE_QUESTION = "Pwede po ba akong magkape?";
 export const SAMPLE_REPLY =
   "Good question! Isang tasa sa umaga, okay lang. Iwasan mo sa gabi para makatulog ka.";
+
+/** The plan this call should produce. `line` is where the doctor said it. */
+export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
+  medicine: {
+    text: "1 tableta araw-araw, pagkatapos ng almusal. Huwag ititigil nang hindi kausap si Dra. Cruz.",
+    line: 5,
+  },
+  help: {
+    text: "Humingi agad ng tulong kung lumala ang pakiramdam mo, o maisip mong saktan ang sarili mo.",
+    line: 6,
+  },
+  visit: { text: "Video call ulit kay Dra. Cruz pagkalipas ng dalawang linggo.", line: 7 },
+};
+
+const FIRST_TRY = "Isa po araw-araw, pagkatapos ng almusal. Tapos ititigil ko po pag okay na ako?";
+const SECOND_TRY = "Ah, sige po. Hindi ko po ititigil nang hindi kayo kausap.";
+
+/** What Mia can put in the box with one tap: the first time, and after hearing it again. */
+export const SAMPLE_ANSWERS: Record<Part, { first: string; again: string }> = {
+  medicine: { first: FIRST_TRY, again: SECOND_TRY },
+  help: {
+    first: "Pag lumala po, o pag naisip kong saktan ang sarili ko.",
+    again: "Pag lumala po, o pag naisip kong saktan ang sarili ko.",
+  },
+  visit: { first: "After two weeks po, video call.", again: "After two weeks po, video call." },
+};
+
+const STOPPING = {
+  result: "repeat",
+  note: "when to stop the medicine",
+  suggestion: "Kahit okay na ang pakiramdam mo, ituloy mo muna. Mag-usap muna tayo bago ka tumigil.",
+} as const;
+const CLEAR = { result: "clear", note: null, suggestion: null } as const;
+
+/** Saved results. They only stand in when Mia's words are the same as `text`. */
+export const SAMPLE_RESULTS: {
+  part: Part;
+  text: string;
+  /** Only makes sense as an answer after the doctor has explained it again. */
+  onlyAgain?: boolean;
+  check: { result: "clear" | "repeat"; note: string | null; suggestion: string | null };
+}[] = [
+  { part: "medicine", text: FIRST_TRY, check: STOPPING },
+  { part: "medicine", text: "ititigil ko po pag okay na ako", check: STOPPING },
+  { part: "medicine", text: SECOND_TRY, onlyAgain: true, check: CLEAR },
+  { part: "help", text: SAMPLE_ANSWERS.help.first, check: CLEAR },
+  { part: "visit", text: SAMPLE_ANSWERS.visit.first, check: CLEAR },
+];

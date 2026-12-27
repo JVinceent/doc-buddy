@@ -10,8 +10,8 @@ type Side = "patient" | "doctor";
 type Shelf = Record<Side, Map<string, Consult>>;
 
 // Kept on globalThis so every route shares it and it survives a hot reload.
-const home = globalThis as typeof globalThis & { __docBuddyShelf?: Shelf };
-const shelf: Shelf = (home.__docBuddyShelf ??= { patient: new Map(), doctor: new Map() });
+const home = globalThis as typeof globalThis & { __docBuddyConsults?: Shelf };
+const shelf: Shelf = (home.__docBuddyConsults ??= { patient: new Map(), doctor: new Map() });
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 const newKey = () => randomBytes(18).toString("base64url");
@@ -38,6 +38,12 @@ export async function createConsult(): Promise<Consult> {
     skippedMs: 0,
     patientPaused: false,
     questions: [],
+    draft: null,
+    round: 0,
+    asking: [],
+    answers: [],
+    repeated: null,
+    approved: null,
   };
   shelf.patient.set(consult.patientKey, consult);
   shelf.doctor.set(consult.doctorKey, consult);

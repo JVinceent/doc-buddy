@@ -1,9 +1,11 @@
 "use client";
 
 import type { PatientView } from "@/lib/types";
+import { QuietHelp } from "../help/HelpProvider";
 import { useLive } from "../useLive";
 import { Agree } from "./Agree";
 import { Call } from "./Call";
+import { Explain } from "./Explain";
 import { PatientGone } from "./PatientGone";
 import { PatientScreen } from "./PatientScreen";
 
@@ -26,10 +28,22 @@ export function PatientApp({ patientKey, first }: { patientKey: string; first: P
 function Screen({ view, act }: Pick<ReturnType<typeof useLive<PatientView>>, "view" | "act">) {
   if (view.stage === "agree") return <Agree view={view} act={act} />;
   if (view.stage === "call" && view.call) return <Call view={view} call={view.call} act={act} />;
+  if (view.stage === "explain" && view.asking) return <Explain view={view} asking={view.asking} act={act} />;
+  if (view.stage === "approved") {
+    return (
+      <PatientScreen title="Doc Buddy" feeling="happy" sampleMode={view.sampleMode}>
+        <h2 className="text-[26px] leading-[1.24]">Ayos, Mia!</h2>
+        <p className="mt-2 text-[18px]">Inaprubahan na ni Dra. Cruz ang plano mo.</p>
+      </PatientScreen>
+    );
+  }
   return (
-    <PatientScreen title="Doc Buddy" feeling="listen">
-      <h2 className="text-[26px] leading-[1.24]">Sandali lang, Mia.</h2>
-      <p className="mt-2 text-[18px]">Tapos na ang plano ni Doc. May itatanong ako sa ’yo maya-maya.</p>
+    <PatientScreen title="Doc Buddy" feeling="happy" sampleMode={view.sampleMode}>
+      <h2 className="text-[26px] leading-[1.24]">Salamat, nasulat ko na.</h2>
+      <p className="mt-2 mb-4 text-[18px]" role="status">
+        Tinitingnan na ni Doc ang plano mo. Dito ka lang muna, Mia.
+      </p>
+      {view.offerHelp && <QuietHelp />}
     </PatientScreen>
   );
 }

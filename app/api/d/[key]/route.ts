@@ -9,6 +9,14 @@ const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
   reply: (c, now, body) => doctorCan.reply(c, now, textFrom(body, "id"), textFrom(body)),
   later: (c, now, body) => doctorCan.later(c, now, textFrom(body, "id")),
   wrapUp: (c, now) => doctorCan.wrapUp(c, now),
+  repeat: (c, _now, body) => doctorCan.repeat(c, textFrom(body, "part"), textFrom(body)),
+  edit: (c, _now, body) =>
+    doctorCan.edit(c, {
+      medicine: textFrom(body, "medicine"),
+      help: textFrom(body, "help"),
+      visit: textFrom(body, "visit"),
+    }),
+  approve: (c, now) => doctorCan.approve(c, now),
 };
 
 export async function GET(_request: Request, { params }: RouteContext<"/api/d/[key]">) {
