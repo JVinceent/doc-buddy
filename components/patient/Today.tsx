@@ -88,10 +88,10 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
           <header className="relative flex items-center justify-between px-5 pt-5">
             <Go
               href={`/p/${patientKey}/share`}
-              aria-label="Privacy at mga paalala"
+              aria-label="Menu: privacy at mga paalala"
               className={`flex size-11 items-center justify-center rounded-full bg-white text-press-dark ${tipping ? "invisible" : ""}`}
             >
-              <Icon name="user" size={22} />
+              <Icon name="menu" size={22} />
             </Go>
             <span data-tip="help">
               <HelpButton />
