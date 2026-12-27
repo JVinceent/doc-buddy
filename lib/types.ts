@@ -62,6 +62,14 @@ export type Day = {
   mood: number | null;
 };
 
+export type Pain = {
+  at: number;
+  area: "head" | "chest" | "arm" | "belly" | "back" | "leg" | "whole";
+  /** 0 to 10. */
+  level: number;
+  since: "now" | "today" | "yesterday" | "days";
+};
+
 export type TodayView = { hello: string; medicine: string; visit: string; by: string; dose: Dose | null; mood: number | null };
 
 export type Consult = {
@@ -96,6 +104,7 @@ export type Consult = {
 
   /** What Mia notes down after the call. */
   days: Day[];
+  pains: Pain[];
 
   /** AI calls used so far. The server stops at a limit. */
   calls: { all: number; chat: number };
