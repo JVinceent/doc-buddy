@@ -113,9 +113,10 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
         <header className="mx-auto flex w-full max-w-[480px] items-center justify-between gap-3 pt-5 pr-5 pl-6">
           <div>
             <h1 className="text-[20px] leading-tight">Doc Buddy</h1>
-            <p className="flex gap-3 text-[14px] leading-snug">
-              AI ako, hindi doktor. <SampleMode on={sampleMode} />
-            </p>
+            <div className="flex flex-wrap gap-x-3 text-[14px] leading-snug">
+              <p>AI ako, hindi doktor.</p>
+              <SampleMode on={sampleMode} />
+            </div>
           </div>
           <HelpButton />
         </header>
