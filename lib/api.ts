@@ -12,6 +12,9 @@ export const unknownKey = () => reply({ status: "not found" }, 404);
 export const waiting = () => reply({ status: "waiting" }, 403);
 export const badRequest = () => reply({ status: "bad request" }, 400);
 
+/** The consult is not at a point where this can happen. */
+export const notNow = () => reply({ status: "not now" }, 409);
+
 class BadText extends Error {}
 
 export type Body = Record<string, unknown>;
@@ -38,7 +41,7 @@ export async function handle(request: Request, act: (body: Body) => Promise<Resp
     return await act(body as Body);
   } catch (problem) {
     if (problem instanceof BadText) return badRequest();
-    if (problem instanceof NotNow) return reply({ status: "not now" }, 409);
+    if (problem instanceof NotNow) return notNow();
     throw problem;
   }
 }

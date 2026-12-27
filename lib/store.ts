@@ -44,6 +44,7 @@ export async function createConsult(): Promise<Consult> {
     answers: [],
     repeated: null,
     approved: null,
+    calls: { all: 0, chat: 0 },
   };
   shelf.patient.set(consult.patientKey, consult);
   shelf.doctor.set(consult.doctorKey, consult);

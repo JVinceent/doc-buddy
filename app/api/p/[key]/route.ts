@@ -1,7 +1,10 @@
+import { after } from "next/server";
 import { type Body, badRequest, handle, ok, textFrom, unknownKey } from "@/lib/api";
+import { sampleMode } from "@/lib/ai";
 import { patientCan, patientView } from "@/lib/consult";
 import { changeConsult, findConsult } from "@/lib/store";
 import type { Consult } from "@/lib/types";
+import { checkRound } from "@/lib/work";
 
 const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
   agree: (c, now) => patientCan.agree(c, now),
@@ -26,6 +29,8 @@ export async function POST(request: Request, { params }: RouteContext<"/api/p/[k
     const name = String(body.action);
     if (!Object.hasOwn(ACTIONS, name)) return badRequest();
     const consult = await changeConsult("patient", key, (c) => ACTIONS[name](c, Date.now(), body));
+    // One request checks the whole round, once Mia has given her last answer.
+    if (name === "answer" && consult?.stage === "review" && !sampleMode()) after(() => checkRound(key));
     return consult ? ok(patientView(consult)) : unknownKey();
   });
 }

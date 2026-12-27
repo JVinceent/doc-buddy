@@ -1,13 +1,15 @@
 import "server-only";
-import { SAMPLE_MODE, checkAnswer, draftPlan } from "./ai";
+import { sampleCheck, sampleDraft, sampleMode } from "./ai";
 import { hasOpenQuestion, linesSaid, nextCaptionIn, skipToEnd, syncClock } from "./clock";
 import { hasDangerWords } from "./safety";
 import { PLAN_SAID_AFTER, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
 import {
   type Approved,
   type CallView,
+  type Check,
   type Consult,
   type DoctorView,
+  type Line,
   type Part,
   PARTS,
   type PatientView,
@@ -28,6 +30,35 @@ const ANSWER_HOLD = 5000;
 
 const MAX_QUESTIONS = 100;
 
+/** AI calls for one consult: at most 15, and at most 8 of them in Chat. */
+const MAX_CALLS = 15;
+const MAX_CHAT_CALLS = 8;
+/** Before approval, speech stops here, so there is always enough left to check Mia's answers. */
+const SPEECH_STOPS_AT = 10;
+
+export type CallKind = "text" | "chat" | "speech";
+
+/** Counts one AI call. False means the consult has used its share. */
+export function takeCall(c: Consult, kind: CallKind): boolean {
+  if (c.calls.all >= (kind === "speech" && c.stage !== "approved" ? SPEECH_STOPS_AT : MAX_CALLS)) return false;
+  if (kind === "chat" && c.calls.chat >= MAX_CHAT_CALLS) return false;
+  c.calls.all += 1;
+  if (kind === "chat") c.calls.chat += 1;
+  return true;
+}
+
+/** What has been said, with the doctor's answers to Mia's questions at the end. */
+export function callSoFar(c: Consult, now: number): Line[] {
+  const lines = SAMPLE_CALL.slice(0, linesSaid(c, now)).map(({ who, text }) => ({ who, text }));
+  const answers = c.questions.flatMap((q): Line[] =>
+    q.status === "answered" && q.answer ? [{ who: "mia", text: q.text }, { who: "doctor", text: q.answer }] : [],
+  );
+  return [...lines, ...answers];
+}
+
+/** Mia can speak wherever she can write. */
+export const canSpeak = (c: Consult) => c.stage === "call" || c.stage === "explain" || c.stage === "approved";
+
 /** Changes whenever the consult moves on. */
 function moment(c: Consult, now: number): string {
   if (c.stage === "call") return `line:${linesSaid(c, now)}`;
@@ -38,7 +69,7 @@ function moment(c: Consult, now: number): string {
 const askingId = (c: Consult) => `${c.round}-${c.asking[0]}`;
 
 /** What Doc Buddy says. She asks for help with her notes, and never tests Mia. */
-const ASKS: Record<Part, string> = {
+export const ASKS: Record<Part, string> = {
   medicine: "Paano mo iinumin ang gamot mo, at hanggang kailan?",
   help: "Kailan ka hihingi agad ng tulong?",
   visit: "Kailan ulit kayo mag-uusap ni Doc?",
@@ -90,7 +121,8 @@ export const patientCan = {
   answer(c: Consult, id: string, text: string) {
     allow(c.stage === "explain" && !hasOpenQuestion(c) && id === askingId(c));
     const part = c.asking.shift()!;
-    c.answers.push({ part, round: c.round, text, danger: hasDangerWords(text), check: checkAnswer(part, c.round, text) });
+    const check: Check = sampleMode() ? sampleCheck(part, c.round, text) : { result: "checking", note: null, suggestion: null, sample: false };
+    c.answers.push({ part, round: c.round, text, danger: hasDangerWords(text), check });
     if (!c.asking.length) c.stage = "review";
   },
   /** Keeps a question from Chat for the doctor. Asking twice saves it once. */
@@ -124,13 +156,13 @@ export const doctorCan = {
   wrapUp(c: Consult, now: number) {
     allow(canWrapUp(c, now));
     c.stage = "explain";
-    c.draft = draftPlan();
+    c.draft = sampleMode() ? sampleDraft() : null;
     c.round = 1;
     c.asking = [...PARTS];
   },
   /** The doctor explains one part again, and Doc Buddy asks Mia about that part only. */
   repeat(c: Consult, part: string, text: string) {
-    allow(c.stage === "review" && isPart(part));
+    allow(c.stage === "review" && isPart(part) && !stillChecking(c));
     c.stage = "explain";
     c.round += 1;
     c.asking = [part as Part];
@@ -142,7 +174,8 @@ export const doctorCan = {
   },
   /** Saves a fixed copy. No action changes it afterwards, and it can only happen once. */
   approve(c: Consult, now: number) {
-    allow(c.stage === "review" && c.draft !== null && c.approved === null);
+    allow(c.stage === "review" && c.draft !== null && c.approved === null && !stillChecking(c));
+    allow(PARTS.every((part) => c.draft!.text[part].trim() !== ""));
     c.approved = {
       plan: { ...c.draft!.text },
       asked: c.questions.flatMap((q) => (q.status === "answered" && q.answer ? [{ question: q.text, answer: q.answer }] : [])),
@@ -152,6 +185,8 @@ export const doctorCan = {
     c.stage = "approved";
   },
 };
+
+const stillChecking = (c: Consult) => c.answers.some((a) => a.check.result === "checking");
 
 const isPart = (part: string): part is Part => (PARTS as readonly string[]).includes(part);
 
@@ -203,7 +238,7 @@ function askingView(c: Consult): PatientView["asking"] {
     words: opening + ASKS[part],
     number,
     total,
-    sample: SAMPLE_MODE ? SAMPLE_ANSWERS[part][again ? "again" : "first"] : null,
+    sample: SAMPLE_ANSWERS[part][again ? "again" : "first"],
   };
 }
 
@@ -216,7 +251,7 @@ export function approvedPlan(c: Consult): Approved | null {
 export function patientView(c: Consult, now = Date.now()): PatientView {
   return {
     stage: c.stage,
-    sampleMode: SAMPLE_MODE,
+    sampleMode: sampleMode(),
     doctorAgreed: c.doctorAgreed,
     patientAgreed: c.patientAgreed,
     call: callView(c, now),
@@ -234,7 +269,7 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
   const open = c.questions.find((q) => q.status === "open");
   return {
     stage: c.stage,
-    sampleMode: SAMPLE_MODE,
+    sampleMode: sampleMode(),
     doctorAgreed: c.doctorAgreed,
     patientAgreed: c.patientAgreed,
     call: callView(c, now),
@@ -253,11 +288,11 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
     saved: c.questions.filter((q) => q.status === "saved").map((q) => ({ text: q.text, danger: q.danger })),
     review: PARTS.flatMap((part) => {
       const last = c.answers.findLast((a) => a.part === part);
-      if (!last || !c.draft) return [];
-      return [{ part, said: c.draft.said[part], answer: last.text, danger: last.danger, check: last.check }];
+      if (!last) return [];
+      return [{ part, said: c.draft?.said[part] ?? "", answer: last.text, danger: last.danger, check: last.check }];
     }),
     round: c.round,
-    draft: c.draft?.text ?? null,
+    draft: c.draft,
     approved: approvedPlan(c),
     nextInMs: nextCaptionIn(c, now),
   };

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import { reviewTitle } from "@/lib/review";
-import { PARTS, type DoctorView, type PlanText, type ReviewPart } from "@/lib/types";
+import { type Draft, PARTS, type DoctorView, type PlanText, type ReviewPart } from "@/lib/types";
 import { Tick } from "../icons";
 import type { Live } from "../useLive";
 import { DangerNote } from "./DangerNote";
@@ -13,22 +13,25 @@ import { SavedQuestions } from "./SavedQuestions";
 
 type Act = Live<DoctorView>["act"];
 
-export function DoctorReview({ view, draft, act }: { view: DoctorView; draft: PlanText; act: Act }) {
+export function DoctorReview({ view, draft, act }: { view: DoctorView; draft: Draft | null; act: Act }) {
   const open = [
+    ...view.review.filter((item) => item.check.result === "checking"),
     ...view.review.filter((item) => item.check.result === "repeat"),
     ...view.review.filter((item) => item.check.result === "unchecked"),
   ];
   const clear = view.review.filter((item) => item.check.result === "clear");
   const repeats = open.some((item) => item.check.result === "repeat");
+  const checking = open.some((item) => item.check.result === "checking");
   const unchecked = open.some((item) => item.check.result === "unchecked");
 
   return (
     <DoctorScreen sampleMode={view.sampleMode} title={reviewTitle(view.review.map((item) => item.check.result))}>
-      {unchecked && <p className="-mt-3 mb-6 text-[18px]">Where it says “Not checked yet”, please compare Mia’s words with yours.</p>}
+      {checking && <p className="-mt-3 mb-6 text-[18px]">This takes a few seconds. You can already read what she said.</p>}
+      {unchecked && !checking && <p className="-mt-3 mb-6 text-[18px]">Where it says “Not checked yet”, please compare Mia’s words with yours.</p>}
 
       {/* Only the first one gets the main button. A new round starts fresh, so the key holds the round. */}
       {open.map((item, i) => (
-        <Compare key={`${view.round}-${item.part}`} item={item} main={i === 0 && repeats} act={act} />
+        <Compare key={`${view.round}-${item.part}-${item.check.result}`} item={item} main={i === 0 && repeats} act={act} />
       ))}
 
       {clear.length > 0 && (
@@ -48,7 +51,13 @@ export function DoctorReview({ view, draft, act }: { view: DoctorView; draft: Pl
         </ul>
       )}
 
-      <Plan draft={draft} asked={view.answered} askAgain={repeats} act={act} />
+      {draft ? (
+        <Plan draft={draft} asked={view.answered} askAgain={repeats} checking={checking} act={act} />
+      ) : (
+        <p className="card mt-8 text-[18px]" role="status">
+          Doc Buddy is writing the plan from what you said.
+        </p>
+      )}
       <SavedQuestions saved={view.saved} />
     </DoctorScreen>
   );
@@ -61,6 +70,7 @@ function Compare({ item, main, act }: { item: ReviewPart; main: boolean; act: Ac
   const [line, setLine] = useState(item.check.suggestion ?? "");
   const words = line.trim();
   const id = `again-${item.part}`;
+  const checking = item.check.result === "checking";
 
   return (
     <section className="mb-8" aria-label={PART_NAMES[item.part]}>
@@ -71,17 +81,17 @@ function Compare({ item, main, act }: { item: ReviewPart; main: boolean; act: Ac
             Worth repeating{item.check.note && `: ${item.check.note}`}
           </span>
         ) : (
-          <span className="rounded-full bg-white px-3 py-0.5 text-[15px] font-semibold">Not checked yet</span>
+          <span className="rounded-full bg-white px-3 py-0.5 text-[15px] font-semibold">{checking ? "Checking" : "Not checked yet"}</span>
         )}
         {item.check.sample && <SampleTag />}
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        <Said title="You said" text={item.said} />
+        <Said title="You said" text={item.said || "Doc Buddy could not find your exact words for this part."} />
         <Said title="Mia said back" text={`“${item.answer}”`} />
       </div>
       {item.danger && <DangerNote expected={item.part === "help"} />}
 
-      <form
+      {!checking && <form
         className="mt-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -104,7 +114,7 @@ function Compare({ item, main, act }: { item: ReviewPart; main: boolean; act: Ac
             Ask Mia again
           </button>
         </div>
-      </form>
+      </form>}
     </section>
   );
 }
@@ -119,14 +129,17 @@ function Said({ title, text }: { title: string; text: string }) {
 }
 
 /** The plan Mia will get. Nothing here reaches her until the doctor approves it. */
-function Plan({ draft, asked, askAgain, act }: { draft: PlanText; asked: DoctorView["answered"]; askAgain: boolean; act: Act }) {
+type PlanProps = { draft: Draft; asked: DoctorView["answered"]; askAgain: boolean; checking: boolean; act: Act };
+
+function Plan({ draft, asked, askAgain, checking, act }: PlanProps) {
   const [edit, setEdit] = useState<PlanText | null>(null);
   const [busy, setBusy] = useState(false);
+  const complete = PARTS.every((part) => draft.text[part].trim());
   const ready = edit !== null && PARTS.every((part) => edit[part].trim());
 
   return (
     <section className="card mt-8" aria-label="The plan">
-      <h2 className="text-[21px]">The plan Mia will get</h2>
+      <h2 className="text-[21px]">The plan Mia will get {draft.sample && <SampleTag />}</h2>
       <p className="mt-1 text-[16px] text-quiet">Mia can’t see this until you approve it.</p>
 
       <dl className="mt-4 flex flex-col gap-4 text-[18px]">
@@ -146,7 +159,14 @@ function Plan({ draft, asked, askAgain, act }: { draft: PlanText; asked: DoctorV
                   className="field mt-1"
                 />
               ) : (
-                draft[part]
+                draft.text[part] || <em>Nothing yet. Please write this part.</em>
+              )}
+              {draft.said[part] ? (
+                <p className="mt-0.5 text-[16px] text-quiet">You said: “{draft.said[part]}”</p>
+              ) : (
+                <p className="mt-1.5 w-fit rounded-[16px] bg-pale px-4 py-2 text-[16px] font-semibold text-press-dark">
+                  Please check this part. Doc Buddy could not find these words in the call.
+                </p>
               )}
             </dd>
           </div>
@@ -180,10 +200,15 @@ function Plan({ draft, asked, askAgain, act }: { draft: PlanText; asked: DoctorV
           </>
         ) : (
           <>
-            <button type="button" className={askAgain ? "btn-soft" : "btn-main"} onClick={() => act("approve")}>
+            <button
+              type="button"
+              className={askAgain ? "btn-soft" : "btn-main"}
+              disabled={!complete || checking}
+              onClick={() => act("approve")}
+            >
               {askAgain ? "Approve without asking again" : "Approve the plan"}
             </button>
-            <button type="button" className="btn-text" onClick={() => setEdit(draft)}>
+            <button type="button" className="btn-text" onClick={() => setEdit(draft.text)}>
               Edit
             </button>
           </>

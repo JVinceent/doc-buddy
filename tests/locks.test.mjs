@@ -1,4 +1,4 @@
-// Checks the locks through real requests. Start the site first, then run: npm test
+// Checks the locks through real requests. Start the site with an empty GROQ_API_KEY first, then run: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
