@@ -11,7 +11,7 @@ const PLACES = [
 /** The menu below Mika's pages. */
 export function PatientNav({ patientKey, on }: { patientKey: string; on: "today" | "chat" | "plan" }) {
   return (
-    <nav aria-label="Menu" className="group h-[88px] flex-none bg-white short:h-[72px]">
+    <nav aria-label="Menu" data-ends-white className="group h-[88px] flex-none bg-white short:h-[72px]">
       <div className="mx-auto flex max-w-[480px] px-5">
         {PLACES.map((place) => {
           const active = place.at === on;

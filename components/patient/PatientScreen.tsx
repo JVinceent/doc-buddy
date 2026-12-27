@@ -31,7 +31,7 @@ export function PatientScreen({ start, end = <HelpButton />, feeling = "welcome"
         </header>
         {scene}
       </div>
-      <section className="relative flex flex-none flex-col rounded-t-[32px] bg-white" style={{ minHeight: `min(${sheet}px, calc(100svh - 160px))` }}>
+      <section data-ends-white className="relative flex flex-none flex-col rounded-t-[32px] bg-white" style={{ minHeight: `min(${sheet}px, calc(100svh - 160px))` }}>
         <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-6 pt-8 pb-7 short:pt-5 short:pb-5">{children}</div>
         <SampleMode on={sampleMode} className="absolute inset-x-0 bottom-1.5 text-center" />
       </section>

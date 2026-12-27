@@ -154,7 +154,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
           </button>
         </div>
       ) : (
-        <section aria-live="polite" className="relative flex flex-1 rounded-t-[32px] bg-white">
+        <section data-ends-white aria-live="polite" className="relative flex flex-1 rounded-t-[32px] bg-white">
           <div className="mx-auto flex w-full max-w-[480px] flex-col px-6 pt-8 pb-8 short:pt-6 short:pb-4">
             {step === "level" && (
               <>

@@ -30,6 +30,15 @@
     line-height: 1.5;
   }
 
+  /* Phones fill the strip behind the gesture bar with this colour, so it matches the bottom of the screen. */
+  body:has(.paint) {
+    background: var(--color-pale);
+  }
+
+  body:has([data-ends-white]) {
+    background: #fff;
+  }
+
   h1,
   h2,
   h3 {

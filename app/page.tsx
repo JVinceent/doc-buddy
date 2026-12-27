@@ -21,7 +21,7 @@ export default function Welcome() {
           <Mascot className="pointer-events-none absolute inset-x-0 -bottom-3 h-[min(376px,calc(100%+4px))] md:inset-y-12 md:h-auto" />
         </div>
 
-        <div className="relative flex min-h-[184px] flex-col gap-1.5 rounded-t-[32px] bg-white px-6 pt-8 pb-1.5 md:col-start-1 md:row-start-2 md:mt-8 md:rounded-[32px] md:p-8">
+        <div data-ends-white className="relative flex min-h-[184px] flex-col gap-1.5 rounded-t-[32px] bg-white px-6 pt-8 pb-1.5 md:col-start-1 md:row-start-2 md:mt-8 md:rounded-[32px] md:p-8">
           <Link href="/sign-up" className="btn-main">
             Magsimula
           </Link>
