@@ -1,44 +1,50 @@
 "use client";
 
 import { useState } from "react";
-import type { CallView, PatientView } from "@/lib/types";
-import { Tile } from "../CallTiles";
-import { QuietHelp } from "../help/HelpProvider";
-import { Mascot } from "../mascot/Mascot";
+import { type CallView, PARTS, type Part, type PatientView } from "@/lib/types";
+import { HelpButton, QuietHelp } from "../help/HelpProvider";
+import { Tick } from "../icons";
 import type { Live } from "../useLive";
 import { AskDoc, AskedCard, SAVED_LINE } from "./AskDoc";
 import { PatientScreen } from "./PatientScreen";
 
 type Props = { view: PatientView; call: CallView; act: Live<PatientView>["act"] };
 
+const PART_NAMES: Record<Part, string> = { medicine: "Gamot", help: "Kailan hihingi ng tulong", visit: "Susunod na balik" };
+
 export function Call({ view, call, act }: Props) {
   const [asking, setAsking] = useState(false);
   const stopped = call.paused || view.openQuestion !== null;
-  const speaker = stopped || call.done ? null : call.caption?.who;
+  const writing = asking && !view.openQuestion;
 
   return (
     <PatientScreen
       sampleMode={view.sampleMode}
+      sheet={460}
+      feeling={call.paused ? "welcome" : "listen"}
+      viewBox="331 -160 1389 1367"
       start={
-        <h1 className="ml-1 flex items-center gap-2.5 text-[20px] leading-tight">
-          <span aria-hidden="true" className={`size-2.5 rounded-full ${call.paused ? "bg-rest" : "bg-done"}`} />
-          <span aria-live="polite">{call.paused ? "Naka-pause ako" : "Nakikinig ako"}</span>
+        <h1 aria-live="polite" className="ml-1 flex items-center gap-2.5 text-[20px] leading-tight">
+          <span aria-hidden="true" className={`size-2.5 rounded-full ${call.paused ? "bg-quiet" : "animate-pulse bg-done"}`} />
+          {call.paused ? "Naka-pause" : "Nakikinig ako"}
         </h1>
       }
-      scene={
-        <div className="relative mx-auto mt-3 flex min-h-[190px] w-full max-w-[480px] flex-1 flex-col px-4">
-          <Tile who="doctor" name="Dra. Cruz" speaking={speaker === "doctor"} className="relative mb-10 min-h-[150px] flex-1 rounded-[24px]" />
-          <Tile who="mia" name="Mia" speaking={speaker === "mia"} className="absolute top-2.5 right-6 h-[84px] w-[104px] rounded-[18px]" />
-          <p className="absolute top-2.5 left-6 rounded-full bg-white px-3 py-1 text-[14px] leading-tight font-semibold">Simulated call</p>
-          <Mascot feeling="listen" viewBox="330 150 1388 1004" className="pointer-events-none absolute right-3 bottom-0 h-[112px] w-[155px]" />
+      end={
+        <div className="relative">
+          <button type="button" className="btn-soft min-h-11 rounded-[22px] bg-white px-[18px] text-[15px]" onClick={() => act(call.paused ? "resume" : "pause")}>
+            {call.paused ? "Ituloy" : "I-pause"}
+          </button>
+          <div className="absolute top-14 right-0">
+            <HelpButton />
+          </div>
         </div>
       }
     >
-      {asking && !view.openQuestion ? (
+      {writing ? (
         <AskDoc sample={view.sampleQuestion} voice={!view.sampleMode} send={(text) => act("ask", { text })} close={() => setAsking(false)} />
       ) : (
         <>
-          <div aria-live="polite" className="mb-5 min-h-[92px]">
+          <div aria-live="polite" className="min-h-[61px]">
             {view.openQuestion ? (
               <AskedCard text={view.openQuestion} />
             ) : call.paused ? (
@@ -47,34 +53,47 @@ export function Call({ view, call, act }: Props) {
               <p className="caption">{SAVED_LINE}</p>
             ) : (
               call.caption && (
-                <>
-                  <p className="text-[16px] font-semibold text-quiet">{call.caption.who === "doctor" ? "Dra. Cruz" : "Ikaw"}</p>
-                  <p className="caption max-h-[190px] overflow-y-auto">{call.caption.text}</p>
-                </>
+                <p className="caption max-h-[220px] overflow-y-auto">
+                  {call.caption.who === "mia" && <span className="font-normal text-quiet">Ikaw: </span>}“{call.caption.text}”
+                </p>
               )
             )}
           </div>
+          <Heard parts={call.heard} />
 
-          <div className="mt-auto flex flex-col gap-1.5">
+          <div className="mt-auto flex flex-col gap-1.5 pt-5 short:pt-2">
             {view.offerHelp && <QuietHelp about={view.offerHelp} />}
+            {!stopped && !call.done && (
+              <button type="button" className="btn-text" onClick={() => act("skip")}>
+                Skip to the end
+              </button>
+            )}
             {!view.openQuestion && (
               <button type="button" className="btn-main" onClick={() => setAsking(true)}>
                 Ask Doc for me
               </button>
             )}
-            <div className="flex flex-wrap justify-center gap-x-4">
-              <button type="button" className="btn-text" onClick={() => act(call.paused ? "resume" : "pause")}>
-                {call.paused ? "Makinig ka na ulit" : "I-pause"}
-              </button>
-              {!stopped && !call.done && (
-                <button type="button" className="btn-text" onClick={() => act("skip")}>
-                  Skip to the end
-                </button>
-              )}
-            </div>
           </div>
         </>
       )}
     </PatientScreen>
+  );
+}
+
+/** A tick for each part of the plan, as Doc says it. */
+export function Heard({ parts }: { parts: readonly Part[] }) {
+  return (
+    <ul className="mt-8 flex flex-col gap-[18px] text-[18px] short:mt-4 short:gap-2">
+      {PARTS.map((part) => {
+        const done = parts.includes(part);
+        return (
+          <li key={part} className={`flex items-center gap-3.5 ${done ? "" : "text-quiet"}`}>
+            <Tick done={done} />
+            {PART_NAMES[part]}
+            <span className="sr-only">{done ? ": nasabi na" : ": hindi pa nasabi"}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

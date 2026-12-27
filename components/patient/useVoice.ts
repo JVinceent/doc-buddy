@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MAX_VOICE_SECONDS } from "@/lib/limits";
 
 const TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
@@ -15,15 +15,22 @@ export type Voice = {
   left: number;
   /** What to tell her when it did not work. Typing always does. */
   note: string | null;
+  /** The microphone would not open, so typing is the way. */
+  blocked: boolean;
   start: () => Promise<void>;
   stop: () => void;
 };
+
+const never = () => () => {};
+/** False when this browser has no way to record. */
+export const useCanRecord = () => useSyncExternalStore(never, () => "MediaRecorder" in window && !!navigator.mediaDevices?.getUserMedia, () => true);
 
 /** Records up to 30 seconds and hands back the words. The sound itself is dropped straight away. */
 export function useVoice(patientKey: string, heard: (words: string) => void): Voice {
   const [step, setStep] = useState<Voice["step"]>("ready");
   const [left, setLeft] = useState(MAX_VOICE_SECONDS);
   const [note, setNote] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const here = useRef(true);
   const tell = useRef(heard);
@@ -78,7 +85,9 @@ export function useVoice(patientKey: string, heard: (words: string) => void): Vo
       setStep("recording");
     } catch {
       release();
-      if (here.current) setNote(NO_MIC);
+      if (!here.current) return;
+      setNote(NO_MIC);
+      setBlocked(true);
     }
   }
 
@@ -97,5 +106,5 @@ export function useVoice(patientKey: string, heard: (words: string) => void): Vo
     else setNote(words === "" ? NO_WORDS : NOT_NOW);
   }
 
-  return { step, left, note, start, stop };
+  return { step, left, note, blocked, start, stop };
 }

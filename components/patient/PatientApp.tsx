@@ -42,14 +42,14 @@ function Screen({ view, act }: Pick<ReturnType<typeof useLive<PatientView>>, "vi
   if (view.stage === "approved") {
     return (
       <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
-        <h2 className="text-[26px] leading-[1.24]">Ayos, Mia!</h2>
+        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Ayos, Mia!</h1>
         <p className="mt-2 text-[18px]">Inaprubahan na ni Dra. Cruz ang plano mo.</p>
       </PatientScreen>
     );
   }
   return (
     <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
-      <h2 className="text-[26px] leading-[1.24]">Salamat, nasulat ko na.</h2>
+      <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Salamat, nasulat ko na.</h1>
       <p className="mt-2 mb-4 text-[18px]" role="status">
         Tinitingnan na ni Doc ang plano mo. Dito ka lang muna, Mia.
       </p>

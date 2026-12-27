@@ -23,7 +23,7 @@ type Props = {
 export function PatientScreen({ start, end = <HelpButton />, feeling = "welcome", viewBox = "410 -83 1248 1280", scene, sheet = 404, sampleMode, children }: Props) {
   return (
     <main className="paint flex min-h-svh flex-col overflow-hidden">
-      <div className="relative mx-auto flex min-h-[210px] w-full max-w-[480px] flex-1 flex-col">
+      <div className="relative mx-auto flex min-h-[160px] w-full max-w-[480px] flex-1 flex-col">
         {!scene && <Mascot feeling={feeling} viewBox={viewBox} className="pointer-events-none absolute inset-0" />}
         <header className="relative flex items-center justify-between gap-3 px-5 pt-5">
           {start}
@@ -31,8 +31,8 @@ export function PatientScreen({ start, end = <HelpButton />, feeling = "welcome"
         </header>
         {scene}
       </div>
-      <section className="relative flex flex-none flex-col rounded-t-[32px] bg-white" style={{ minHeight: `min(${sheet}px, calc(100svh - 210px))` }}>
-        <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-6 pt-8 pb-7">{children}</div>
+      <section className="relative flex flex-none flex-col rounded-t-[32px] bg-white" style={{ minHeight: `min(${sheet}px, calc(100svh - 160px))` }}>
+        <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-6 pt-8 pb-7 short:pt-5 short:pb-5">{children}</div>
         <SampleMode on={sampleMode} className="absolute inset-x-0 bottom-1.5 text-center" />
       </section>
     </main>

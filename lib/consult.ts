@@ -2,7 +2,7 @@ import "server-only";
 import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
 import { hasOpenQuestion, linesSaid, nextCaptionIn, skipToEnd, syncClock } from "./clock";
 import { type Danger, dangerIn, hasDangerWords } from "./safety";
-import { PLAN_SAID_AFTER, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
+import { PLAN_SAID_AFTER, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
 import {
   type Approved,
   type CallView,
@@ -236,6 +236,7 @@ function callView(c: Consult, now: number): CallView | null {
   return {
     said,
     caption: answer ? { who: "doctor", text: answer } : (said.at(-1) ?? null),
+    heard: PARTS.filter((part) => said.length >= SAMPLE_PLAN[part].line),
     done: said.length === SAMPLE_CALL.length,
     paused: c.patientPaused,
   };
@@ -247,10 +248,11 @@ function askingView(c: Consult): PatientView["asking"] {
   const again = c.round > 1;
   const total = again ? 1 : PARTS.length;
   const number = total - c.asking.length + 1;
-  const opening = again ? "Linawin natin, para tama ang sulat ko. " : number === 1 ? "Mia, bago matapos ang call, tulungan mo ako. " : "";
+  const opening = again ? "Linawin natin, para tama ang sulat ko." : number === 1 ? "Mia, bago matapos ang call, tulungan mo ako." : "Salamat, nasulat ko na.";
   return {
     id: askingId(c),
-    words: opening + ASKS[part],
+    opening,
+    words: ASKS[part],
     number,
     total,
     sample: SAMPLE_ANSWERS[part][again ? "again" : "first"],

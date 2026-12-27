@@ -1,15 +1,6 @@
 import Link from "next/link";
+import { Face } from "../Face";
 import { Icon } from "../icons";
-import { Mascot } from "../mascot/Mascot";
-
-/** Doc Buddy's face in a circle. */
-export function Face({ className }: { className: string }) {
-  return (
-    <span aria-hidden="true" className={`block flex-none overflow-hidden rounded-full bg-[#CCE9FF] ${className}`}>
-      <Mascot still viewBox="500 200 1048 1048" className="size-full" />
-    </span>
-  );
-}
 
 export function PatientNav({ patientKey, on }: { patientKey: string; on: "today" | "chat" | "plan" }) {
   const look = (active: boolean) =>

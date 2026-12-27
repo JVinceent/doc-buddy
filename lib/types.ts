@@ -136,6 +136,8 @@ export type Consult = {
 export type CallView = {
   said: Line[];
   caption: Line | null;
+  /** The parts of the plan Dra. Cruz has said so far. */
+  heard: Part[];
   done: boolean;
   paused: boolean;
 };
@@ -147,7 +149,7 @@ export type PatientView = {
   patientAgreed: boolean | null;
   call: CallView | null;
   /** What Doc Buddy is asking her to explain now. */
-  asking: { id: string; words: string; number: number; total: number; sample: string } | null;
+  asking: { id: string; opening: string; words: string; number: number; total: number; sample: string } | null;
   /** What Dra. Cruz has just said during the explain-back: the part she explained again, or an answer. */
   doctorSays: string[];
   sampleQuestion: string;

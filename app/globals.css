@@ -3,6 +3,9 @@
 @source "../app";
 @source "../components";
 
+/* A phone with little height, such as inside the demo page. */
+@custom-variant short (@media (max-height: 700px));
+
 @theme {
   --color-page: #f0f2f5;
   --color-pale: #eaf6ff;

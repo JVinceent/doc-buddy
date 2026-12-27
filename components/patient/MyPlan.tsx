@@ -1,8 +1,9 @@
 import type { Approved } from "@/lib/types";
+import { Face } from "../Face";
 import { HelpButton } from "../help/HelpProvider";
 import { Icon } from "../icons";
 import { SampleMode } from "../SampleMode";
-import { Face, PatientNav } from "./PatientNav";
+import { PatientNav } from "./PatientNav";
 
 const when = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
 

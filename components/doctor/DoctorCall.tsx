@@ -19,10 +19,9 @@ export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallVi
       sampleMode={view.sampleMode}
       title={question ? "Mia has a question." : call.paused ? "Mia has paused Doc Buddy." : "On the call with Mia"}
     >
-      <div className="relative grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <Tile who="mia" name="Mia" speaking={speaker === "mia"} className="relative h-[200px] rounded-[24px]" />
         <Tile who="doctor" name="You" speaking={speaker === "doctor"} className="relative h-[200px] rounded-[24px]" />
-        <p className="absolute top-2.5 left-2.5 rounded-full bg-white px-3 py-1 text-[14px] leading-tight font-semibold">Simulated call</p>
       </div>
 
       {question ? (
