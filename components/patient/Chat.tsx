@@ -30,7 +30,7 @@ type Talk = {
 const HELLO: Talk = { you: "", says: "Hi Mika. Ano ang gusto mong itanong tungkol sa plano mo?", feeling: "welcome" };
 const HELPING = "Salamat at sinabi mo. Hindi ka mag-isa. Nasa Tulong ang mga puwede mong tawagan ngayon.";
 const HELPING_BODY = "Salamat at sinabi mo. Huwag nang hintayin si Doc. Tumawag sa 911 o pumunta sa pinakamalapit na ER.";
-const LATER = "Hindi ako makasagot ngayon. Pakisubukan ulit, o tingnan mo muna ang Plano.";
+const LATER = "Hindi ako makasagot ngayon. Pakisubukan ulit, o tingnan mo muna ang Plan.";
 
 const CHIP = "btn-soft min-h-[50px] w-full rounded-[25px]";
 const ROUND =

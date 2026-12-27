@@ -47,7 +47,7 @@ export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
   visit: { text: "Video call ulit kay Dra. Cruz pagkalipas ng dalawang linggo.", line: 7 },
 };
 
-/** The demo's made-up plan from an earlier visit, so Today, Plano and Chat work before the consult. */
+/** The demo's made-up plan from an earlier visit, so Today, Plan and Chat work before the consult. */
 export const EARLIER_PLAN: Approved = {
   plan: {
     medicine: "Sertraline 50 mg, 1 tableta tuwing umaga, pagkatapos mag-almusal. Ituloy kahit okay ka na.",

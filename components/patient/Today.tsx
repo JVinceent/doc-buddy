@@ -216,7 +216,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
             <p>
               Ika-{dayNumber} araw{back && ` sa ${DAYS}`}
             </p>
-            <p>{back ? `Balik kay Doc: ${back}` : "Balik kay Doc: nasa Plano"}</p>
+            <p>{back ? `Balik kay Doc: ${back}` : "Balik kay Doc: nasa Plan"}</p>
           </div>
           {back && (
             <div aria-hidden="true" className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-white">
@@ -250,7 +250,7 @@ function Medicine({ text }: { text: string | null }) {
     return (
       <>
         <h2 className="mt-0.5 text-[24px] leading-[1.25]">Hi Mika, may sandali ka ba?</h2>
-        <p className="mt-1 mb-5">Oras na ng gamot mo. Nasa Plano ang detalye.</p>
+        <p className="mt-1 mb-5">Oras na ng gamot mo. Nasa Plan ang detalye.</p>
       </>
     );
   }

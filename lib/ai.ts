@@ -198,9 +198,9 @@ const TALK_FIRST = /\b(huwag|wag)\b.{0,16}tigil.{0,12}\bhindi\b.{0,20}(kausap|uu
 const save = (says: string): ChatReply => ({ kind: "not-covered", says });
 const NOT_COVERED = "Wala ’yan sa plano mo, kaya hindi ako manghuhula. I-save ko ba ang tanong mo para kay Dra. Cruz?";
 const NOT_READY =
-  "Sa sample mode, ilang tanong lang ang kaya kong sagutin, kaya hindi ako manghuhula. Tingnan mo ang Plano, o i-save ko ang tanong mo para kay Dra. Cruz. Kung mabigat ang pakiramdam mo ngayon, pindutin ang Tulong.";
+  "Sa sample mode, ilang tanong lang ang kaya kong sagutin, kaya hindi ako manghuhula. Tingnan mo ang Plan, o i-save ko ang tanong mo para kay Dra. Cruz. Kung mabigat ang pakiramdam mo ngayon, pindutin ang Tulong.";
 const NO_ANSWER_NOW =
-  "Hindi ko masagot ngayon, kaya hindi ako manghuhula. Tingnan mo ang Plano, o i-save ko ang tanong mo para kay Dra. Cruz. Kung mabigat ang pakiramdam mo ngayon, pindutin ang Tulong.";
+  "Hindi ko masagot ngayon, kaya hindi ako manghuhula. Tingnan mo ang Plan, o i-save ko ang tanong mo para kay Dra. Cruz. Kung mabigat ang pakiramdam mo ngayon, pindutin ang Tulong.";
 
 /** Doc Buddy quotes the approved text word for word, so she can never disagree with it. */
 function quote({ plan, by }: Approved, part: Part, stopping: boolean): ChatReply {
