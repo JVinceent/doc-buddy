@@ -8,7 +8,7 @@ const reply = (body: unknown, status = 200) =>
 export const ok = (body: unknown) => reply(body);
 /** The same answer for an unknown key and for the other side's key. */
 export const unknownKey = () => reply({ status: "not found" }, 404);
-/** Mia asked for something the doctor has not approved yet. */
+/** Mika asked for something the doctor has not approved yet. */
 export const waiting = () => reply({ status: "waiting" }, 403);
 export const badRequest = () => reply({ status: "bad request" }, 400);
 

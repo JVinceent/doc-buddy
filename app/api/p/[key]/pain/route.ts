@@ -4,7 +4,7 @@ import { approvedPlan } from "@/lib/consult";
 import { AREAS, SIGNS, SINCE, needsHelpNow } from "@/lib/pain";
 import { changeConsult, findConsult } from "@/lib/store";
 
-/** Saves one pain note. A strong or dangerous one is marked urgent. Mia still has to share it herself. */
+/** Saves one pain note. A strong or dangerous one is marked urgent. Mika still has to share it herself. */
 export async function POST(request: Request, { params }: RouteContext<"/api/p/[key]/pain">) {
   const { key } = await params;
   const consult = await findConsult("patient", key);

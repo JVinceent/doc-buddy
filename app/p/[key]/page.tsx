@@ -7,6 +7,6 @@ export default async function Patient({ params }: PageProps<"/p/[key]">) {
   const { key } = await params;
   const consult = await findConsult("patient", key);
   if (!consult) notFound();
-  if (consult.stage === "approved") redirect(`/p/${key}/plan`);
+  if (consult.stage === "approved") redirect(`/p/${key}/today`);
   return <PatientApp patientKey={key} first={patientView(consult)} />;
 }

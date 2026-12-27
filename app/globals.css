@@ -3,6 +3,9 @@
 @source "../app";
 @source "../components";
 
+/* A phone with little height, such as inside the demo page. */
+@custom-variant short (@media (max-height: 700px));
+
 @theme {
   --color-page: #f0f2f5;
   --color-pale: #eaf6ff;
@@ -27,6 +30,15 @@
     line-height: 1.5;
   }
 
+  /* Phones fill the strip behind the gesture bar with this colour, so it matches the bottom of the screen. */
+  body:has(.paint) {
+    background: var(--color-pale);
+  }
+
+  body:has([data-ends-white]) {
+    background: #fff;
+  }
+
   h1,
   h2,
   h3 {
@@ -37,6 +49,16 @@
 
   p {
     text-wrap: pretty;
+  }
+
+  /* Every tap shows at once: while it is pressed, and until the next page is here. */
+  a:active,
+  button:active:not(:disabled) {
+    opacity: 0.75;
+  }
+
+  a:has([data-going]) {
+    opacity: 0.6;
   }
 
   :focus-visible {
@@ -158,7 +180,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Mia's own words. */
+/* Mika's own words. */
 @utility bubble {
   align-self: flex-end;
   max-width: 100%;
@@ -172,6 +194,43 @@
   line-height: 1.42;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* How strong it is, from 0 to 10. */
+@utility slider {
+  height: 48px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--color-rest);
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    margin-top: -13px;
+    border-radius: 18px;
+    background: var(--color-press);
+  }
+
+  &::-moz-range-track {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--color-rest);
+  }
+
+  &::-moz-range-thumb {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--color-press);
+  }
 }
 
 /* A white card on the doctor's page. */

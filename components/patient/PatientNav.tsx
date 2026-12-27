@@ -1,34 +1,35 @@
-import Link from "next/link";
+import { Face } from "../Face";
+import { Go } from "../Go";
 import { Icon } from "../icons";
-import { Mascot } from "../mascot/Mascot";
 
-/** Doc Buddy's face in a circle. */
-export function Face({ className }: { className: string }) {
-  return (
-    <span aria-hidden="true" className={`block flex-none overflow-hidden rounded-full bg-[#CCE9FF] ${className}`}>
-      <Mascot still viewBox="500 200 1048 1048" className="size-full" />
-    </span>
-  );
-}
+const PLACES = [
+  { at: "today", name: "Home", icon: "homeLine", iconOn: "home" },
+  { at: "chat", name: "Doc Buddy", page: "talk" },
+  { at: "plan", name: "Plan", icon: "plan", iconOn: "planFull" },
+] as const;
 
+/** The menu below Mika's pages. */
 export function PatientNav({ patientKey, on }: { patientKey: string; on: "today" | "chat" | "plan" }) {
-  const look = (active: boolean) =>
-    `flex h-[72px] flex-1 flex-col items-center justify-end gap-1 pb-2 font-title text-[14px] leading-4 font-bold ${active ? "text-press" : "text-quiet"}`;
   return (
-    <nav aria-label="Menu" className="bg-white">
+    <nav aria-label="Menu" data-ends-white className="group h-[88px] flex-none bg-white short:h-[72px]">
       <div className="mx-auto flex max-w-[480px] px-5">
-        <Link href={`/p/${patientKey}/today`} aria-current={on === "today" ? "page" : undefined} className={look(on === "today")}>
-          <Icon name="home" size={28} />
-          Ngayon
-        </Link>
-        <Link href={`/p/${patientKey}/chat`} aria-current={on === "chat" ? "page" : undefined} className={look(on === "chat")}>
-          <Face className="size-9" />
-          Doc Buddy
-        </Link>
-        <Link href={`/p/${patientKey}/plan`} aria-current={on === "plan" ? "page" : undefined} className={look(on === "plan")}>
-          <Icon name="plan" size={28} />
-          Plano
-        </Link>
+        {PLACES.map((place) => {
+          const active = place.at === on;
+          // The tapped tab lights up at once, before its page is here.
+          const look = `flex h-[72px] flex-1 flex-col items-center justify-end gap-1 pb-2 font-title text-[13px] leading-4 font-bold has-[[data-going]]:text-press! has-[[data-going]]:opacity-100 ${active ? "text-press group-has-[[data-going]]:text-quiet" : "text-quiet"}`;
+          return (
+            <Go
+              key={place.at}
+              href={`/p/${patientKey}/${"page" in place ? place.page : place.at}`}
+              data-tip={place.at}
+              aria-current={active ? "page" : undefined}
+              className={look}
+            >
+              {"icon" in place ? <Icon name={active ? place.iconOn : place.icon} size={28} /> : <Face className="size-9" />}
+              {place.name}
+            </Go>
+          );
+        })}
       </div>
     </nav>
   );

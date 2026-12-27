@@ -9,23 +9,26 @@ import { Agree } from "./Agree";
 import { Call } from "./Call";
 import { Explain } from "./Explain";
 import { PatientGone } from "./PatientGone";
-import { PatientScreen } from "./PatientScreen";
+import { Name, PatientScreen } from "./PatientScreen";
 
 export function PatientApp({ patientKey, first }: { patientKey: string; first: PatientView }) {
   const live = useLive<PatientView>(`/api/p/${patientKey}`, first);
   const router = useRouter();
   const approved = live.view.stage === "approved";
 
-  // My Plan opens by itself once the doctor approves it.
+  // Today opens by itself, with the new plan, once the doctor approves it.
   useEffect(() => {
-    if (approved) router.replace(`/p/${patientKey}/plan`);
+    if (!approved) return;
+    // Drops any page that was loaded early with the plan before this one.
+    router.refresh();
+    router.replace(`/p/${patientKey}/today`);
   }, [approved, patientKey, router]);
 
   if (live.link === "gone") return <PatientGone />;
 
   return (
     <>
-      <Screen {...live} />
+      <Screen patientKey={patientKey} {...live} />
       {live.link === "lost" && (
         <p role="status" className="fixed inset-x-4 bottom-4 mx-auto max-w-[440px] rounded-[20px] bg-ink px-5 py-3 text-center text-white">
           Nawala ang koneksiyon. Sinusubukan ko ulit.
@@ -35,23 +38,23 @@ export function PatientApp({ patientKey, first }: { patientKey: string; first: P
   );
 }
 
-function Screen({ view, act }: Pick<ReturnType<typeof useLive<PatientView>>, "view" | "act">) {
-  if (view.stage === "agree") return <Agree view={view} act={act} />;
+function Screen({ patientKey, view, act }: { patientKey: string } & Pick<ReturnType<typeof useLive<PatientView>>, "view" | "act">) {
+  if (view.stage === "agree") return <Agree patientKey={patientKey} view={view} act={act} />;
   if (view.stage === "call" && view.call) return <Call view={view} call={view.call} act={act} />;
   if (view.stage === "explain" && view.asking) return <Explain view={view} asking={view.asking} act={act} />;
   if (view.stage === "approved") {
     return (
-      <PatientScreen title="Doc Buddy" feeling="happy" sampleMode={view.sampleMode}>
-        <h2 className="text-[26px] leading-[1.24]">Ayos, Mia!</h2>
+      <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
+        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Ayos, Mika!</h1>
         <p className="mt-2 text-[18px]">Inaprubahan na ni Dra. Cruz ang plano mo.</p>
       </PatientScreen>
     );
   }
   return (
-    <PatientScreen title="Doc Buddy" feeling="happy" sampleMode={view.sampleMode}>
-      <h2 className="text-[26px] leading-[1.24]">Salamat, nasulat ko na.</h2>
+    <PatientScreen start={<Name />} feeling="happy" sampleMode={view.sampleMode}>
+      <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Salamat, nasulat ko na.</h1>
       <p className="mt-2 mb-4 text-[18px]" role="status">
-        Tinitingnan na ni Doc ang plano mo. Dito ka lang muna, Mia.
+        Tinitingnan na ni Doc ang plano mo. Dito ka lang muna, Mika.
       </p>
       {view.offerHelp && <QuietHelp about={view.offerHelp} />}
     </PatientScreen>

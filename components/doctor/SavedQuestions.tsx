@@ -25,7 +25,7 @@ export function AnsweredQuestions({ answered }: { answered: DoctorView["answered
       <ul className="mt-3 flex flex-col gap-4 text-[18px]">
         {answered.map((item, i) => (
           <li key={i} className="wrap-anywhere">
-            <p className="text-quiet">Mia: “{item.text}”</p>
+            <p className="text-quiet">Mika: “{item.text}”</p>
             <p>You: {item.answer}</p>
             {item.danger && <DangerNote />}
           </li>

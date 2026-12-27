@@ -4,6 +4,8 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
+Press "Subukan ang demo" to open Mika's day. "Magsimula" does the same after a sample sign-up screen and three tips. To play both sides of a consult, tap the Doc Buddy tab, then "Ang doktor mo". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Ulitin" starts the story again. It is in "Iba pa", under the round button at the top left of Home.
+
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 
 > **Doc Buddy is an AI, not a doctor.** She does not diagnose, change medicine or replace emergency care. In immediate danger in the Philippines, call 911. NCMH Crisis Hotline: 1553 ([source](https://www.pna.gov.ph/article/grief-financial-strain-can-bring-on-holiday-blues-ncmh)), 0919-057-1553 or 0917-899-8727 ([source](https://www.pna.gov.ph/article/christmas-isnt-merry-for-everyone-heres-how-to-help)).
@@ -21,11 +23,12 @@ Some patients say "Opo" out of shyness when they have not understood, and then h
 2. **Ask Doc for me.** The patient types or says a question, and Doc Buddy passes on her exact words during the call.
 3. **Explain back.** Doc Buddy asks the patient about the medicine, when to get help and the next visit.
 4. **Doctor's review.** The doctor sees what is clear and what is worth repeating, explains it again if needed, edits the plan and approves it.
-5. **After the call.** The patient gets My Plan, Chat, a daily check-in and a drawing to mark where it hurts. She chooses what to share with the doctor.
+5. **After the call.** The patient gets her plan, which her phone can read aloud, Chat, a daily check-in for medicine, mood and sleep, and a drawing to mark where it hurts.
+6. **Before the next visit.** She sees her notes and chooses what to share. The doctor gets one page with 14 days and what is worth asking. She can take it back or erase her notes.
 
 ### Safety rules in the code
 
-- The server sends the patient no plan until the doctor approves it.
+- The server sends the patient no plan until the doctor approves it. During a new consult she still has her earlier approved plan, and nothing from the new one.
 - The patient and the doctor have separate random keys, and one key does not open the other side.
 - Fixed rules look for danger words before Chat sends anything to the AI: self-harm, chest pain, trouble breathing and fainting. A match opens Help now, and the message is not sent to the AI.
 - For chest pain, trouble breathing or fainting, Help now shows 911 and the nearest ER first, with the crisis lines below.
@@ -35,8 +38,11 @@ Some patients say "Opo" out of shyness when they have not understood, and then h
 
 ## What is simulated
 
-- **All health data is made up.** Mia and Dra. Cruz are not real people. Please do not enter real health information.
+- **All health data is made up.** Mika and Dra. Cruz are not real people. Please do not enter real health information.
 - The video call is a set of captions from one sample consult. There is no live video, and Doc Buddy does not listen to a real call.
+- Sign-up is a sample. The name is already filled in, and nothing is saved or sent.
+- The demo starts with a made-up plan and medicine, as if Dra. Cruz had approved it at an earlier visit. A consult replaces it only after she approves the new plan.
+- The doctor's 14-day chart has only the days since the plan was approved from the patient. The earlier days are made up, and the chart says so. The heading above it also uses those days.
 - With no AI key, the app runs in sample mode and says so on the screen.
 
 ## Built with
@@ -77,7 +83,8 @@ Open http://localhost:3000. This works without any account, in sample mode.
 - Recordings go to Groq to be turned into text, and the app does not save them. Typed answers and questions also go to Groq to be checked.
 - Consults cannot be opened after one day. They are deleted the next time someone starts a demo.
 - Reminders appear inside the page only. There are no notifications.
-- Each consult has a limit of 15 AI calls, and the free AI service has its own daily limit.
+- Reading the plan aloud uses the phone's own voice. A device without a Filipino voice may read it with another accent, or say that it has no voice.
+- Each demo has a limit of 25 AI calls, and the free AI service has its own daily limit.
 
 ## License
 

@@ -2,12 +2,13 @@
 
 import { useParams } from "next/navigation";
 import { Icon } from "../icons";
-import { useVoice } from "./useVoice";
+import { useCanRecord, useVoice } from "./useVoice";
 
 /** Speak instead of typing. Her words land in the box, where she can fix them before sending. */
 export function VoiceButton({ heard }: { heard: (words: string) => void }) {
   const { key } = useParams<{ key: string }>();
   const { step, left, note, start, stop } = useVoice(key, heard);
+  if (!useCanRecord()) return null;
   return (
     <div className="mt-2">
       {step === "recording" ? (
@@ -20,7 +21,7 @@ export function VoiceButton({ heard }: { heard: (words: string) => void }) {
         </button>
       )}
       <p role="status" className="mt-1.5 text-center text-[14px] leading-snug text-quiet">
-        {note ?? "Hanggang 30 segundo. Isang AI ang magsusulat ng sinabi mo. Hindi ko sine-save ang recording."}
+        {note ?? "Isang AI ang magsusulat. Hindi sine-save ang boses."}
       </p>
     </div>
   );

@@ -1,5 +1,5 @@
 /**
- * Beside Mia's exact words when they match a danger rule.
+ * Beside Mika's exact words when they match a danger rule.
  * `expected` is for "when would you get help?", where a good answer can hold the same words.
  */
 export function DangerNote({ expected = false }: { expected?: boolean }) {
@@ -9,7 +9,7 @@ export function DangerNote({ expected = false }: { expected?: boolean }) {
     </p>
   ) : (
     <p className="mt-2 rounded-[16px] bg-danger px-4 py-2 text-[16px] font-semibold text-white">
-      These words may mean Mia needs help now. Please ask her about them.
+      These words may mean Mika needs help now. Please ask her about them.
     </p>
   );
 }

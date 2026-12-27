@@ -2,7 +2,7 @@ import "server-only";
 import { NOT_CHECKED, sampleCheck, sampleDraft, sampleMode } from "./ai";
 import { hasOpenQuestion, linesSaid, nextCaptionIn, skipToEnd, syncClock } from "./clock";
 import { type Danger, dangerIn, hasDangerWords } from "./safety";
-import { PLAN_SAID_AFTER, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
+import { PLAN_SAID_AFTER, SAMPLE_ANSWERS, SAMPLE_CALL, SAMPLE_PLAN, SAMPLE_QUESTION, SAMPLE_REPLY } from "./sample-consult";
 import {
   type Approved,
   type CallView,
@@ -30,11 +30,11 @@ const ANSWER_HOLD = 5000;
 
 const MAX_QUESTIONS = 100;
 
-/** AI calls for one consult: at most 15, and at most 8 of them in Chat. */
-const MAX_CALLS = 15;
+/** AI calls for one demo: at most 25, and at most 8 of them in Chat. */
+const MAX_CALLS = 25;
 const MAX_CHAT_CALLS = 8;
-/** Before approval, speech stops here, so there is always enough left to check Mia's answers. */
-const SPEECH_STOPS_AT = 10;
+/** Before approval, speech stops here, so there is always enough left to check Mika's answers. */
+const SPEECH_STOPS_AT = 18;
 
 export type CallKind = "text" | "chat" | "speech";
 
@@ -47,7 +47,7 @@ export function takeCall(c: Consult, kind: CallKind): boolean {
   return true;
 }
 
-/** What has been said, with the doctor's answers to Mia's questions at the end. */
+/** What has been said, with the doctor's answers to Mika's questions at the end. */
 export function callSoFar(c: Consult, now: number): Line[] {
   const lines = SAMPLE_CALL.slice(0, linesSaid(c, now)).map(({ who, text }) => ({ who, text }));
   const answers = c.questions.flatMap((q): Line[] =>
@@ -56,8 +56,8 @@ export function callSoFar(c: Consult, now: number): Line[] {
   return [...lines, ...answers];
 }
 
-/** Mia can speak wherever she can write. */
-export const canSpeak = (c: Consult) => c.stage === "call" || c.stage === "explain" || c.stage === "approved";
+/** Mika can speak wherever she can write. */
+export const canSpeak = (c: Consult) => c.stage === "call" || c.stage === "explain" || approvedPlan(c) !== null;
 
 /** Changes whenever the consult moves on. */
 function moment(c: Consult, now: number): string {
@@ -65,10 +65,10 @@ function moment(c: Consult, now: number): string {
   return c.stage === "explain" ? askingId(c) : c.stage;
 }
 
-/** Which question Mia is on, so an answer can never land on a different one. */
+/** Which question Mika is on, so an answer can never land on a different one. */
 const askingId = (c: Consult) => `${c.round}-${c.asking[0]}`;
 
-/** What Doc Buddy says. She asks for help with her notes, and never tests Mia. */
+/** What Doc Buddy says. She asks for help with her notes, and never tests Mika. */
 export const ASKS: Record<Part, string> = {
   medicine: "Paano mo iinumin ang gamot mo, at hanggang kailan?",
   help: "Kailan ka hihingi agad ng tulong?",
@@ -77,6 +77,27 @@ export const ASKS: Record<Part, string> = {
 
 /* ---------- What each side can do ---------- */
 
+/** How every consult begins: nobody has agreed, nothing is written and nothing is approved. */
+export const freshConsult = () =>
+  ({
+    stage: "agree",
+    doctorAgreed: false,
+    patientAgreed: null,
+    startedAt: null,
+    pausedSince: null,
+    resumeAt: null,
+    pausedMs: 0,
+    skippedMs: 0,
+    patientPaused: false,
+    draft: null,
+    round: 0,
+    asking: [],
+    answers: [],
+    repeated: null,
+    approved: null,
+    aiSince: null,
+  }) satisfies Partial<Consult>;
+
 function startWhenBothAgree(c: Consult, now: number) {
   if (!c.doctorAgreed || c.patientAgreed !== true) return;
   c.stage = "call";
@@ -84,6 +105,16 @@ function startWhenBothAgree(c: Consult, now: number) {
 }
 
 export const patientCan = {
+  /**
+   * Starts another consult after the last one was approved or declined. One that is going on just goes on.
+   * She keeps the plan she has, and the new one waits for approval like any other.
+   */
+  start(c: Consult) {
+    if (c.stage !== "approved" && c.patientAgreed !== false) return;
+    if (c.stage === "approved") c.earlier = c.approved;
+    c.questions = c.questions.filter((q) => q.fromChat);
+    Object.assign(c, freshConsult());
+  },
   agree(c: Consult, now: number) {
     allow(c.stage === "agree" && c.patientAgreed === null);
     c.patientAgreed = true;
@@ -128,9 +159,9 @@ export const patientCan = {
       c.aiSince = Date.now();
     }
   },
-  /** Keeps a question from Chat, for Mia to share later. Asking twice saves it once. */
+  /** Keeps a question from Chat, for Mika to share later. Asking twice saves it once. */
   save(c: Consult, text: string) {
-    allow(c.stage === "approved" && c.questions.length < MAX_QUESTIONS);
+    allow(approvedPlan(c) !== null && c.questions.length < MAX_QUESTIONS);
     if (c.questions.some((q) => q.status === "saved" && sameWords(q.text, text))) return;
     c.questions.push({ id: String(c.questions.length + 1), text, status: "saved", answer: null, danger: false, fromChat: true, moment: null });
   },
@@ -164,7 +195,7 @@ export const doctorCan = {
     c.round = 1;
     c.asking = [...PARTS];
   },
-  /** The doctor explains one part again, and Doc Buddy asks Mia about that part only. */
+  /** The doctor explains one part again, and Doc Buddy asks Mika about that part only. */
   repeat(c: Consult, part: string, text: string) {
     allow(c.stage === "review" && isPart(part) && !stillChecking(c));
     c.stage = "explain";
@@ -216,7 +247,7 @@ function openQuestion(c: Consult, id: string): Question {
   return question;
 }
 
-/** Mia can't explain a plan she hasn't heard, so all of it must have been said. */
+/** Mika can't explain a plan she hasn't heard, so all of it must have been said. */
 function canWrapUp(c: Consult, now: number): boolean {
   return c.stage === "call" && !c.patientPaused && !hasOpenQuestion(c) && linesSaid(c, now) >= PLAN_SAID_AFTER;
 }
@@ -236,6 +267,7 @@ function callView(c: Consult, now: number): CallView | null {
   return {
     said,
     caption: answer ? { who: "doctor", text: answer } : (said.at(-1) ?? null),
+    heard: PARTS.filter((part) => said.length >= SAMPLE_PLAN[part].line),
     done: said.length === SAMPLE_CALL.length,
     paused: c.patientPaused,
   };
@@ -247,19 +279,20 @@ function askingView(c: Consult): PatientView["asking"] {
   const again = c.round > 1;
   const total = again ? 1 : PARTS.length;
   const number = total - c.asking.length + 1;
-  const opening = again ? "Linawin natin, para tama ang sulat ko. " : number === 1 ? "Mia, bago matapos ang call, tulungan mo ako. " : "";
+  const opening = again ? "Linawin natin, para tama ang sulat ko." : number === 1 ? "Mika, bago matapos ang call, tulungan mo ako." : "Salamat, nasulat ko na.";
   return {
     id: askingId(c),
-    words: opening + ASKS[part],
+    opening,
+    words: ASKS[part],
     number,
     total,
     sample: SAMPLE_ANSWERS[part][again ? "again" : "first"],
   };
 }
 
-/** The approved copy, or null while Mia still has to wait. This is the only way to it. */
+/** The approved copy, or null while Mika still has to wait. This is the only way to it. During a new consult it is her earlier plan. */
 export function approvedPlan(c: Consult): Approved | null {
-  return c.stage === "approved" ? c.approved : null;
+  return c.stage === "approved" ? c.approved : (c.earlier ?? null);
 }
 
 /** Which Help now to offer quietly. A body emergency comes first. */
@@ -268,7 +301,7 @@ function helpFor(texts: string[]): Danger | null {
   return texts.some((text) => dangerIn(text) === "body") ? "body" : "self";
 }
 
-/** Everything Mia's side may know. Build it field by field, and never pass the consult through. */
+/** Everything Mika's side may know. Build it field by field, and never pass the consult through. */
 export function patientView(c: Consult, now = Date.now()): PatientView {
   return {
     stage: c.stage,
@@ -282,6 +315,7 @@ export function patientView(c: Consult, now = Date.now()): PatientView {
     openQuestion: c.questions.find((q) => q.status === "open")?.text ?? null,
     savedQuestion: justSettled(c, now, "saved")?.text ?? null,
     offerHelp: helpFor([...c.questions, ...c.answers].filter((said) => said.danger).map((said) => said.text)),
+    hasPlan: approvedPlan(c) !== null,
     nextInMs: nextCaptionIn(c, now),
   };
 }

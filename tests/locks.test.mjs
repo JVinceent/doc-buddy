@@ -26,7 +26,7 @@ async function newConsult() {
 
 const WAITING = { status: 403, text: '{"status":"waiting"}' };
 
-test("Mia gets no plan at any stage before approval, then a copy that stays the same", async () => {
+test("Mika gets no plan at any stage before approval, then a copy that stays the same", async () => {
   const c = await newConsult();
   const steps = [
     () => c.mia({ action: "agree" }),
@@ -58,7 +58,7 @@ test("Mia gets no plan at any stage before approval, then a copy that stays the 
   assert.deepEqual(await c.plan(), first);
 });
 
-test("the doctor can't approve before Mia has explained the plan back", async () => {
+test("the doctor can't approve before Mika has explained the plan back", async () => {
   const c = await newConsult();
   const refused = async () => assert.equal((await c.doctor({ action: "approve" })).status, 409);
   await refused();
@@ -82,7 +82,7 @@ test("one side's key opens nothing on the other side", async () => {
   assert.ok(!(await c.doctor()).text.includes(c.patientKey));
 });
 
-test("Mia's notes wait for approval, and the doctor sees only what she shares", async () => {
+test("Mika's notes wait for approval, and the doctor sees only what she shares", async () => {
   const c = await newConsult();
   const note = (page, body) => ask(`/api/p/${c.patientKey}/${page}`, body);
   const pick = (on) => ({ doses: false, moods: false, pains: false, questions: false, ...on });
@@ -112,7 +112,7 @@ test("Mia's notes wait for approval, and the doctor sees only what she shares", 
   assert.match(await seen(), /"shared":null/);
 });
 
-test("a strong or dangerous pain opens Help now, and reaches the doctor first once Mia shares it", async () => {
+test("a strong or dangerous pain opens Help now, and reaches the doctor first once Mika shares it", async () => {
   const c = await newConsult();
   await c.mia({ action: "agree" });
   await c.doctor({ action: "agree" });
@@ -142,4 +142,39 @@ test("a body emergency in the call shows a quiet offer of help, not a takeover",
   assert.equal(mia.stage, "call");
   assert.equal(mia.offerHelp, "body");
   assert.equal(JSON.parse((await c.doctor()).text).openQuestion.danger, true);
+});
+
+test("her switches take back what she shared, and erasing clears her notes on both sides", async () => {
+  const c = await newConsult();
+  const note = async (page, body) => ask(`/api/p/${c.patientKey}/${page}`, body);
+  const all = { doses: true, moods: true, pains: true, questions: true };
+  assert.deepEqual(await note("reminders", { dose: true, mood: true, hide: true }), WAITING);
+
+  await c.mia({ action: "agree" });
+  await c.doctor({ action: "agree" });
+  await c.doctor({ action: "skip" });
+  await c.doctor({ action: "wrapUp" });
+  for (let i = 0; i < 3; i += 1) await c.answer("Opo");
+  await c.doctor({ action: "approve" });
+  const shared = async () => JSON.parse((await c.doctor()).text).shared;
+
+  assert.equal((await note("today", { sleep: 4 })).status, 400);
+  await note("today", { dose: "taken", mood: 4, sleep: 2 });
+  await note("share", { ...all, keep: true });
+  assert.equal(await shared(), null, "switches alone send nothing");
+  await note("share", all);
+  assert.equal((await shared()).sleeps[0].hours, 2);
+
+  await note("share", { ...all, moods: false, keep: true });
+  const left = await shared();
+  assert.deepEqual([left.moods, left.sleeps, left.doses.length], [null, null, 1]);
+
+  assert.equal(JSON.parse((await note("reminders", { dose: true, mood: true, hide: true })).text).hide, true);
+  assert.equal(JSON.parse((await note("today", { mood: 3 })).text).medicine, null, "hidden medicine never reaches Today");
+
+  await note("share", { erase: true });
+  assert.equal(await shared(), null);
+  const today = JSON.parse((await note("today", { mood: 3 })).text);
+  assert.deepEqual([today.dose, today.sleep], [null, null]);
+  assert.equal((await c.plan()).status, 200, "the plan stays");
 });

@@ -3,7 +3,7 @@ import type { Danger } from "./safety";
 export type Who = "doctor" | "mia";
 export type Line = { who: Who; text: string };
 
-/** `approved` is the only stage in which Mia can read the plan. */
+/** `approved` is the only stage in which Mika can read the plan. */
 export type Stage = "agree" | "call" | "explain" | "review" | "approved";
 
 export const PARTS = ["medicine", "help", "visit"] as const;
@@ -19,13 +19,13 @@ export type Question = {
   answer: string | null;
   /** Her words matched a danger rule. Only the doctor's page shows this. */
   danger: boolean;
-  /** Saved by Mia in Chat. The doctor sees it only once Mia shares it. */
+  /** Saved by Mika in Chat. The doctor sees it only once Mika shares it. */
   fromChat?: boolean;
   /** Where the consult was when this was settled, so the answer shows until things move on. */
   moment: string | null;
 };
 
-/** Never shown to Mia. "unchecked" means the doctor compares the words herself. */
+/** Never shown to Mika. "unchecked" means the doctor compares the words herself. */
 export type Result = "clear" | "repeat" | "unchecked" | "checking";
 export type Check = {
   result: Result;
@@ -54,9 +54,11 @@ export type Approved = {
   asked: { question: string; answer: string }[];
   by: string;
   at: number;
+  /** Only on the demo's made-up earlier plan: how the story opens on Today. */
+  story?: { day: number; hello: string; medicine: string };
 };
 
-/** Mia's own notes for one day. Nothing here is a score. */
+/** Mika's own notes for one day. Nothing here is a score. */
 export type Dose = { value: "taken" | "later"; at: number };
 export type Day = {
   /** In the Philippines, as "2026-12-27". */
@@ -64,6 +66,16 @@ export type Day = {
   dose: Dose | null;
   /** 1 is heavy, 5 is light. */
   mood: number | null;
+  /** Hours slept: 1 is 4 or less, 2 is 5 or 6, 3 is 7 or more. */
+  sleep?: number | null;
+};
+
+/** What Today shows. These never leave the page. */
+export type Reminders = {
+  dose: boolean;
+  mood: boolean;
+  /** Keep the medicine's details off Today, in case someone else sees the screen. */
+  hide: boolean;
 };
 
 export type Pain = {
@@ -78,17 +90,32 @@ export type Pain = {
   urgent?: boolean;
 };
 
-/** What Mia chose to show the doctor, copied when she tapped "share". null means she left it out. */
+/** What Mika chose to show the doctor, copied when she tapped "share". null means she left it out. */
 export type Shared = {
   at: number;
   doses: { day: string; taken: boolean }[] | null;
   moods: { day: string; level: number }[] | null;
   pains: Pain[] | null;
   questions: string[] | null;
+  /** Goes with the moods. */
+  sleeps?: { day: string; hours: number }[] | null;
 };
+/** `moods` covers her sleep too. */
 export type ShareChoice = Record<"doses" | "moods" | "pains" | "questions", boolean>;
 
-export type TodayView = { hello: string; medicine: string; visit: string; by: string; dose: Dose | null; mood: number | null };
+export type TodayView = {
+  hello: string;
+  /** null while she keeps it hidden. */
+  medicine: string | null;
+  dose: Dose | null;
+  mood: number | null;
+  sleep: number | null;
+  /** Days since the plan was approved, counting that day as 1. */
+  dayNumber: number;
+  /** "Dec 23", or "mga Dec 23" when the plan only says two weeks. null when it says neither. */
+  back: string | null;
+  remind: Reminders;
+};
 
 export type Consult = {
   patientKey: string;
@@ -98,7 +125,7 @@ export type Consult = {
   version: number;
   stage: Stage;
   doctorAgreed: boolean;
-  /** null means Mia has not chosen yet. */
+  /** null means Mika has not chosen yet. */
   patientAgreed: boolean | null;
 
   /** The captions are worked out from these times, so both sides stay together. */
@@ -121,11 +148,16 @@ export type Consult = {
   /** What the doctor said to start this round. */
   repeated: string | null;
   approved: Approved | null;
+  /** The plan Mika already had when this consult began. She keeps it while the new one waits for the doctor. */
+  earlier?: Approved | null;
 
-  /** What Mia notes down after the call. */
+  /** What Mika notes down after the call. */
   days: Day[];
   pains: Pain[];
   shared: Shared | null;
+  /** What she last chose to share or keep to herself. */
+  sharing?: { at: number; pick: ShareChoice };
+  reminders?: Reminders;
 
   /** When the AI work the doctor is waiting for began. */
   aiSince: number | null;
@@ -136,6 +168,8 @@ export type Consult = {
 export type CallView = {
   said: Line[];
   caption: Line | null;
+  /** The parts of the plan Dra. Cruz has said so far. */
+  heard: Part[];
   done: boolean;
   paused: boolean;
 };
@@ -147,7 +181,7 @@ export type PatientView = {
   patientAgreed: boolean | null;
   call: CallView | null;
   /** What Doc Buddy is asking her to explain now. */
-  asking: { id: string; words: string; number: number; total: number; sample: string } | null;
+  asking: { id: string; opening: string; words: string; number: number; total: number; sample: string } | null;
   /** What Dra. Cruz has just said during the explain-back: the part she explained again, or an answer. */
   doctorSays: string[];
   sampleQuestion: string;
@@ -157,6 +191,8 @@ export type PatientView = {
   savedQuestion: string | null;
   /** Show the quiet "do you need help now?" button. */
   offerHelp: Danger | null;
+  /** She has an approved plan already, so she can leave the consult and go back to her pages. */
+  hasPlan: boolean;
   /** Milliseconds until the next caption, so both sides ask at the same moment. */
   nextInMs: number | null;
 };
@@ -180,12 +216,12 @@ export type DoctorView = {
   openQuestion: { id: string; text: string; danger: boolean; sampleAnswer: string | null } | null;
   answered: { text: string; answer: string; danger: boolean }[];
   saved: { text: string; danger: boolean }[];
-  /** Mia's latest answer to each part, once she has given one. */
+  /** Mika's latest answer to each part, once she has given one. */
   review: ReviewPart[];
   round: number;
   draft: Draft | null;
   approved: Approved | null;
-  /** Only what Mia agreed to share. */
+  /** Only what Mika agreed to share. */
   shared: Shared | null;
   nextInMs: number | null;
 };

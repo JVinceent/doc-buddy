@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SIGNS, SINCE, needsHelpNow } from "@/lib/pain";
 import type { Pain } from "@/lib/types";
 import { BodyFigure, SPOTS } from "../BodyFigure";
-import { DemoLabel } from "../DemoLabel";
+import { Go } from "../Go";
 import { HelpButton, useHelp } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
+import { Back } from "./Back";
 import { AREA_NAMES, SIGN_NAMES, SINCE_NAMES } from "./painNames";
 import { PatientGone } from "./PatientGone";
 
@@ -16,19 +16,27 @@ type Area = Pain["area"];
 
 /** The name buttons beside the drawing. */
 const LABELS: [Area, string][] = [
-  ["head", "left-2 top-[50px]"],
-  ["arm", "left-2 top-[164px]"],
-  ["back", "left-2 top-[296px]"],
-  ["chest", "right-2 top-[136px]"],
-  ["belly", "right-2 top-[284px]"],
-  ["leg", "right-2 top-[344px]"],
+  ["head", "left-3 top-[50px]"],
+  ["arm", "left-3 top-[160px]"],
+  ["back", "left-3 top-[296px]"],
+  ["chest", "right-3 top-[140px]"],
+  ["belly", "right-3 top-[288px]"],
+  ["leg", "right-3 top-[348px]"],
 ];
+
+/** How much of the drawing shows above the card: all of it on a tall phone. */
+const VIEW = "clamp(190px, 100svh - 440px, 404px)";
+/** On a shorter phone, the drawing moves up so the mark stays in view. */
+function lookAt(area: Area) {
+  const mark = (SPOTS.find((spot) => spot.area === area)?.y ?? 190) * 0.97;
+  return `min(26px, max(${VIEW} - 378px, ${VIEW} / 2 - ${mark}px))`;
+}
 
 type Report = Omit<Pain, "at" | "urgent">;
 type Step = "where" | "level" | "since" | "signs" | "saved" | "urgent";
 const BACK: Partial<Record<Step, Step>> = { level: "where", since: "level", signs: "since", urgent: "where" };
 
-/** Mia marks where it hurts on Doc Buddy, then answers three short questions. */
+/** Mika marks where it hurts on Doc Buddy, then answers three short questions. */
 export function PainDrawing({ patientKey }: { patientKey: string }) {
   const router = useRouter();
   const openHelp = useHelp();
@@ -66,6 +74,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
       () => false,
     );
     setNote({ pain, state: saved ? "saved" : "lost" });
+    if (saved) router.refresh();
   }
 
   function choose(picked: Area) {
@@ -104,6 +113,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
       if (answer.status === 403) return router.replace(`/p/${patientKey}`);
       if (!answer.ok) throw new Error();
       setStep("saved");
+      router.refresh();
     } catch {
       setLost(true);
     } finally {
@@ -114,60 +124,52 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
   if (gone) return <PatientGone />;
   const back = BACK[step];
   const first = step === "where";
-  const round = "flex size-12 items-center justify-center rounded-full bg-white text-press-dark";
+  // Her face follows what Mika says. The sad face is only for strong pain.
+  const feeling = first ? "welcome" : step === "saved" ? "happy" : level >= 7 || step === "urgent" ? "sad" : level >= 4 ? "listen" : "welcome";
 
   return (
     <main className="paint flex min-h-svh flex-col overflow-hidden">
-      <header className="mx-auto flex w-full max-w-[480px] items-center justify-between px-4 pt-4">
-        {back ? (
-          <button type="button" aria-label="Bumalik" className={`${round} cursor-pointer`} onClick={() => setStep(back)}>
-            <Icon name="back" />
-          </button>
-        ) : (
-          <Link href={home} aria-label="Bumalik" className={round}>
-            <Icon name="back" />
-          </Link>
-        )}
+      <header className="mx-auto flex w-full max-w-[480px] items-center justify-between px-5 pt-5">
+        {back ? <Back onClick={() => setStep(back)} /> : <Back href={home} />}
         <HelpButton />
       </header>
 
-      {first && <h1 className="mt-5 px-6 text-center text-[26px] leading-[1.24] tracking-[-0.01em]">Saan masakit?</h1>}
+      {first && <h1 className="mt-14 px-6 text-center text-[26px] leading-[1.24] tracking-[-0.01em] short:mt-4">Saan mo nararamdaman?</h1>}
 
-      <div className={`relative mx-auto w-full max-w-[390px] flex-none ${first ? "mt-5 h-[400px]" : "mt-2 h-[290px] overflow-hidden"}`}>
+      <div className={`relative mx-auto w-full max-w-[390px] flex-none ${first ? "mt-[52px] h-[396px] short:mt-5" : "overflow-hidden"}`} style={first ? undefined : { height: VIEW }}>
         {/* While she answers, the drawing moves up so the mark stays in view above the card. */}
-        <div onClick={first ? tap : undefined} className={`absolute inset-x-0 top-0 h-[381px] ${first ? "cursor-pointer" : area === "head" ? "" : "-translate-y-[95px]"}`}>
-          <BodyFigure area={first ? null : area} feeling={step === "saved" ? "happy" : first ? "welcome" : "listen"} />
+        <div onClick={first ? tap : undefined} className={`absolute inset-x-0 h-[381px] origin-top ${first ? "top-0 cursor-pointer" : "scale-[.97]"}`} style={first ? undefined : { top: lookAt(area) }}>
+          <BodyFigure area={first ? null : area} feeling={feeling} />
         </div>
         {first &&
           LABELS.map(([place, look]) => (
-            <button key={place} type="button" onClick={() => choose(place)} className={`btn-soft absolute w-[72px] bg-white px-0 text-[15px] ${look}`}>
+            <button key={place} type="button" onClick={() => choose(place)} className={`btn-soft absolute min-h-11 w-[76px] bg-white px-0 text-[15px] ${look}`}>
               {AREA_NAMES[place]}
             </button>
           ))}
       </div>
 
       {first ? (
-        <div className="mx-auto mt-4 pb-4 text-center">
+        <div className="mx-auto mt-auto pt-3 pb-[60px] text-center max-[380px]:pb-4 short:pb-4">
           <button type="button" className="btn-text text-press-dark" onClick={() => choose("whole")}>
             Buong katawan
           </button>
-          <DemoLabel />
         </div>
       ) : (
-        <section aria-live="polite" className="relative flex flex-1 rounded-t-[32px] bg-white">
-          <div className="mx-auto flex w-full max-w-[480px] flex-col px-6 pt-7 pb-4">
+        <section data-ends-white aria-live="polite" className="relative flex flex-1 rounded-t-[32px] bg-white">
+          <div className="mx-auto flex w-full max-w-[480px] flex-col px-6 pt-8 pb-8 short:pt-6 short:pb-4">
             {step === "level" && (
               <>
-                <label htmlFor="level" className="font-title text-[26px] leading-[1.24] font-bold">
-                  Gaano kasakit?
+                <label htmlFor="level" className="font-title text-[26px] leading-[1.24] font-bold tracking-[-0.01em]">
+                  Gaano kalakas?
                 </label>
-                <p className="mt-4 text-[18px]">
+                <p className="mt-5 text-[18px]">
                   <output htmlFor="level" className="font-title text-[44px] leading-none font-bold">
                     {level}
                   </output>{" "}
                   sa 10
                 </p>
-                <input id="level" type="range" min={0} max={10} value={level} onChange={(event) => setLevel(Number(event.target.value))} className="mt-2 h-12 w-full accent-press" />
+                <input id="level" type="range" min={0} max={10} value={level} onChange={(event) => setLevel(Number(event.target.value))} className="slider mt-2 w-full" />
                 <div className="mb-5 flex justify-between text-[15px] text-quiet">
                   <span>Hindi masakit</span>
                   <span>Sobrang sakit</span>
@@ -229,9 +231,9 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
                 {note?.state === "saved" && (
                   <>
                     <p className="mt-4">Naisulat ko na ito para kay Doc. Makikita niya lang ito kapag ibinahagi mo. Huwag mong hintayin ang sagot niya.</p>
-                    <Link href={`/p/${patientKey}/share`} className="btn-text mt-1">
+                    <Go href={`/p/${patientKey}/share`} className="btn-text mt-1">
                       Ibahagi kay Doc
-                    </Link>
+                    </Go>
                   </>
                 )}
                 {note?.state === "lost" && (
@@ -247,19 +249,18 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
             {step === "saved" && (
               <>
                 <div className="flex items-center gap-3.5">
-                  <Tick />
+                  <Tick large />
                   <h1 className="text-[26px] leading-[1.24]">Nakasulat na.</h1>
                 </div>
                 <p className="mt-3 mb-5 text-[18px]">Makikita ito ni Doc kapag ibinahagi mo. Kapag lumakas ang sakit, pindutin agad ang Tulong.</p>
-                <Link href={home} className="btn-main mt-auto">
+                <Go href={home} className="btn-main mt-auto">
                   Okay
-                </Link>
-                <Link href={`/p/${patientKey}/share`} className="btn-text mt-1">
+                </Go>
+                <Go href={`/p/${patientKey}/share`} className="btn-text mt-1">
                   Ibahagi kay Doc
-                </Link>
+                </Go>
               </>
             )}
-            <DemoLabel className="mt-3 text-center" />
           </div>
         </section>
       )}

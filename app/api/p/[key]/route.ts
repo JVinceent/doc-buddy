@@ -7,6 +7,7 @@ import type { Consult } from "@/lib/types";
 import { checkRound } from "@/lib/work";
 
 const ACTIONS: Record<string, (c: Consult, now: number, body: Body) => void> = {
+  start: (c) => patientCan.start(c),
   agree: (c, now) => patientCan.agree(c, now),
   decline: (c) => patientCan.decline(c),
   pause: (c, now) => patientCan.pause(c, now),
@@ -29,7 +30,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/p/[k
     const name = String(body.action);
     if (!Object.hasOwn(ACTIONS, name)) return badRequest();
     const consult = await changeConsult("patient", key, (c) => ACTIONS[name](c, Date.now(), body));
-    // One request checks the whole round, once Mia has given her last answer.
+    // One request checks the whole round, once Mika has given her last answer.
     if (name === "answer" && consult?.stage === "review" && !sampleMode()) after(() => checkRound(key));
     return consult ? ok(patientView(consult)) : unknownKey();
   });

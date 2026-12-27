@@ -2,7 +2,7 @@ import { ok, unknownKey, waiting } from "@/lib/api";
 import { approvedPlan } from "@/lib/consult";
 import { findConsult } from "@/lib/store";
 
-/** Mia's plan. Until the doctor approves it, this sends nothing but "waiting". */
+/** Mika's plan. Until the doctor approves it, this sends nothing but "waiting". */
 export async function GET(_request: Request, { params }: RouteContext<"/api/p/[key]/plan">) {
   const consult = await findConsult("patient", (await params).key);
   if (!consult) return unknownKey();

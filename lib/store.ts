@@ -1,5 +1,8 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
+import { after } from "next/server";
+import { freshConsult } from "./consult";
+import { EARLIER_PLAN } from "./sample-consult";
 import type { Consult } from "./types";
 
 /**
@@ -103,39 +106,30 @@ function shelf(): Shelf {
 
 /* ---------- What the app uses ---------- */
 
-export async function createConsult(): Promise<Consult> {
+/** A consult with nothing approved. */
+export const createConsult = () => create(null);
+/** For /demo only: Mika already has the made-up plan from an earlier visit. The new consult is as locked as any other. */
+export const createDemo = () => create(EARLIER_PLAN);
+
+async function create(earlier: Consult["approved"]): Promise<Consult> {
   const now = Date.now();
   const consult: Consult = {
     patientKey: newKey(),
     doctorKey: newKey(),
     createdAt: now,
     version: 0,
-    stage: "agree",
-    doctorAgreed: false,
-    patientAgreed: null,
-    startedAt: null,
-    pausedSince: null,
-    resumeAt: null,
-    pausedMs: 0,
-    skippedMs: 0,
-    patientPaused: false,
+    ...freshConsult(),
+    earlier,
     questions: [],
-    draft: null,
-    round: 0,
-    asking: [],
-    answers: [],
-    repeated: null,
-    approved: null,
     days: [],
     pains: [],
     shared: null,
-    aiSince: null,
     calls: { all: 0, chat: 0 },
   };
   const place = shelf();
   await place.add(consult);
-  // Old consults are never opened again, so a new demo can start even if this part fails.
-  await place.clearOld(now - ONE_DAY).catch(() => console.warn("Old consults could not be deleted this time."));
+  // Old consults are never opened again, so nobody waits for this part, and a new demo can start even if it fails.
+  after(() => place.clearOld(now - ONE_DAY).catch(() => console.warn("Old consults could not be deleted this time.")));
   return consult;
 }
 

@@ -4,10 +4,10 @@ import { sampleMode } from "@/lib/ai";
 import { todayView } from "@/lib/care";
 import { approvedConsult } from "../approved";
 
-export const metadata: Metadata = { title: "Ngayon" };
+export const metadata: Metadata = { title: "Home" };
 
-export default async function TodayPage({ params }: PageProps<"/p/[key]/today">) {
+export default async function TodayPage({ params, searchParams }: PageProps<"/p/[key]/today">) {
   const { key } = await params;
   const view = todayView(await approvedConsult(key))!;
-  return <Today patientKey={key} first={view} sampleMode={sampleMode()} />;
+  return <Today patientKey={key} first={view} tips={(await searchParams).tips === "1"} sampleMode={sampleMode()} />;
 }

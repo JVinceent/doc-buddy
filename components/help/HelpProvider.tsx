@@ -34,7 +34,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
           <HelpNow
             body={open === "body"}
             close={
-              <button type="button" onClick={hide} aria-label="Isara" className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-white text-press-dark">
+              <button type="button" onClick={hide} aria-label="Isara" className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-white text-press-dark">
                 <Icon name="close" size={22} />
               </button>
             }
@@ -50,7 +50,7 @@ export function HelpProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** On every one of Mia's screens. Without JavaScript it is still a link to the same help. */
+/** On every one of Mika's screens. Without JavaScript it is still a link to the same help. */
 export function HelpButton() {
   const show = useHelp();
   const { key } = useParams<{ key: string }>();
@@ -61,7 +61,7 @@ export function HelpButton() {
         event.preventDefault();
         show();
       }}
-      className="btn-soft gap-2 bg-white px-[18px] text-[15px]"
+      className="btn-soft min-h-11 flex-none gap-2 rounded-[22px] bg-white px-[18px] text-[15px] whitespace-nowrap"
     >
       <Icon name="help" />
       Tulong

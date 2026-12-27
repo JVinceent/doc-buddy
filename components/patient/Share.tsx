@@ -1,124 +1,190 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import type { ShareChoice, Shared } from "@/lib/types";
-import { DemoLabel } from "../DemoLabel";
-import { HelpButton } from "../help/HelpProvider";
+import { useState, useSyncExternalStore } from "react";
+import type { shareable } from "@/lib/care";
+import { shortDay } from "@/lib/day";
+import type { ShareChoice } from "@/lib/types";
+import { readKeys, watchKeys, type DemoKeys } from "../demoKeys";
+import { Go } from "../Go";
 import { Icon, Tick } from "../icons";
-import { MOODS } from "./MoodFace";
+import { StartDemo } from "../StartDemo";
+import { MOODS, SLEEPS } from "./MoodFace";
 import { painLine } from "./painNames";
 import { PatientGone } from "./PatientGone";
+import { SettingsScreen } from "./SettingsScreen";
+import { Switch } from "./Switch";
 
-type Notes = { [K in keyof Shared]: NonNullable<Shared[K]> };
-type Kind = keyof ShareChoice;
+const clock = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
+const ROW = "flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-3 text-left font-title text-[17px] font-bold text-press";
 
-const dayName = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "UTC" });
-const day = (text: string) => dayName.format(new Date(text));
+type Props = { patientKey: string; notes: ReturnType<typeof shareable>; first: ShareChoice; sharedAt: number | null };
 
-/** Mia sees exactly what the doctor would get, and picks, before anything is sent. */
-export function Share({ patientKey, notes, before }: { patientKey: string; notes: Notes; before: Shared | null }) {
+/** Mika picks what the doctor may see, looks at the exact lines, and only then sends them. */
+export function Share({ patientKey, notes, first, sharedAt }: Props) {
   const router = useRouter();
-  const groups: { kind: Kind; name: string; lines: string[] }[] = [
-    { kind: "doses", name: "Gamot", lines: notes.doses.map((one) => `${day(one.day)}: ${one.taken ? "Nainom na" : "Mamaya pa"}`) },
-    { kind: "moods", name: "Mood", lines: notes.moods.map((one) => `${day(one.day)}: ${MOODS[one.level - 1]}`) },
-    { kind: "pains", name: "Masakit sa katawan", lines: notes.pains.map(painLine) },
+  const [pick, setPick] = useState(first);
+  const [page, setPage] = useState<"pick" | "look" | "sent">("pick");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const [sure, setSure] = useState(false);
+  const [gone, setGone] = useState(false);
+  // Only the tab that started the demo holds the doctor's key.
+  const keys = JSON.parse(useSyncExternalStore(watchKeys, readKeys, () => null) ?? "null") as DemoKeys | null;
+
+  const groups: { kind: keyof ShareChoice; name: string; lines: string[] }[] = [
+    { kind: "doses", name: "Gamot", lines: notes.doses.map((one) => `${shortDay(one.day)}: ${one.taken ? "Nainom na" : "Mamaya pa"}`) },
+    {
+      kind: "moods",
+      name: "Mood at tulog",
+      lines: [...notes.moods.map((one) => `${shortDay(one.day)}: ${MOODS[one.level - 1]}`), ...notes.sleeps.map((one) => `${shortDay(one.day)}: ${SLEEPS[one.hours - 1]} oras na tulog`)],
+    },
+    { kind: "pains", name: "Nararamdaman sa katawan", lines: notes.pains.map(painLine) },
     { kind: "questions", name: "Mga tanong", lines: notes.questions.map((one) => `“${one}”`) },
   ];
-  // What she left out last time stays out until she turns it on, except a newer urgent note. She still sees it before sending.
-  const [pick, setPick] = useState<ShareChoice>(() => {
-    const on = (kind: Kind) => notes[kind].length > 0 && (!before || before[kind] !== null || (kind === "pains" && notes.pains.some((pain) => pain.urgent && pain.at > before.at)));
-    return { doses: on("doses"), moods: on("moods"), pains: on("pains"), questions: on("questions") };
-  });
-  const [step, setStep] = useState<"pick" | "sending" | "sent" | "stopped" | "retry">("pick");
-  const [gone, setGone] = useState(false);
-  const some = Object.values(pick).some(Boolean);
-  const nothing = groups.every((group) => !group.lines.length);
+  const going = groups.filter((group) => pick[group.kind] && group.lines.length);
 
-  async function send() {
-    setStep("sending");
+  async function save(body: object): Promise<boolean> {
+    setBusy(true);
+    setNote(null);
     try {
-      const answer = await fetch(`/api/p/${patientKey}/share`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pick) });
-      if (answer.status === 404) return setGone(true);
-      if (answer.status === 403) return router.replace(`/p/${patientKey}`);
-      if (!answer.ok) throw new Error();
-      setStep(((await answer.json()) as { shared: boolean }).shared ? "sent" : "stopped");
-      router.refresh();
+      const answer = await fetch(`/api/p/${patientKey}/share`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (answer.status === 404) setGone(true);
+      else if (answer.status === 403) router.replace(`/p/${patientKey}`);
+      else if (!answer.ok) throw new Error();
+      else {
+        router.refresh();
+        return true;
+      }
     } catch {
-      setStep("retry");
+      setNote("Hindi ko pa nagawa. Pakisubukan ulit.");
+    } finally {
+      setBusy(false);
     }
+    return false;
+  }
+
+  async function flip(kind: keyof ShareChoice) {
+    const next = { ...pick, [kind]: !pick[kind] };
+    setPick(next);
+    if (!(await save({ ...next, keep: true }))) setPick(pick);
+  }
+
+  async function erase() {
+    if (!(await save({ erase: true }))) return;
+    setSure(false);
+    setNote("Nabura na ang mga sulat mo. Nandito pa rin ang plano mo.");
   }
 
   if (gone) return <PatientGone />;
 
-  return (
-    <main className="paint min-h-svh">
-      <div className="mx-auto w-full max-w-[480px] px-4 pt-4 pb-6">
-        <header className="flex items-center justify-between">
-          <Link href={`/p/${patientKey}/today`} aria-label="Bumalik" className="flex size-12 items-center justify-center rounded-full bg-white text-press-dark">
-            <Icon name="back" />
-          </Link>
-          <HelpButton />
-        </header>
-        <h1 className="mt-5 px-2 text-[26px] leading-[1.24] tracking-[-0.01em]">Ano ang makikita ni Doc?</h1>
-
-        <ul className="mt-4 rounded-[28px] bg-white px-6 py-2">
-          {groups.map(({ kind, name, lines }) => (
-            <li key={kind} className="py-3">
-              <div className="flex min-h-12 items-center justify-between gap-4">
-                <span className="text-[18px] font-semibold">{name}</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={pick[kind]}
-                  aria-label={name}
-                  disabled={!lines.length || step === "sending"}
-                  onClick={() => {
-                    setPick({ ...pick, [kind]: !pick[kind] });
-                    setStep("pick");
-                  }}
-                  className="flex h-12 w-14 flex-none cursor-pointer items-center disabled:cursor-default"
-                >
-                  <span className={`flex h-8 w-14 items-center rounded-full px-[3px] ${pick[kind] ? "justify-end bg-press" : "justify-start bg-rest"}`}>
-                    <span className="size-[26px] rounded-full bg-white" />
-                  </span>
-                </button>
-              </div>
-              {lines.length ? (
-                <ul className={`text-[16px] ${pick[kind] ? "" : "text-quiet line-through"}`}>
+  if (page !== "pick") {
+    return (
+      <SettingsScreen title={page === "look" ? "Ito ang ibabahagi mo." : "Naibahagi na."} back={() => setPage("pick")}>
+        {page === "look" ? (
+          <>
+            <ul className="rounded-[28px] bg-white px-6 py-3">
+              {going.map(({ kind, name, lines }) => (
+                <li key={kind} className="py-3">
+                  <h2 className="text-[17px]">{name}</h2>
                   {lines.map((line, i) => (
-                    <li key={i} className="wrap-anywhere">
+                    <p key={i} className="text-[18px] wrap-anywhere">
                       {line}
-                    </li>
+                    </p>
                   ))}
-                </ul>
-              ) : (
-                <p className="text-[16px] text-quiet">Wala pa</p>
-              )}
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-4 px-2">
-          <strong>Hindi niya makikita ang usapan natin.</strong> Hindi rin niya ito agad mababasa, kaya kung kailangan mo ng tulong ngayon, pindutin ang Tulong.
-        </p>
-
-        <div aria-live="polite" className="mt-4">
-          {step === "sent" || step === "stopped" ? (
-            <p className="flex items-center gap-3 rounded-[28px] bg-white px-6 py-4 font-semibold">
-              <Tick /> {step === "sent" ? "Naibahagi na kay Dra. Cruz." : "Wala nang makikita si Dra. Cruz."}
-            </p>
-          ) : (
-            <button type="button" className="btn-main w-full" disabled={step === "sending" || (!some && !before)} onClick={send}>
-              {!some && before ? "Alisin ang ibinahagi ko" : "Ibahagi kay Dra. Cruz"}
+                </li>
+              ))}
+            </ul>
+            <p className="mx-6 my-2">{NOT_SEEN}</p>
+            <button type="button" className="btn-main" disabled={busy} onClick={async () => (await save(pick)) && setPage("sent")}>
+              Ibahagi kay Dra. Cruz
             </button>
-          )}
-          {step === "retry" && <p className="mt-3 px-2">Hindi ko pa naipadala. Pakisubukan ulit.</p>}
-          {nothing && <p className="mt-3 px-2">Wala ka pang naisulat. Magsimula sa Ngayon.</p>}
-        </div>
-        <DemoLabel className="mt-4 text-center" />
+          </>
+        ) : (
+          <>
+            <p role="status" className="flex items-center gap-3 rounded-[28px] bg-white px-6 py-5 font-semibold">
+              <Tick /> Makikita na ito ni Dra. Cruz.
+            </p>
+            <p className="mx-6 my-2">{NOT_SEEN}</p>
+            <Go href={`/p/${patientKey}/today`} className="btn-main">
+              Bumalik sa Home
+            </Go>
+          </>
+        )}
+        {note && (
+          <p role="status" className="mx-6">
+            {note}
+          </p>
+        )}
+      </SettingsScreen>
+    );
+  }
+
+  return (
+    <SettingsScreen title="Ano ang makikita ni Doc?" back={`/p/${patientKey}/today`}>
+      <ul className="rounded-[28px] bg-white px-6 py-2">
+        {groups.map(({ kind, name }) => (
+          <Switch key={kind} name={name} on={pick[kind]} disabled={busy} flip={() => flip(kind)} />
+        ))}
+      </ul>
+      <p className="mx-6 mt-2 mb-3">{NOT_SEEN}</p>
+
+      <div className="rounded-[28px] bg-white px-6 py-2">
+        <Go href={`/p/${patientKey}/reminders`} className={ROW}>
+          Mga paalala
+          <Icon name="right" />
+        </Go>
+        <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className={ROW}>
+          Iba pa
+          <span className={more ? "rotate-180" : ""}>
+            <Icon name="down" />
+          </span>
+        </button>
+        {more && (
+          <div className="pb-4">
+            <p>Isang AI ang nagsusulat kapag nagsalita ka. Hindi sine-save ang boses.</p>
+            {sure ? (
+              <div role="group" aria-label="Burahin ang mga sulat ko" className="mt-3">
+                <p className="font-semibold">Mabubura ang gamot, mood, tulog, nararamdaman at mga tanong mo, pati ang naibahagi mo na kay Doc.</p>
+                <div className="mt-1 flex flex-wrap gap-x-5">
+                  <button type="button" className="btn-text px-0 text-danger" disabled={busy} onClick={erase}>
+                    Oo, burahin
+                  </button>
+                  <button type="button" className="btn-text px-0" onClick={() => setSure(false)}>
+                    Huwag na lang
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" className="btn-text px-0 text-danger" onClick={() => setSure(true)}>
+                Burahin ang mga sulat ko
+              </button>
+            )}
+            <div className="flex flex-col items-start">
+              {keys?.patientKey === patientKey && (
+                <Go href={`/d/${keys.doctorKey}/summary`} className="btn-text px-0">
+                  Buksan ang page ni Dra. Cruz
+                </Go>
+              )}
+              <StartDemo label="Ulitin" className="btn-text px-0" />
+            </div>
+          </div>
+        )}
       </div>
-    </main>
+
+      <button type="button" className="btn-main mt-2" disabled={busy || !going.length} onClick={() => setPage("look")}>
+        Tingnan at ibahagi
+      </button>
+      <p role="status" className="mx-6 text-[16px]">
+        {note ?? (sharedAt ? `Huling ibinahagi: ${clock.format(sharedAt)}` : going.length ? "" : "Wala ka pang naisulat na maibabahagi. Magsimula sa Home.")}
+      </p>
+    </SettingsScreen>
   );
 }
+
+const NOT_SEEN = (
+  <>
+    <strong>Hindi niya makikita ang usapan natin.</strong> Hindi rin niya ito agad mababasa, kaya kung kailangan mo ng tulong ngayon, pindutin ang Tulong.
+  </>
+);

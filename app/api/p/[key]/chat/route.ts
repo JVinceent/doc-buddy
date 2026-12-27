@@ -6,7 +6,7 @@ import { changeConsult, findConsult } from "@/lib/store";
 import type { ChatReply } from "@/lib/types";
 import { spendFrom } from "@/lib/work";
 
-/** Chat reads the approved copy only, and the danger rules read Mia's words before anything else does. */
+/** Chat reads the approved copy only, and the danger rules read Mika's words before anything else does. */
 export async function POST(request: Request, { params }: RouteContext<"/api/p/[key]/chat">) {
   const { key } = await params;
   const consult = await findConsult("patient", key);

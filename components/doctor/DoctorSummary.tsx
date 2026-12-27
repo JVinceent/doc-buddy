@@ -1,46 +1,61 @@
 "use client";
 
 import Link from "next/link";
-import type { DoctorView, Pain, Shared } from "@/lib/types";
+import { useState } from "react";
+import type { DoctorView, Pain } from "@/lib/types";
 import { BodyFigure } from "../BodyFigure";
+import { Face } from "../Face";
 import { useLive } from "../useLive";
 import { DoctorGone } from "./DoctorGone";
 import { DoctorScreen } from "./DoctorScreen";
+import { fortnight, headline, worthAsking } from "./fortnight";
+import { FortnightChart } from "./FortnightChart";
 import { AREA_NAMES, SIGN_NAMES, SINCE_NAMES } from "./labels";
 
 const when = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
-const dayName = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "UTC" });
 
-/** One page of what Mia agreed to share, in her own answers. It draws no conclusions. */
+/** One page of what Mika agreed to share. The heading and the questions come from fixed rules, not from an AI. */
 export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: DoctorView }) {
   const { view, link } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
+  const [pointed, setPointed] = useState<string | null>(null);
   if (link === "gone") return <DoctorGone />;
-  const { shared, saved } = view;
+  const { shared, saved, approved } = view;
   const urgent = shared?.pains?.filter((pain) => pain.urgent) ?? [];
   const others = shared?.pains?.filter((pain) => !pain.urgent) ?? [];
-  const questions = [...saved.map((q) => q.text), ...(shared?.questions ?? [])];
+  const days = shared && approved && (shared.doses || shared.moods || shared.sleeps) ? fortnight(shared, approved.at) : [];
+  const asks = worthAsking(days, shared, saved);
 
   return (
-    <DoctorScreen title={shared ? "What Mia shared with you" : "Mia has not shared any notes yet."} sampleMode={view.sampleMode}>
-      {shared && <p className="-mt-4 mb-6 text-[18px] text-quiet">Shared {when.format(shared.at)}</p>}
-      {urgent.length > 0 && <Pains title="Urgent" note="Help now opened for Mia when she noted this: 911 and the nearest ER first." pains={urgent} />}
-      {shared && (shared.doses || shared.moods) && <Days shared={shared} />}
+    <DoctorScreen
+      title={shared ? headline(days, shared) : "Mika has not shared any notes yet."}
+      about={shared ? `Mika, 20. Shared ${when.format(shared.at)}` : undefined}
+      lead={days.length ? (pointed ?? "The 14 days before the next visit, with sample days filled in") : undefined}
+      sampleMode={view.sampleMode}
+    >
+      {urgent.length > 0 && <Pains title="Urgent" note="Help now opened for Mika when she noted this: 911 and the nearest ER first." pains={urgent} />}
+      {shared && days.length > 0 && <FortnightChart days={days} shared={shared} look={setPointed} />}
       {others.length > 0 && <Pains title="Where it hurt" pains={others} />}
 
-      {questions.length > 0 && (
-        <section className="card mt-4">
-          <h2 className="text-[21px]">Mia wants to ask</h2>
-          <ul className="mt-3 flex flex-col gap-3 text-[18px]">
-            {questions.map((text, i) => (
-              <li key={i} className="wrap-anywhere">
-                “{text}”
-              </li>
-            ))}
-          </ul>
+      {asks.length > 0 && (
+        <section className="mt-8 flex flex-wrap items-start gap-x-6 gap-y-5">
+          <Face className="size-[72px]" />
+          <div className="flex-[1_1_300px]">
+            <h2 className="text-[21px] leading-[1.3]">Worth asking Mika</h2>
+            <ul className="mt-2.5 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              {asks.map((text, i) => (
+                <li key={i} className="wrap-anywhere">
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
-      <p className="mt-6 text-quiet">From Mia’s own answers, shared with permission. This is not a diagnosis.</p>
+      <p className="mt-8 text-[15px] text-quiet">
+        {days.length > 0 && "The sample days are made up. The rest is from "}
+        {days.length === 0 && "From "}Mia’s own answers, shared with permission. This is not a diagnosis.
+      </p>
       <Link href={`/d/${doctorKey}`} className="btn-text mt-2 -ml-2">
         Back to the plan
       </Link>
@@ -74,72 +89,5 @@ function Pains({ title, note, pains }: { title: string; note?: string; pains: Pa
         ))}
       </ul>
     </section>
-  );
-}
-
-/** Every date from the first note to the last, up to 14, so a day without a note still has its place. */
-function datesOf(shared: Shared): string[] {
-  const noted = [...(shared.doses ?? []), ...(shared.moods ?? [])].map((one) => one.day).sort();
-  const last = Date.parse(noted.at(-1)!);
-  const dates: string[] = [];
-  for (let at = Math.max(Date.parse(noted[0]), last - 13 * 86_400_000); at <= last; at += 86_400_000) dates.push(new Date(at).toISOString().slice(0, 10));
-  return dates;
-}
-
-function Days({ shared }: { shared: Shared }) {
-  const dates = datesOf(shared);
-  const columns = { gridTemplateColumns: `130px repeat(${dates.length}, minmax(48px, 72px))` };
-  return (
-    <section className="card overflow-x-auto" aria-label="Day by day">
-      {shared.moods && (
-        <div className="grid items-end" style={columns}>
-          <Name title="Mood" note="1 heavy, 5 light" />
-          {dates.map((day) => {
-            const level = shared.moods!.find((one) => one.day === day)?.level;
-            return (
-              <div key={day} className="flex h-[120px] flex-col items-center justify-end">
-                {level ? (
-                  <>
-                    <span className="font-title text-[16px] font-bold">{level}</span>
-                    <span aria-hidden="true" className="w-6 rounded-t-[6px] bg-press" style={{ height: level * 18 }} />
-                  </>
-                ) : (
-                  <Nothing />
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {shared.doses && (
-        <div className="mt-6 grid items-center" style={columns}>
-          <Name title="Medicine" note="dot means taken" />
-          {dates.map((day) => (
-            <div key={day} className="flex justify-center">
-              {shared.doses!.find((one) => one.day === day)?.taken ? <span role="img" aria-label="Taken" className="size-5 rounded-full bg-press" /> : <Nothing />}
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="mt-4 grid text-[15px] text-quiet" style={columns}>
-        <span>Date</span>
-        {dates.map((day) => (
-          <span key={day} className="text-center">
-            {dayName.format(new Date(day))}
-          </span>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-const Nothing = () => <span role="img" aria-label="No note" className="my-2 h-1 w-5 rounded bg-quiet" />;
-
-function Name({ title, note }: { title: string; note: string }) {
-  return (
-    <div className="leading-snug">
-      <h2 className="text-[16px]">{title}</h2>
-      <p className="text-[15px] text-quiet">{note}</p>
-    </div>
   );
 }
