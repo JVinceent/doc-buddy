@@ -4,7 +4,7 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
-Press "Log in" twice to open Mika's day. Her email and password are already filled in. To start a consult on the doctor's side, change the email to `dra.cruz@gmail.com` and keep the password, which is `docbuddy` for both. "Get started" opens Mika's day after a sample sign-up screen and three tips. To play both sides of a consult as Mika, tap the Doc Buddy tab, then "Your doctor". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan. "Start over" starts the story again. It is in "More", under the round button at the top left of Home.
+Press "Log in" twice to open Mika's day. Her email and password are already filled in. To open the doctor's side, change the email to `dra.cruz@gmail.com` and keep the password, which is `docbuddy` for both. Dra. Cruz lands on her Home, where "Start consult" opens the visit and "Log out" is at the top right. "Get started" opens Mika's day after a sample sign-up screen and three tips. To play both sides of a consult as Mika, tap the Doc Buddy tab, then "Your doctor". A laptop shows Mika and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is. After Dra. Cruz approves, Mika goes back to her day with the new plan, and Dra. Cruz can go back to her Home. "Start over" starts the story again. It is in "More", under the round button at the top left of Home.
 
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 

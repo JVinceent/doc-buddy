@@ -50,6 +50,7 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
           </dl>
           <AnsweredQuestions answered={view.questions} />
           <SavedQuestions saved={view.saved} />
+          <BackHome doctorKey={doctorKey} />
         </DoctorScreen>
       )}
       {link === "lost" && (
@@ -61,11 +62,19 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
   );
 }
 
+/** "_top" leaves the side-by-side view too, instead of opening Home inside it. */
+const BackHome = ({ doctorKey }: { doctorKey: string }) => (
+  <Link href={`/d/${doctorKey}/home`} target="_top" className="btn-main mt-6 w-fit">
+    Back to Home
+  </Link>
+);
+
 function DoctorAgree({ view, doctorKey, agree }: { view: DoctorView; doctorKey: string; agree: () => void }) {
   if (view.patientAgreed === false) {
     return (
       <DoctorScreen title="Mika would rather go without Doc Buddy today.">
         <p className="card text-[18px]">No notes were taken. You can carry on with the consult as usual.</p>
+        <BackHome doctorKey={doctorKey} />
       </DoctorScreen>
     );
   }

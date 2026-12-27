@@ -77,3 +77,18 @@ test("only saying yes never counts, and asking again is still a first try", asyn
   await answer("Hanggang maging okay ako. Tapos ititigil ko na.");
   assert.equal((await doctor()).view.review[0].check.title, "Mika plans to stop the medicine once it works.");
 });
+
+test("the doctor's Home shows today's visit, follows the consult, and opens only with her key", async () => {
+  const { patientKey, doctorKey } = await (await fetch(`${SITE}/api/demo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
+  const page = async (key) => {
+    const answer = await fetch(`${SITE}/d/${key}/home`);
+    return { status: answer.status, html: await answer.text() };
+  };
+  const post = (path, body) => fetch(SITE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const before = (await page(doctorKey)).html;
+  for (const words of ["Dra. Cruz", "Start consult", "Log out", "See the full summary"]) assert.ok(before.includes(words), words);
+  await post(`/api/p/${patientKey}`, { action: "agree" });
+  await post(`/api/d/${doctorKey}`, { action: "agree" });
+  assert.ok((await page(doctorKey)).html.includes("Continue the consult"));
+  assert.ok(!(await page(patientKey)).html.includes("Start consult"));
+});

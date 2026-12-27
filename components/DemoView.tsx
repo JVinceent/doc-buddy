@@ -37,8 +37,9 @@ function BothSides({ keys }: { keys: DemoKeys }) {
   const wasOpen = useRef(false);
 
   // The consult ends here. Mika goes back to her Today, after a moment to see that the plan was approved.
+  // When the doctor logged in, her page stays, with a button back to her own Home.
   useEffect(() => {
-    if (!stage) return;
+    if (!stage || as === "doctor") return;
     if (stage !== "approved") {
       wasOpen.current = true;
       return;
@@ -52,7 +53,7 @@ function BothSides({ keys }: { keys: DemoKeys }) {
       wasOpen.current ? 2500 : 0,
     );
     return () => clearTimeout(timer);
-  }, [stage, mia, router]);
+  }, [stage, as, mia, router]);
 
   // On a phone the side out of sight is only hidden, so it keeps its place and anything typed.
   const place = (own: Side) => `max-lg:absolute max-lg:inset-0 ${side === own ? "" : "max-lg:invisible"}`;

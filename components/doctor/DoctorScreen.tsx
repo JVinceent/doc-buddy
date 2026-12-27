@@ -5,8 +5,8 @@ import { Steps } from "../Steps";
 
 type Props = {
   title: string;
-  /** Top right. */
-  about?: string;
+  /** Top right: who this is about, or a button. */
+  about?: React.ReactNode;
   /** One quiet line under the title. */
   lead?: string;
   sampleMode?: boolean;
@@ -23,7 +23,7 @@ export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sam
           <Brand large />
           <div className="flex items-center gap-4">
             <SampleMode on={sampleMode} />
-            <p className="text-quiet">{about}</p>
+            <div className="text-quiet">{about}</div>
           </div>
         </header>
         {step !== undefined && (

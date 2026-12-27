@@ -4,7 +4,7 @@ import { type DemoKeys, saveKeys } from "./demoKeys";
 
 /**
  * Makes a new demo and keeps its two keys in this tab. Mika's Today opens, with the first-run tips over it if asked.
- * For the doctor, a consult with Mika opens instead, on the doctor's side.
+ * For the doctor, her own Home opens instead.
  */
 export function useStartDemo() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export function useStartDemo() {
       if (!answer.ok) throw new Error();
       const keys = (await answer.json()) as DemoKeys;
       saveKeys(keys);
-      open(() => router.push(as === "doctor" ? "/demo?as=doctor" : `/p/${keys.patientKey}/today${tips ? "?tips=1" : ""}`));
+      open(() => router.push(as === "doctor" ? `/d/${keys.doctorKey}/home` : `/p/${keys.patientKey}/today${tips ? "?tips=1" : ""}`));
       setState("ready");
     } catch {
       setState("retry");

@@ -19,7 +19,7 @@ export function isNight(at = Date.now()): boolean {
   return hour >= 18 || hour < 6;
 }
 
-export function greeting(at: number): string {
+export function greeting(at = Date.now()): string {
   const hour = Number(HOUR.format(at));
   if (hour < 12) return "Good morning";
   return hour < 18 ? "Good afternoon" : "Good evening";

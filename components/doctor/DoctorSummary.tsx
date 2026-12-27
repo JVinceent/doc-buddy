@@ -15,7 +15,7 @@ import { AREA_NAMES, SIGN_NAMES, SINCE_NAMES } from "./labels";
 const when = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
 
 /** One page of what Mika agreed to share. The heading and the questions come from fixed rules, not from an AI. */
-export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: DoctorView }) {
+export function DoctorSummary({ doctorKey, first, fromHome }: { doctorKey: string; first: DoctorView; fromHome: boolean }) {
   const { view, link } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
   const [pointed, setPointed] = useState<string | null>(null);
   if (link === "gone") return <DoctorGone />;
@@ -55,8 +55,8 @@ export function DoctorSummary({ doctorKey, first }: { doctorKey: string; first: 
       <p className="mt-8 text-[15px] text-quiet">
         From Mika’s own answers, shared with permission. This is not a diagnosis.
       </p>
-      <Link href={`/d/${doctorKey}`} className="btn-text mt-2 -ml-2">
-        Back
+      <Link href={`/d/${doctorKey}${fromHome ? "/home" : ""}`} className="btn-text mt-2 -ml-2">
+        {fromHome ? "Back to Home" : "Back"}
       </Link>
     </DoctorScreen>
   );
