@@ -262,6 +262,12 @@
   padding: 24px 28px;
 }
 
+/* Mika's words above a main button. A different color, so they don't look like a button too. */
+.bubble.quoted {
+  background: var(--color-pale);
+  color: var(--color-ink);
+}
+
 /*
  * Mika's screens and the doctor's in dark mode. The names stay the same and only the colors change.
  * These rules sit outside every layer, so they win over the class names on the page.
@@ -361,6 +367,11 @@
   .bg-press:not(:disabled),
   .bg-ink,
   .bubble {
+    color: var(--night);
+  }
+
+  .bubble.quoted {
+    background: #fff;
     color: var(--night);
   }
 

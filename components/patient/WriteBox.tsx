@@ -75,7 +75,7 @@ export function WriteBox({ id, label, checkTitle, sendLabel, sample, voice, writ
   return (
     <div className="flex flex-1 flex-col">
       <h2 className="text-[19px] leading-[1.3]">{checkTitle}</h2>
-      <p className="bubble mt-3">{words}</p>
+      <p className="bubble quoted mt-3">{words}</p>
       {sending === "retry" && (
         <p role="status" className="mt-3">
           I haven’t sent it yet. Please try again.
