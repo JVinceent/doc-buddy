@@ -45,7 +45,7 @@ async function visit(edit) {
   const doctor = (body) => send(`/api/d/${doctorKey}`, body);
   await mia({ action: "agree" });
   await doctor({ action: "agree" });
-  for (let step = 0; step < 4; step += 1) await doctor({ action: "next", step });
+  for (let step = 0; step < 5; step += 1) await doctor({ action: "next", step });
   await doctor({ action: "wrapUp" });
   for (const part of ["medicine", "help", "visit"]) {
     const { asking } = await (await fetch(`${SITE}/api/p/${patientKey}`)).json();

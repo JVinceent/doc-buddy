@@ -3,12 +3,17 @@ import type { Approved, CallNote, Part, Shared } from "./types";
 
 /**
  * A made-up consult. Mika and Dra. Cruz are not real people. The doctor moves it along, one exchange at a time.
- * Needs a real doctor's check: the medicine, coffee and warning lines.
+ * Needs a real doctor's check: the medicine, coffee and warning lines, and the two questions about hurting herself.
+ * Those two follow the 2018 Philippine Pediatric Society manual: never abrupt, and the second one is asked even after a "No".
  * `notes` is what Doc Buddy writes on the doctor's page. Each says the same as the line. Change both together.
  */
 export const SAMPLE_CALL: { doctor: string; mia?: string; notes?: CallNote[] }[] = [
   { doctor: "Hi Mika, how have you been these past few weeks?", mia: "I’m always tired, Doc. It’s been about a month." },
-  { doctor: "Thank you for telling me. I ask everyone this: do you ever think about hurting yourself?", mia: "No, Doc." },
+  {
+    doctor: "A month is a long time to feel that tired. When someone feels this way, I always ask: have you ever thought of hurting yourself, or wished you were dead?",
+    mia: "No, Doc.",
+  },
+  { doctor: "Thank you for telling me. Have you ever hurt yourself on purpose?", mia: "No po, Doc." },
   {
     doctor: "Okay, this is our plan. One tablet every day, after breakfast. Keep taking it even when you feel okay. Don’t stop taking it without talking to me first.",
     notes: [
@@ -36,13 +41,13 @@ export const SAMPLE_REPLY =
 export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
   medicine: {
     text: "1 tablet every day, after breakfast. Keep taking it even when you feel okay. Do not stop taking it without talking to Dra. Cruz.",
-    line: 3,
+    line: 4,
   },
   help: {
     text: "Get help right away if you feel worse, or think about hurting yourself.",
-    line: 4,
+    line: 5,
   },
-  visit: { text: "Another video call with Dra. Cruz after two weeks, at 4:00 PM.", line: 5 },
+  visit: { text: "Another video call with Dra. Cruz after two weeks, at 4:00 PM.", line: 6 },
 };
 
 /** The recap for the call above, and for the made-up visit before it. It leaves out the question about hurting herself: an old "no" on her phone could reassure someone wrongly. */

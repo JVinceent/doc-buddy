@@ -16,7 +16,7 @@ async function consult() {
   await doctor({ action: "agree" });
   const answer = async (text) => mia({ action: "answer", id: (await mia()).view.asking.id, text });
   const toQuestions = async () => {
-    for (let step = 0; step < 4; step += 1) await doctor({ action: "next", step });
+    for (let step = 0; step < 5; step += 1) await doctor({ action: "next", step });
     return doctor({ action: "wrapUp" });
   };
   return { mia, doctor, answer, toQuestions };
@@ -32,11 +32,12 @@ test("the doctor sets the pace, and only she sees what is said and written down"
   await mia({ action: "pause" });
   assert.equal((await doctor({ action: "next", step: 1 })).status, 409);
   await mia({ action: "resume" });
-  const { call } = (await doctor({ action: "next", step: 1 })).view;
+  await doctor({ action: "next", step: 1 });
+  const { call } = (await doctor({ action: "next", step: 2 })).view;
   assert.deepEqual(call.notes.map(({ say }) => say), ["Take 1 tablet", "Keep taking it", "Do not stop taking it"]);
-  assert.doesNotMatch(JSON.stringify((await mia()).view), /tablet|breakfast/);
-  await doctor({ action: "next", step: 2 });
-  const last = (await doctor({ action: "next", step: 3 })).view.call;
+  assert.doesNotMatch(JSON.stringify((await mia()).view), /tablet|breakfast|hurt|dead/);
+  await doctor({ action: "next", step: 3 });
+  const last = (await doctor({ action: "next", step: 4 })).view.call;
   assert.deepEqual([last.mia, last.done], ["Opo, Doc.", true]);
   assert.equal((await mia({ action: "wrapUp" })).status, 400);
 });

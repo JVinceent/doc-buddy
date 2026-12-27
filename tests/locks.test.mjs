@@ -25,7 +25,7 @@ async function newConsult() {
   const call = async () => {
     await mia({ action: "agree" });
     await doctor({ action: "agree" });
-    for (let step = 0; step < 4; step += 1) await doctor({ action: "next", step });
+    for (let step = 0; step < 5; step += 1) await doctor({ action: "next", step });
     return doctor({ action: "wrapUp" });
   };
   /** Mika only says "Opo" and the doctor settles each part with her. */
@@ -45,7 +45,7 @@ test("Mika gets no plan at any stage before approval, then a copy that stays the
   const steps = [
     () => c.mia({ action: "agree" }),
     () => c.doctor({ action: "agree" }),
-    ...[0, 1, 2, 3].map((step) => () => c.doctor({ action: "next", step })),
+    ...[0, 1, 2, 3, 4].map((step) => () => c.doctor({ action: "next", step })),
     () => c.doctor({ action: "wrapUp" }),
     () => c.answer("Opo"),
     () => c.doctor({ action: "repeat", part: "medicine", text: "Araw-araw." }),
