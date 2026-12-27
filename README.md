@@ -4,7 +4,7 @@ Doc Buddy is a companion for online consults. She helps a shy patient ask questi
 
 **Try it:** https://doc-buddy.vercel.app
 
-Press "Subukan ang demo" to play both sides of the consult. A laptop shows Mia and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is.
+Press "Subukan ang demo" to play both sides of the consult. "Magsimula" does the same after a sample sign-up screen. A laptop shows Mia and Dra. Cruz side by side. On a phone, switch between them at the top, and a green dot shows whose turn it is.
 
 Made for the E-Konsulta Christmas Hackathon 2026. It is a demo, not a medical service.
 
@@ -23,7 +23,8 @@ Some patients say "Opo" out of shyness when they have not understood, and then h
 2. **Ask Doc for me.** The patient types or says a question, and Doc Buddy passes on her exact words during the call.
 3. **Explain back.** Doc Buddy asks the patient about the medicine, when to get help and the next visit.
 4. **Doctor's review.** The doctor sees what is clear and what is worth repeating, explains it again if needed, edits the plan and approves it.
-5. **After the call.** The patient gets My Plan, Chat, a daily check-in and a drawing to mark where it hurts. She chooses what to share with the doctor.
+5. **After the call.** The patient gets her plan, which her phone can read aloud, Chat, a daily check-in for medicine, mood and sleep, and a drawing to mark where it hurts.
+6. **Before the next visit.** She sees her notes and chooses what to share. The doctor gets one page with 14 days and what is worth asking. She can take it back or erase her notes.
 
 ### Safety rules in the code
 
@@ -39,6 +40,8 @@ Some patients say "Opo" out of shyness when they have not understood, and then h
 
 - **All health data is made up.** Mia and Dra. Cruz are not real people. Please do not enter real health information.
 - The video call is a set of captions from one sample consult. There is no live video, and Doc Buddy does not listen to a real call.
+- Sign-up is a sample. The name is already filled in, and nothing is saved or sent.
+- The doctor's 14-day chart has only the days since the plan was approved from the patient. The earlier days are made up, and the chart says so. The heading above it also uses those days.
 - With no AI key, the app runs in sample mode and says so on the screen.
 
 ## Built with
@@ -79,6 +82,7 @@ Open http://localhost:3000. This works without any account, in sample mode.
 - Recordings go to Groq to be turned into text, and the app does not save them. Typed answers and questions also go to Groq to be checked.
 - Consults cannot be opened after one day. They are deleted the next time someone starts a demo.
 - Reminders appear inside the page only. There are no notifications.
+- Reading the plan aloud uses the phone's own voice. A device without a Filipino voice may read it with another accent, or say that it has no voice.
 - Each consult has a limit of 15 AI calls, and the free AI service has its own daily limit.
 
 ## License
