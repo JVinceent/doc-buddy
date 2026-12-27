@@ -100,3 +100,13 @@ test("answers follow the plan the doctor edited", async () => {
   assert.equal((await ask("When is my next visit?")).body.source.text, "Jan 10, at the clinic.");
   assert.equal((await ask("Can I stop now that I feel okay?")).body.kind, "not-covered");
 });
+
+test("a new day starts with the real wait until the visit, and the plan names the same date", async () => {
+  const { patientKey } = (await send("/api/demo")).body;
+  const today = (await send(`/api/p/${patientKey}/today`, { mood: 3 })).body;
+  assert.equal(today.visit.left, 9);
+  assert.equal(today.visit.about, false);
+  assert.match(today.hello, /^Good (morning|afternoon|evening), Mika$/);
+  const visit = (await send(`/api/p/${patientKey}/chat`, { action: "ask", text: "When is my next visit?" })).body;
+  assert.ok(visit.source.text.includes(today.visit.day), visit.source.text);
+});

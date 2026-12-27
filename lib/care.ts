@@ -1,7 +1,7 @@
 import "server-only";
 import { NotNow, approvedPlan } from "./consult";
 import { addDays, daysBetween, greeting, manilaDay, shortDay } from "./day";
-import type { Approved, Consult, Day, Dose, Pain, Reminders, ShareChoice, Shared, TodayView } from "./types";
+import type { Approved, Consult, Day, Dose, NextVisit, Pain, Reminders, ShareChoice, Shared, TodayView } from "./types";
 import { plain } from "./words";
 
 const MAX_PAINS = 50;
@@ -102,11 +102,24 @@ export function shareable(c: Consult, now = Date.now()): { [K in keyof Shared]-?
   };
 }
 
-/** "Dec 23" when the plan has that date. When it only says two weeks, about that long after approval. */
-function backOn({ plan, at }: Approved): string | null {
-  const date = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/.exec(plan.visit)?.[0];
-  if (date) return date;
-  return /\b(two|2|dalawang) (weeks|linggo)\b/.test(plain(plan.visit)) ? `about ${shortDay(addDays(manilaDay(at), 14))}` : null;
+/** The date in the plan. When it only says two weeks, about that long after approval. */
+function nextVisit({ plan, at }: Approved, now: number): NextVisit | null {
+  const start = manilaDay(at);
+  const named = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})\b/.exec(plan.visit);
+  const about = !named && /\b(two|2|dalawang) (weeks|linggo)\b/.test(plain(plan.visit));
+  if (!named && !about) return null;
+  let day = addDays(start, 14);
+  if (named) {
+    const month = "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(named[1]) / 3 + 1;
+    const end = `-${String(month).padStart(2, "0")}-${named[2].padStart(2, "0")}`;
+    if (Number.isNaN(Date.parse(`2028${end}`))) return null;
+    // The plan has no year, so it is the first such date after approval.
+    const year = Number(start.slice(0, 4));
+    day = `${year}${end}` >= start ? `${year}${end}` : `${year + 1}${end}`;
+  }
+  const today = manilaDay(now);
+  const wait = daysBetween(start, day);
+  return { day: shortDay(day), left: daysBetween(today, day), done: wait > 0 ? Math.min(1, Math.max(0, daysBetween(start, today) / wait)) : 1, about };
 }
 
 /** null until the doctor has approved the plan. */
@@ -116,13 +129,12 @@ export function todayView(c: Consult, now = Date.now()): TodayView | null {
   const day = c.days.find((one) => one.day === manilaDay(now));
   const remind = remindersOf(c);
   return {
-    hello: `${approved.story?.hello ?? greeting(now)}, Mika`,
+    hello: `${greeting(now)}, Mika`,
     medicine: remind.hide ? null : (approved.story?.medicine ?? approved.plan.medicine),
     dose: day?.dose ?? null,
     mood: day?.mood ?? null,
     sleep: day?.sleep ?? null,
-    dayNumber: approved.story?.day ?? daysBetween(manilaDay(approved.at), manilaDay(now)) + 1,
-    back: backOn(approved),
+    visit: nextVisit(approved, now),
     remind,
   };
 }

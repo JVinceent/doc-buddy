@@ -5,7 +5,7 @@ import { HelpButton } from "./help/HelpProvider";
 
 /** What each tip points at, and how much room it leaves around it: sides, top, bottom. */
 const TIPS = [
-  { at: "dose", says: "Tap this after you take it.", room: [12, 20, 2] },
+  { at: "mood", says: "Tap a face to tell me how you are.", room: [6, 8, 8] },
   { at: "chat", says: "Talk to me here, even in the middle of the night.", room: [-3, -4, 12] },
   { at: "help", says: "If you’re not okay, come here right away.", room: [8, 8, 8] },
 ] as const;

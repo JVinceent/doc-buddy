@@ -54,8 +54,8 @@ export type Approved = {
   asked: { question: string; answer: string }[];
   by: string;
   at: number;
-  /** Only on the demo's made-up earlier plan: how the story opens on Today. */
-  story?: { day: number; hello: string; medicine: string };
+  /** Only on the demo's made-up earlier plan: the medicine in fewer words for Today. */
+  story?: { medicine: string };
 };
 
 /** Mika's own notes for one day. Nothing here is a score. */
@@ -103,6 +103,17 @@ export type Shared = {
 /** `moods` covers her sleep too. */
 export type ShareChoice = Record<"doses" | "moods" | "pains" | "questions", boolean>;
 
+export type NextVisit = {
+  /** "Jan 5" */
+  day: string;
+  /** Days from today. Below 0 when it has passed. */
+  left: number;
+  /** How much of the wait is over, from 0 to 1. */
+  done: number;
+  /** The plan only says two weeks, so the date is a guess. */
+  about: boolean;
+};
+
 export type TodayView = {
   hello: string;
   /** null while she keeps it hidden. */
@@ -110,10 +121,8 @@ export type TodayView = {
   dose: Dose | null;
   mood: number | null;
   sleep: number | null;
-  /** Days since the plan was approved, counting that day as 1. */
-  dayNumber: number;
-  /** "Dec 23", or "about Dec 23" when the plan only says two weeks. null when it says neither. */
-  back: string | null;
+  /** null when the plan names no date. */
+  visit: NextVisit | null;
   remind: Reminders;
 };
 

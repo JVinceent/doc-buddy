@@ -2,7 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { freshConsult } from "./consult";
-import { EARLIER_PLAN } from "./sample-consult";
+import { earlierPlan } from "./sample-consult";
 import type { Consult } from "./types";
 
 /**
@@ -109,7 +109,7 @@ function shelf(): Shelf {
 /** A consult with nothing approved. */
 export const createConsult = () => create(null);
 /** For /demo only: Mika already has the made-up plan from an earlier visit. The new consult is as locked as any other. */
-export const createDemo = () => create(EARLIER_PLAN);
+export const createDemo = () => create(earlierPlan(Date.now()));
 
 async function create(earlier: Consult["approved"]): Promise<Consult> {
   const now = Date.now();

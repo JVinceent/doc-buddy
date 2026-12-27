@@ -1,3 +1,4 @@
+import { addDays, manilaDay } from "./day";
 import type { Approved, Line, Part } from "./types";
 
 /**
@@ -47,18 +48,23 @@ export const SAMPLE_PLAN: Record<Part, { text: string; line: number }> = {
   visit: { text: "Another video call with Dra. Cruz after two weeks.", line: 7 },
 };
 
-/** The demo's made-up plan from an earlier visit, so Today, Plan and Chat work before the consult. */
-export const EARLIER_PLAN: Approved = {
-  plan: {
-    medicine: "Sertraline 50 mg, 1 tablet every morning, after breakfast. Keep taking it even when you feel okay.",
-    help: "Get help right away if you think about hurting yourself, feel very anxious or restless, or have barely slept for several nights.",
-    visit: "Wednesday, Dec 23, 4:00 PM, online.",
-  },
-  asked: [],
-  by: "Dra. Cruz",
-  at: Date.parse("2026-12-09T16:00:00+08:00"),
-  story: { day: 5, hello: "Good morning", medicine: "Sertraline 50 mg, 1 tablet, after breakfast" },
-};
+const VISIT_DAY = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
+
+/** The demo's made-up plan from a visit five days ago, so Today, Plan and Chat work before the consult. The next visit is always nine days away. */
+export function earlierPlan(now: number): Approved {
+  const today = manilaDay(now);
+  return {
+    plan: {
+      medicine: "Sertraline 50 mg, 1 tablet every morning, after breakfast. Keep taking it even when you feel okay.",
+      help: "Get help right away if you think about hurting yourself, feel very anxious or restless, or have barely slept for several nights.",
+      visit: `${VISIT_DAY.format(new Date(addDays(today, 9)))}, 4:00 PM, online.`,
+    },
+    asked: [],
+    by: "Dra. Cruz",
+    at: Date.parse(`${addDays(today, -5)}T16:00:00+08:00`),
+    story: { medicine: "Sertraline 50 mg, 1 tablet, after breakfast" },
+  };
+}
 
 const FIRST_TRY = "One every day, after breakfast. Then I stop when I feel okay?";
 const SECOND_TRY = "Ah, okay. I won’t stop taking it without talking to you first.";
