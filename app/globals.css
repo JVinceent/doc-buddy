@@ -371,7 +371,7 @@
   }
 
   .bubble.quoted {
-    background: #fff;
+    background: var(--color-ink);
     color: var(--night);
   }
 
