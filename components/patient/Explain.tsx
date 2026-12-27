@@ -58,17 +58,18 @@ export function Explain({ view, asking, act }: Props) {
 
       {view.openQuestion && <AskedCard text={view.openQuestion} />}
       {toDoc && !view.openQuestion && (
-        <AskDoc sample={view.sampleQuestion} send={(text) => act("ask", { text })} close={() => setToDoc(false)} />
+        <AskDoc sample={view.sampleQuestion} voice={!view.sampleMode} send={(text) => act("ask", { text })} close={() => setToDoc(false)} />
       )}
 
       {/* Stays in place while she asks something, so what she was writing is still there. */}
       <div key={asking.id} className={busy ? "hidden" : "flex flex-1 flex-col"}>
         <WriteBox
           id="answer"
-          label="Isulat mo sa sarili mong salita"
+          label={view.sampleMode ? "Isulat mo sa sarili mong salita" : "Sabihin o isulat mo sa sarili mong salita"}
           checkTitle="Tama ba ang sulat ko?"
           sendLabel="Oo, tama"
-          sample={asking.sample ? { text: asking.sample, label: "Gamitin ang sample na sagot" } : null}
+          sample={{ text: asking.sample, label: "Gamitin ang sample na sagot" }}
+          voice={!view.sampleMode}
           send={(text) => act("answer", { id: asking.id, text })}
         />
         <button type="button" className="btn-text mt-1" onClick={() => setToDoc(true)}>

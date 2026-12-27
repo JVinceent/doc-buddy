@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
+import { VoiceButton } from "./VoiceButton";
 
 type Props = {
   id: string;
@@ -11,13 +12,15 @@ type Props = {
   sendLabel: string;
   /** One tap puts these words in the box. She can still change them. */
   sample: { text: string; label: string } | null;
+  /** She can speak too. Needs the AI, so it is off in sample mode. */
+  voice: boolean;
   /** True when the server has it. */
   send: (text: string) => Promise<boolean>;
   close?: () => void;
 };
 
 /** She writes, sees her own words, and only then sends or changes them. */
-export function WriteBox({ id, label, checkTitle, sendLabel, sample, send, close }: Props) {
+export function WriteBox({ id, label, checkTitle, sendLabel, sample, voice, send, close }: Props) {
   const [text, setText] = useState("");
   const [step, setStep] = useState<"write" | "check" | "sending" | "retry">("write");
   const words = text.trim();
@@ -43,6 +46,7 @@ export function WriteBox({ id, label, checkTitle, sendLabel, sample, send, close
           placeholder="Isulat mo rito…"
           className="field mt-3"
         />
+        {voice && <VoiceButton heard={(said) => setText((before) => `${before.trim()} ${said}`.trim().slice(0, MAX_TEXT))} />}
         {!words && sample && (
           <button type="button" className="btn-soft mt-2" onClick={() => setText(sample.text)}>
             {sample.label}

@@ -35,7 +35,7 @@ export function Call({ view, call, act }: Props) {
       }
     >
       {asking && !view.openQuestion ? (
-        <AskDoc sample={view.sampleQuestion} send={(text) => act("ask", { text })} close={() => setAsking(false)} />
+        <AskDoc sample={view.sampleQuestion} voice={!view.sampleMode} send={(text) => act("ask", { text })} close={() => setAsking(false)} />
       ) : (
         <>
           <div aria-live="polite" className="mb-5 min-h-[92px]">

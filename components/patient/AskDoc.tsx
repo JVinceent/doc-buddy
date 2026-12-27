@@ -1,7 +1,7 @@
 import { WriteBox } from "./WriteBox";
 
-/** "Ask Doc for me": Doc Buddy passes on Mia's exact words. No AI reads or rewrites them. */
-export function AskDoc({ sample, send, close }: { sample: string; send: (text: string) => Promise<boolean>; close: () => void }) {
+/** "Ask Doc for me": Doc Buddy passes on Mia's exact words. No AI rewrites them. */
+export function AskDoc({ sample, voice, send, close }: { sample: string; voice: boolean; send: (text: string) => Promise<boolean>; close: () => void }) {
   return (
     <WriteBox
       id="question"
@@ -9,6 +9,7 @@ export function AskDoc({ sample, send, close }: { sample: string; send: (text: s
       checkTitle="Ito ang itatanong ko kay Doc:"
       sendLabel="Itanong mo kay Doc"
       sample={{ text: sample, label: sample }}
+      voice={voice}
       send={send}
       close={close}
     />
