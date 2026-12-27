@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type Side, turnOf } from "@/lib/turn";
 import type { DoctorView } from "@/lib/types";
@@ -21,12 +21,13 @@ export function DemoView() {
       </div>
     );
   }
-  // A new demo starts fresh, on Mika's side.
+  // A new demo starts fresh, on Mika's side unless the doctor logged in.
   return <BothSides key={saved} keys={JSON.parse(saved) as DemoKeys} />;
 }
 
 function BothSides({ keys }: { keys: DemoKeys }) {
-  const [side, setSide] = useState<Side>("mia");
+  const as = useSearchParams().get("as");
+  const [side, setSide] = useState<Side>(as === "doctor" ? "doctor" : "mia");
   const small = useSyncExternalStore(watchWidth, isSmall, () => false);
   const mia = `/p/${keys.patientKey}`;
   const doctor = `/d/${keys.doctorKey}`;

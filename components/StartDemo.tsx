@@ -6,7 +6,7 @@ export function StartDemo({ label = "Subukan ang demo", className = "btn-main w-
   const { state, start } = useStartDemo();
   return (
     <>
-      <button type="button" className={className} onClick={() => start(tips)} disabled={state === "busy"}>
+      <button type="button" className={className} onClick={() => start({ tips })} disabled={state === "busy"}>
         {state === "busy" ? "Sandali lang…" : label}
       </button>
       {state === "retry" && (

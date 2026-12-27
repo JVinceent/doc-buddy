@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Brand } from "@/components/Brand";
 import { DemoView } from "@/components/DemoView";
 import { StartDemo } from "@/components/StartDemo";
@@ -10,7 +11,9 @@ export default function Demo() {
           <Brand />
           <StartDemo label="Start again" className="btn-text" />
         </header>
-        <DemoView />
+        <Suspense>
+          <DemoView />
+        </Suspense>
       </div>
     </main>
   );
