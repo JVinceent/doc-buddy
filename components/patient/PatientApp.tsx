@@ -18,7 +18,10 @@ export function PatientApp({ patientKey, first }: { patientKey: string; first: P
 
   // Today opens by itself, with the new plan, once the doctor approves it.
   useEffect(() => {
-    if (approved) router.replace(`/p/${patientKey}/today`);
+    if (!approved) return;
+    // Drops any page that was loaded early with the plan before this one.
+    router.refresh();
+    router.replace(`/p/${patientKey}/today`);
   }, [approved, patientKey, router]);
 
   if (live.link === "gone") return <PatientGone />;

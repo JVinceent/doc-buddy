@@ -61,6 +61,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
       setView(news);
       // After "Nainom ko na" the card stays, so she can take it back.
       setStep(what.dose === "taken" || what.dose === null ? "dose" : nextStep(news));
+      router.refresh();
     } catch {
       setLost(true);
     } finally {

@@ -79,6 +79,7 @@ export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; id
       if (!answer.ok) throw new Error();
       const reply = (await answer.json()) as ChatReply;
       if (reply.kind === "help") return help(words, reply.about);
+      if (reply.kind === "saved") router.refresh();
 
       setTalk({
         you: action === "ask" ? words : "",

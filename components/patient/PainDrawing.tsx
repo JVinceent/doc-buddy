@@ -74,6 +74,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
       () => false,
     );
     setNote({ pain, state: saved ? "saved" : "lost" });
+    if (saved) router.refresh();
   }
 
   function choose(picked: Area) {
@@ -112,6 +113,7 @@ export function PainDrawing({ patientKey }: { patientKey: string }) {
       if (answer.status === 403) return router.replace(`/p/${patientKey}`);
       if (!answer.ok) throw new Error();
       setStep("saved");
+      router.refresh();
     } catch {
       setLost(true);
     } finally {

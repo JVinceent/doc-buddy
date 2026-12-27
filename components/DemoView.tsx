@@ -42,7 +42,14 @@ function BothSides({ keys }: { keys: DemoKeys }) {
       wasOpen.current = true;
       return;
     }
-    const timer = setTimeout(() => router.replace(`${mia}/today`), wasOpen.current ? 2500 : 0);
+    const timer = setTimeout(
+      () => {
+        // Drops any page that was loaded early with the plan before this one.
+        router.refresh();
+        router.replace(`${mia}/today`);
+      },
+      wasOpen.current ? 2500 : 0,
+    );
     return () => clearTimeout(timer);
   }, [stage, mia, router]);
 
