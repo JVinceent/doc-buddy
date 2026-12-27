@@ -134,3 +134,10 @@ export type DoctorView = {
   approved: Approved | null;
   nextInMs: number | null;
 };
+
+/** What Doc Buddy answers in Chat. An answer always carries the approved text it came from. */
+export type ChatReply =
+  | { kind: "help" }
+  | { kind: "plan"; says: string; source: { label: string; text: string } }
+  | { kind: "not-covered"; says: string }
+  | { kind: "saved"; says: string };

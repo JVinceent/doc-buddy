@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import type { PatientView } from "@/lib/types";
 import { QuietHelp } from "../help/HelpProvider";
 import { useLive } from "../useLive";
@@ -11,6 +13,14 @@ import { PatientScreen } from "./PatientScreen";
 
 export function PatientApp({ patientKey, first }: { patientKey: string; first: PatientView }) {
   const live = useLive<PatientView>(`/api/p/${patientKey}`, first);
+  const router = useRouter();
+  const approved = live.view.stage === "approved";
+
+  // My Plan opens by itself once the doctor approves it.
+  useEffect(() => {
+    if (approved) router.replace(`/p/${patientKey}/plan`);
+  }, [approved, patientKey, router]);
+
   if (live.link === "gone") return <PatientGone />;
 
   return (

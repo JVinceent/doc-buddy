@@ -81,3 +81,15 @@ export const SAMPLE_RESULTS: {
   { part: "help", text: SAMPLE_ANSWERS.help.first, check: CLEAR },
   { part: "visit", text: SAMPLE_ANSWERS.visit.first, check: CLEAR },
 ];
+
+export type ChatTopic = "medicine" | "visit" | "coffee" | "stopping" | "missed" | "alcohol";
+
+/** The questions Doc Buddy is ready for in sample mode. */
+export const SAMPLE_CHAT: { text: string; topic: ChatTopic }[] = [
+  { text: "Ano nga ulit ang sabi ni Doc sa gamot?", topic: "medicine" },
+  { text: "Kailan ang balik ko?", topic: "visit" },
+  { text: "Pwede ba akong magkape mamayang gabi?", topic: "coffee" },
+  { text: "Pwede na ba akong tumigil kasi okay na ako?", topic: "stopping" },
+  { text: "Nakalimutan kong uminom kahapon. Ano ang gagawin ko?", topic: "missed" },
+  { text: "Pwede ba ang alak?", topic: "alcohol" },
+];
