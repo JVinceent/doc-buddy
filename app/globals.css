@@ -1,0 +1,134 @@
+/* Only these folders are searched for class names. */
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../components";
+
+@theme {
+  --color-page: #f0f2f5;
+  --color-pale: #eaf6ff;
+  --color-press: #006bbf;
+  --color-press-dark: #005598;
+  --color-done: #1d9d56;
+  --color-danger: #c4271b;
+  --color-ink: #242933;
+  --color-quiet: #5e6470;
+  --color-rest: #d2d7e0;
+
+  --font-title: var(--font-montserrat), "Segoe UI", sans-serif;
+  --font-body: var(--font-open-sans), "Segoe UI", sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-title);
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid #012949;
+    outline-offset: 2px;
+  }
+}
+
+/* Behind the patient's screens: the paint texture at 20% strength over pale blue. */
+@utility paint {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-pale);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/paint.webp") center / cover;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+}
+
+/* The one main button on a screen. */
+@utility btn-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 8px 24px;
+  border-radius: 28px;
+  background: var(--color-press);
+  color: #fff;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:hover {
+    background: var(--color-press-dark);
+  }
+
+  &:disabled {
+    background: var(--color-rest);
+    color: var(--color-quiet);
+    cursor: default;
+  }
+}
+
+/* A quieter button beside or below the main one. */
+@utility btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 20px;
+  border-radius: 24px;
+  background: var(--color-pale);
+  color: var(--color-press-dark);
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* A button that is only text. */
+@utility btn-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 8px;
+  color: var(--color-press);
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
