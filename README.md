@@ -72,7 +72,9 @@ Both sides have a light and a dark mode.
 
 ## Try the demo
 
-Open [doc-buddy.vercel.app](https://doc-buddy.vercel.app) and select "Log in". Mika and Dra. Cruz are fictional.
+Open [doc-buddy.vercel.app](https://doc-buddy.vercel.app) and select "Continue as guest". One tap opens Mika's Home, with no account. Mika and Dra. Cruz are fictional.
+
+To pick a side, select "Log in" instead:
 
 | Role | Email | Password | Opens |
 |---|---|---|---|
@@ -81,11 +83,11 @@ Open [doc-buddy.vercel.app](https://doc-buddy.vercel.app) and select "Log in". M
 
 A laptop shows both sides of a consult next to each other. On a phone, switch between them at the top. To begin again as Mika, open the menu on Home, then "More" and "Start over".
 
-Every log in as Mika or Dra. Cruz starts a private demo, so visitors never see each other's consult.
+Every guest visit and every log in as Mika or Dra. Cruz starts a private demo, so visitors never see each other's consult.
 
 **To use a phone and a laptop together:**
 
-1. On the phone, log in as Mika or with your own account. Open the Doc Buddy tab and select "My doctor is on another device". A six-character code appears.
+1. On the phone, continue as guest, or log in as Mika or with your own account. Open the Doc Buddy tab and select "My doctor is on another device". A six-character code appears.
 2. On the laptop, log in as Dra. Cruz and select "Join with a code" on her Home.
 3. Type the code. Both devices are now in the same consult.
 

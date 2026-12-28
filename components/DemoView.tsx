@@ -6,7 +6,9 @@ import { type Side, turnOf } from "@/lib/turn";
 import type { DoctorView } from "@/lib/types";
 import { SAMPLE_NAME } from "@/lib/words";
 import { type DemoKeys, readKeys, watchKeys } from "./demoKeys";
+import { markSeen, useSeen } from "./seen";
 import { StartDemo } from "./StartDemo";
+import { type Tip, Tour } from "./Tour";
 import { useLive } from "./useLive";
 
 /** The consult, from the first question until approval. Laptop: both sides next to each other. Phone: one side at a time, with a switch on top. */
@@ -28,7 +30,7 @@ export function DemoView() {
 
 function BothSides({ keys }: { keys: DemoKeys }) {
   const as = useSearchParams().get("as");
-  const [side, setSide] = useState<Side>(as === "doctor" ? "doctor" : "mia");
+  const [picked, setSide] = useState<Side>(as === "doctor" ? "doctor" : "mia");
   const small = useSyncExternalStore(watchWidth, isSmall, () => false);
   const mia = `/p/${keys.patientKey}`;
   const doctor = `/d/${keys.doctorKey}`;
@@ -36,6 +38,11 @@ function BothSides({ keys }: { keys: DemoKeys }) {
   const { stage, name } = view;
   const router = useRouter();
   const wasOpen = useRef(false);
+  const seen = useSeen("devices");
+  const [tip, setTip] = useState(0);
+  const touring = !seen && stage === "agree";
+  // On a phone, the side being explained is the one on the screen.
+  const side: Side = touring ? (tip === 0 ? "mia" : "doctor") : picked;
 
   // The consult ends here. Mika goes back to her Today, after a moment to see that the plan was approved.
   // When the doctor logged in, her page stays, with a button back to her own Home.
@@ -65,18 +72,35 @@ function BothSides({ keys }: { keys: DemoKeys }) {
       <div className="relative min-h-0 flex-1 lg:flex lg:gap-6">
         <section aria-label={`${name}’s phone`} className={`lg:w-[376px] lg:flex-none ${place("mia")}`}>
           <SideTitle name={name} href={mia} />
-          <div className="max-lg:h-full lg:rounded-[36px] lg:bg-ink lg:p-2">
+          <div data-tip="mia" className="max-lg:h-full lg:rounded-[36px] lg:bg-ink lg:p-2">
             <iframe src={mia} title={`${name}’s phone`} allow="microphone" className="block h-full w-full bg-pale lg:h-[740px] lg:w-[360px] lg:rounded-[28px]" />
           </div>
         </section>
         <section aria-label="Dra. Cruz's page" className={`min-w-0 lg:flex-1 ${place("doctor")}`}>
           <SideTitle name="Dra. Cruz" href={doctor} />
-          <iframe src={doctor} title="Dra. Cruz's page" className="block h-full w-full bg-white lg:h-[756px] lg:rounded-[28px]" />
+          <iframe data-tip="doctor" src={doctor} title="Dra. Cruz's page" className="block h-full w-full bg-white lg:h-[756px] lg:rounded-[28px]" />
         </section>
       </div>
+      {touring && <Tour tips={devices(name, small)} moved={setTip} close={() => markSeen("devices")} />}
     </div>
   );
 }
+
+/** Whose device is whose, before the consult starts. The doctor's page explains the simulated words itself, once they are there. */
+const devices = (name: string, small: boolean): Tip[] => [
+  {
+    at: "mia",
+    says: `This is ${name}’s phone.`,
+    more: name === SAMPLE_NAME ? "She’s 20, and too shy to say when she doesn’t understand. Here, you answer as Mika." : "Here, you answer as the patient.",
+    room: small ? [4, 4, 4] : [8, 8, 8],
+  },
+  {
+    at: "doctor",
+    says: "This is Dra. Cruz’s device.",
+    more: `She keeps it open beside her video call with ${name}. Here, you tap as the doctor.${small ? " You can switch devices up here." : ""}`,
+    room: small ? [4, 4, 4] : [8, 8, 8],
+  },
+];
 
 const WIDE = "(min-width: 64rem)";
 const isSmall = () => !matchMedia(WIDE).matches;
@@ -99,6 +123,7 @@ function Switch({ names, turn, side, pick, alone }: { names: Record<Side, string
           return (
             <button
               key={one}
+              data-tip={one}
               type="button"
               aria-pressed={side === one}
               onClick={() => pick(one)}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { NextVisit, TodayView } from "@/lib/types";
+import { DemoNote } from "../DemoNote";
 import { Go } from "../Go";
 import { HelpButton, QuietHelp } from "../help/HelpProvider";
 import { Icon, Tick } from "../icons";
@@ -29,10 +30,10 @@ function nextStep({ dose, mood, sleep, remind }: TodayView, passed: Step[]): Ste
 
 const HEAVY = "Thank you for telling me today feels heavy. You don’t have to be alone.";
 
-type Props = { patientKey: string; first: TodayView; tips: boolean; sampleMode: boolean };
+type Props = { patientKey: string; first: TodayView; note: boolean; tips: boolean; sampleMode: boolean };
 
 /** One card: how she is, the medicine, then her sleep. She is never scolded for a dose she has not taken. */
-export function Today({ patientKey, first, tips, sampleMode }: Props) {
+export function Today({ patientKey, first, note: demoNote, tips, sampleMode }: Props) {
   const router = useRouter();
   const [view, setView] = useState(first);
   const [passed, setPassed] = useState<Step[]>([]);
@@ -43,11 +44,12 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
   const [busy, setBusy] = useState(false);
   const [lost, setLost] = useState(false);
   const [gone, setGone] = useState(false);
-  const [tipping, setTipping] = useState(tips);
+  const [intro, setIntro] = useState<"note" | "tips" | null>(demoNote ? "note" : tips ? "tips" : null);
 
-  function closeTips() {
-    setTipping(false);
-    // So the tips stay closed when she opens this page again.
+  function closeIntro() {
+    if (intro === "note" && tips) return setIntro("tips");
+    setIntro(null);
+    // So it stays closed when she opens this page again.
     window.history.replaceState(null, "", window.location.pathname);
   }
 
@@ -93,7 +95,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
   const noted = dose !== null || mood !== null || sleep !== null;
 
   const page = (
-    <div inert={tipping} className="paint flex min-h-svh flex-col overflow-clip">
+    <div inert={intro !== null} className="paint flex min-h-svh flex-col overflow-clip">
       <main className="mx-auto w-full max-w-[480px] flex-1">
         <div className="relative h-[256px]">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-[264px] overflow-hidden">
@@ -107,7 +109,7 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
             <Go
               href={`/p/${patientKey}/share`}
               aria-label="Privacy and reminders"
-              className={`flex size-11 items-center justify-center rounded-full bg-white text-press-dark ${tipping ? "invisible" : ""}`}
+              className={`flex size-11 items-center justify-center rounded-full bg-white text-press-dark ${intro === "tips" ? "invisible" : ""}`}
             >
               <Icon name="menu" size={22} />
             </Go>
@@ -254,7 +256,8 @@ export function Today({ patientKey, first, tips, sampleMode }: Props) {
   return (
     <>
       {page}
-      {tipping && <Tips close={closeTips} />}
+      {intro === "note" && <DemoNote close={closeIntro} sampleMode={sampleMode} />}
+      {intro === "tips" && <Tips close={closeIntro} />}
     </>
   );
 }
