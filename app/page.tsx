@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Brand } from "@/components/Brand";
 import { Mascot } from "@/components/mascot/Mascot";
+import { StartDemo } from "@/components/StartDemo";
 
 export default function Welcome() {
   return (
@@ -27,6 +28,7 @@ export default function Welcome() {
           <Link href="/login" className="btn-text w-full">
             Log in
           </Link>
+          <StartDemo guest label="Continue as guest" className="btn-text w-full" />
           <p className="-mt-1 text-center text-[13px] leading-[1.3] text-quiet">Doc Buddy is an AI, not a doctor. Please don’t enter real health information.</p>
         </div>
       </div>

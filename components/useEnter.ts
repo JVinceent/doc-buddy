@@ -9,7 +9,7 @@ type Entered = DemoKeys & { as?: "mia" | "doctor" };
 const REFUSED: Record<number, Refused> = { 401: "wrong", 409: "taken", 429: "wait" };
 
 /**
- * Logs in, signs up or starts a new demo, and keeps the two keys in this tab.
+ * Logs in, signs up, lets a guest in or starts a new demo, and keeps the two keys in this tab.
  * Home opens next, with the first-run tips over it if asked. For the doctor, her own Home opens instead.
  */
 export function useEnter() {
@@ -18,7 +18,7 @@ export function useEnter() {
   // Stays true until Home is on the screen, so a second tap can't start another one.
   const [opening, open] = useTransition();
 
-  async function enter(path: "/api/login" | "/api/sign-up" | "/api/demo", details: Record<string, string> = {}, { tips = false } = {}) {
+  async function enter(path: "/api/login" | "/api/sign-up" | "/api/guest" | "/api/demo", details: Record<string, string> = {}, { tips = false } = {}) {
     setState("busy");
     try {
       const answer = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(details) });

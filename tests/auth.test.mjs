@@ -156,6 +156,30 @@ test("Mika and Dra. Cruz log in to a demo of their own each time", async () => {
   assert.equal((await two.ask(`/api/p/${mika.patientKey}`)).status, 404);
 });
 
+test("a guest gets a private demo with one tap, and an account is left as it was", async () => {
+  const guest = browser();
+  const mine = (await guest.ask("/api/guest", {})).json;
+  assert.equal(mine.as, "mia");
+  assert.match(guest.set, /HttpOnly/i);
+  assert.match((await guest.ask(`/p/${mine.patientKey}/today`)).text, />Mika<\/span><\/h1>/);
+  assert.equal((await guest.ask(`/api/d/${mine.doctorKey}`)).status, 200);
+
+  const other = browser();
+  const theirs = (await other.ask("/api/guest", {})).json;
+  assert.notEqual(theirs.patientKey, mine.patientKey);
+  assert.equal((await other.ask(`/api/p/${mine.patientKey}`)).status, 404);
+  assert.equal((await browser().ask(`/api/p/${mine.patientKey}`)).status, 404);
+
+  const { me, email, patientKey } = await person();
+  await me.ask(`/api/p/${patientKey}/chat`, { action: "save", text: "Is it okay to nap?" });
+  await me.ask(`/api/p/${patientKey}`, { action: "agree" });
+  assert.notEqual((await me.ask("/api/guest", {})).json.patientKey, patientKey);
+  assert.equal((await me.ask(`/api/p/${patientKey}`)).status, 404);
+  assert.equal((await me.ask("/api/login", { email, password: PASSWORD })).json.patientKey, patientKey);
+  assert.ok((await me.ask(`/api/p/${patientKey}`)).json.patientAgreed);
+  assert.match((await me.ask(`/p/${patientKey}/plan`)).text, /Is it okay to nap\?/);
+});
+
 test("starting over keeps the account and its notes", async () => {
   const { me, patientKey } = await person();
   await me.ask(`/api/p/${patientKey}/chat`, { action: "save", text: "Is it okay to nap?" });
