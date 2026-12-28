@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** What was already explained in this tab, so nobody has to read it twice. Logging out forgets it. */
+/** What was already explained in this visit, so nobody has to read it twice. Coming in again or logging out forgets it. */
 type Lesson = "devices" | "words";
 
 const NAME = (what: Lesson) => `doc-buddy-seen-${what}`;
