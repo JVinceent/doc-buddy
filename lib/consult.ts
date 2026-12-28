@@ -9,14 +9,16 @@ import {
   type Consult,
   type DoctorView,
   type Line,
+  type LinkView,
   type Part,
   PARTS,
   type PatientView,
   type PlanText,
   type Question,
 } from "./types";
+import { manilaDay } from "./day";
 import { visitWhen } from "./visit";
-import { sameWords } from "./words";
+import { SAMPLE_NAME, named, sameWords } from "./words";
 
 /** The consult is not at a point where this can happen. */
 export class NotNow extends Error {}
@@ -30,7 +32,9 @@ const LIVE_EVERY = 1000;
 
 const MAX_QUESTIONS = 100;
 
-/** AI calls for one demo: at most 40, and at most 24 of them in Chat, so talking is not cut short. */
+export const nameOf = (c: Consult) => c.name ?? SAMPLE_NAME;
+
+/** AI calls for one demo, or for one day of an account: at most 40, and at most 24 of them in Chat, so talking is not cut short. */
 const MAX_CALLS = 40;
 const MAX_CHAT_CALLS = 24;
 /** Before approval, speech stops here, so there is always enough left to check Mika's answers. */
@@ -40,6 +44,8 @@ export type CallKind = "text" | "chat" | "speech";
 
 /** Counts one AI call. False means the consult has used its share. */
 export function takeCall(c: Consult, kind: CallKind): boolean {
+  const today = manilaDay(Date.now());
+  if (c.owner && c.calls.day !== today) c.calls = { all: 0, chat: 0, day: today };
   if (c.calls.all >= (kind === "speech" && c.stage !== "approved" ? SPEECH_STOPS_AT : MAX_CALLS)) return false;
   if (kind === "chat" && c.calls.chat >= MAX_CHAT_CALLS) return false;
   c.calls.all += 1;
@@ -52,7 +58,7 @@ const stepOf = (c: Consult) => c.step ?? 0;
 const callDone = (c: Consult) => stepOf(c) >= SAMPLE_CALL.length - 1;
 const hasOpenQuestion = (c: Consult) => c.questions.some((q) => q.status === "open");
 
-/** What has been said, with the doctor's answers to Mika's questions at the end. */
+/** For the AI, so it always says Mika and never the name of a person who signed up. What has been said, with the doctor's answers to Mika's questions at the end. */
 export function callSoFar(c: Consult): Line[] {
   const lines = SAMPLE_CALL.slice(0, stepOf(c) + 1).flatMap(({ doctor, mia }): Line[] => [{ who: "doctor", text: doctor }, ...(mia ? [{ who: "mia" as const, text: mia }] : [])]);
   const answers = c.questions.flatMap((q): Line[] =>
@@ -133,6 +139,11 @@ export const patientCan = {
     c.questions = c.questions.filter((q) => q.fromChat);
     Object.assign(c, freshConsult());
   },
+  /** Back to the made-up plan with a new consult. What she noted down herself stays. */
+  startOver(c: Consult, plan: Approved) {
+    c.questions = c.questions.filter((q) => q.fromChat);
+    Object.assign(c, freshConsult(), { earlier: plan });
+  },
   agree(c: Consult) {
     allow(c.stage === "agree" && c.patientAgreed === null);
     c.patientAgreed = true;
@@ -170,10 +181,11 @@ export const patientCan = {
     // The sample's own words get their saved result, so the demo always reads the same. A second try only fits it after the sample's line.
     const saved = said === null || said === SAMPLE_AGAIN ? sampleCheck(part, said === null ? 1 : c.round, text) : NOT_CHECKED;
     const check: Check = onlyYes(text)
-      ? { result: "repeat", title: `Mika only said “${text.replace(/[.!]+$/, "")}.”`, suggestion: ASK_AGAIN[part], sample: false }
+      ? { result: "repeat", title: `${nameOf(c)} only said “${text.replace(/[.!]+$/, "")}.”`, suggestion: ASK_AGAIN[part], sample: false }
       : saved.sample || sampleMode()
         ? saved
         : { result: "checking", title: null, suggestion: null, sample: false };
+    if (check.title) check.title = named(check.title, nameOf(c));
     c.answers.push({ part, round: c.round, text, danger: hasDangerWords(text), check });
     if (check.result === "checking") c.aiSince = Date.now();
     goOnIfClear(c);
@@ -270,6 +282,30 @@ function openQuestion(c: Consult, id: string): Question {
   return question;
 }
 
+/* ---------- A doctor on another device ---------- */
+
+const CODE_LASTS = 10 * 60 * 1000;
+
+export const linkCan = {
+  /** A new code takes the place of the old one. The consult waits for both to agree, like any other. */
+  make(c: Consult, code: string, now: number) {
+    patientCan.start(c);
+    c.link = { code, until: now + CODE_LASTS };
+    // Only the first one stays: the session that made this consult. A doctor who joined before needs the new code.
+    if (c.open) c.open.doctor.length = 1;
+  },
+  /** Works once. After this the doctor's side opens for that session too. */
+  use(c: Consult, code: string, session: string, now: number) {
+    allow(c.link?.code === code && now < c.link.until);
+    c.link!.code = null;
+    if (c.open && !c.open.doctor.includes(session)) c.open.doctor.push(session);
+  },
+};
+
+export function linkView(c: Consult, now = Date.now()): LinkView {
+  return { code: c.link && now < c.link.until ? c.link.code : null, joined: c.link?.code === null, nextInMs: null };
+}
+
 /* ---------- What each side can see ---------- */
 
 /** The question that was settled a moment ago, until the consult moves on. */
@@ -282,7 +318,7 @@ function callView(c: Consult): CallView | null {
   if (c.stage !== "call") return null;
   const step = stepOf(c);
   const { doctor, mia = null } = SAMPLE_CALL[step];
-  return { step, doctor, mia, notes: SAMPLE_CALL.slice(0, step + 1).flatMap(({ notes = [] }) => notes), done: callDone(c) };
+  return { step, doctor: named(doctor, nameOf(c)), mia, notes: SAMPLE_CALL.slice(0, step + 1).flatMap(({ notes = [] }) => notes), done: callDone(c) };
 }
 
 function askingView(c: Consult): PatientView["asking"] {
@@ -295,7 +331,7 @@ function askingView(c: Consult): PatientView["asking"] {
       : first
         ? "It’s okay if you’re not sure. Tell me in your own words."
         : c.asking.length === 1
-          ? "Thanks, Mika. This is the last one."
+          ? `Thanks, ${nameOf(c)}. This is the last one.`
           : "Thanks, I wrote it down.";
   return { id: askingId(c), opening, words: ASKS[part], first: first && c.round === 1, sample: SAMPLE_ANSWERS[part][explained(c) ? "again" : "first"] };
 }
@@ -339,6 +375,7 @@ export function doctorView(c: Consult, now = Date.now()): DoctorView {
   const open = c.questions.find((q) => q.status === "open");
   return {
     stage: c.stage,
+    name: nameOf(c),
     sampleMode: sampleMode(),
     doctorAgreed: c.doctorAgreed,
     patientAgreed: c.patientAgreed,

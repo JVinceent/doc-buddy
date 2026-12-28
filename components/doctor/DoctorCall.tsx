@@ -1,6 +1,7 @@
 "use client";
 
 import type { CallView, DoctorView } from "@/lib/types";
+import { useName } from "../NameProvider";
 import { Face } from "../Face";
 import type { Live } from "../useLive";
 import { DoctorScreen } from "./DoctorScreen";
@@ -11,10 +12,11 @@ type Act = Live<DoctorView>["act"];
 
 /** Beside the doctor's own video call: what was just said, the one next thing to do, and what Doc Buddy wrote down. */
 export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallView; act: Act }) {
+  const name = useName();
   const question = view.openQuestion;
   if (question) {
     return (
-      <DoctorScreen step={0} sampleMode={view.sampleMode} title="Mika has a question.">
+      <DoctorScreen step={0} sampleMode={view.sampleMode} title={`${name} has a question.`}>
         <Reply key={question.id} question={question} act={act} />
       </DoctorScreen>
     );
@@ -24,25 +26,25 @@ export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallVi
     <DoctorScreen
       step={0}
       sampleMode={view.sampleMode}
-      title={view.paused ? "Mika has paused Doc Buddy." : call.done ? "Mika said “Opo.” Let’s check." : "Doc Buddy is taking notes."}
+      title={view.paused ? `${name} has paused Doc Buddy.` : call.done ? `${name} said “Opo.” Let’s check.` : "Doc Buddy is taking notes."}
     >
       <div aria-live="polite" className="card flex min-h-[208px] flex-col gap-5">
         <Words who="You" text={call.doctor} />
-        {call.mia && <Words who="Mika" text={call.mia} />}
+        {call.mia && <Words who={name} text={call.mia} />}
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-5">
         <Face feeling="listen" className="size-24" />
         <p className="flex-[1_1_300px] text-[19px]">
           {view.paused
-            ? "You can keep talking. She takes notes again when Mika is ready."
+            ? `You can keep talking. She takes notes again when ${name} is ready.`
             : call.done
               ? "A yes doesn’t show what she understood. Doc Buddy can ask her to say it in her own words."
-              : "Talk with Mika as usual. Nothing reaches her until you approve it."}
+              : `Talk with ${name} as usual. Nothing reaches her until you approve it.`}
         </p>
         {call.done ? (
           <button type="button" className="btn-main" disabled={view.paused} onClick={() => act("wrapUp")}>
-            Ask Mika to explain
+            Ask {name} to explain
           </button>
         ) : (
           <button type="button" className="btn-main min-w-[140px]" disabled={view.paused} onClick={() => act("next", { step: call.step })}>

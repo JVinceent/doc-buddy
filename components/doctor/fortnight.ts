@@ -83,7 +83,7 @@ const painAsk = ({ area, at, urgent }: Pain) => {
 };
 
 /** Things to ask: her own notes first, then every question she saved. The story fills in up to three. */
-export function worthAsking(days: OneDay[], shared: Shared | null, saved: DoctorView["saved"]): string[] {
+export function worthAsking(days: OneDay[], shared: Shared | null, saved: DoctorView["saved"], name: string): string[] {
   const hers = days.filter((one) => one.own).at(-1);
   const asks: string[] = [];
   const places = new Set<Pain["area"]>();
@@ -95,8 +95,8 @@ export function worthAsking(days: OneDay[], shared: Shared | null, saved: Doctor
   if (hers?.mood && hers.mood <= 2) asks.push(`How is she feeling now? She noted a mood of ${hers.mood} of 5 today.`);
   if (hers?.sleep?.hours === HER_HOURS[0]) asks.push("How is she sleeping? She noted 4 hours or less last night.");
   if (hers?.taken === false) asks.push("Did she take her medicine later today? She noted “later”.");
-  const questions = [...saved.map((q) => q.text), ...(shared?.questions ?? [])].map((text) => `Mika wants to ask: “${text}”`);
-  if (shared?.story) return [...asks, ...storyAsks(days), ...(shared.questions ? ["Mika wants to ask about alcohol."] : []), ...questions];
+  const questions = [...saved.map((q) => q.text), ...(shared?.questions ?? [])].map((text) => `${name} wants to ask: “${text}”`);
+  if (shared?.story) return [...asks, ...storyAsks(days), ...(shared.questions ? [`${name} wants to ask about alcohol.`] : []), ...questions];
   asks.push(...questions);
   return [...asks, ...storyAsks(days).slice(0, Math.max(0, 3 - asks.length))];
 }

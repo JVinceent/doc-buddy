@@ -4,7 +4,7 @@ import { DoctorSummary } from "@/components/doctor/DoctorSummary";
 import { doctorView } from "@/lib/consult";
 import { findConsult } from "@/lib/store";
 
-export const metadata: Metadata = { title: "Mika’s summary" };
+export const metadata: Metadata = { title: "The last 14 days" };
 
 export default async function SummaryPage({ params, searchParams }: PageProps<"/d/[key]/summary">) {
   const { key } = await params;

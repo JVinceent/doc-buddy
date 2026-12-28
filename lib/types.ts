@@ -145,6 +145,16 @@ export type Consult = {
   createdAt: number;
   /** Goes up with every save, so one side can't overwrite the other. */
   version: number;
+
+  /** What Doc Buddy calls the patient. Missing for Mika. */
+  name?: string;
+  /** The account this belongs to. It is kept until that account is deleted. */
+  owner?: string;
+  /** Who may open each side, by session. Missing on a demo that started without a log in: its keys are enough. */
+  open?: { patient: string[]; doctor: string[] };
+  /** For joining from another device. `code` is null once it has been used. */
+  link?: { code: string | null; until: number };
+
   stage: Stage;
   doctorAgreed: boolean;
   /** null means Mika has not chosen yet. */
@@ -180,7 +190,7 @@ export type Consult = {
   /** When the AI work the doctor is waiting for began. */
   aiSince: number | null;
   /** AI calls used so far. The server stops at a limit. */
-  calls: { all: number; chat: number };
+  calls: { all: number; chat: number; day?: string };
 };
 
 /** One thing for Mika to do, in a few words, written down as the doctor says it. */
@@ -230,8 +240,18 @@ export type ReviewPart = {
   check: Check;
 };
 
+/** The code for a doctor on another device. */
+export type LinkView = {
+  /** null when it has run out or was used. */
+  code: string | null;
+  joined: boolean;
+  nextInMs: null;
+};
+
 export type DoctorView = {
   stage: Stage;
+  /** The patient's name. */
+  name: string;
   sampleMode: boolean;
   doctorAgreed: boolean;
   patientAgreed: boolean | null;

@@ -1,8 +1,10 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { after } from "next/server";
+import { cache } from "react";
 import { freshConsult } from "./consult";
 import { EARLIER_NOTES, earlierPlan } from "./sample-consult";
+import { type Session, readSession } from "./session";
 import type { Consult } from "./types";
 
 /**
@@ -18,7 +20,11 @@ type Shelf = {
   find(side: Side, key: string): Promise<Consult | null>;
   /** Saves only if nobody else has saved since `version`. False means someone has. */
   replace(consult: Consult, version: number): Promise<boolean>;
+  /** Leaves the ones that belong to an account. */
   clearOld(before: number): Promise<void>;
+  /** The newest consult of an account, or the one with this code. */
+  search(by: "owner" | "code", value: string): Promise<Consult | null>;
+  removeOwned(owner: string): Promise<void>;
 };
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
@@ -49,9 +55,20 @@ const memory: Shelf = {
   },
   async clearOld(before) {
     for (const old of maps.patient.values()) {
-      if (old.createdAt >= before) continue;
+      if (old.owner || old.createdAt >= before) continue;
       maps.patient.delete(old.patientKey);
       maps.doctor.delete(old.doctorKey);
+    }
+  },
+  async search(by, value) {
+    const found = [...maps.patient.values()].findLast((one) => (by === "owner" ? one.owner : one.link?.code) === value);
+    return found ? structuredClone(found) : null;
+  },
+  async removeOwned(owner) {
+    for (const one of maps.patient.values()) {
+      if (one.owner !== owner) continue;
+      maps.patient.delete(one.patientKey);
+      maps.doctor.delete(one.doctorKey);
     }
   },
 };
@@ -90,7 +107,15 @@ function database(url: string, secret: string): Shelf {
       return rows.length === 1;
     },
     async clearOld(before) {
-      await send("DELETE", { created_at: `lt.${iso(before)}` });
+      await send("DELETE", { created_at: `lt.${iso(before)}`, "data->>owner": "is.null" });
+    },
+    async search(by, value) {
+      const where = { select: "data", [by === "owner" ? "data->>owner" : "data->link->>code"]: `eq.${value}`, order: "created_at.desc", limit: "1" };
+      const rows: { data: Consult }[] = await (await send("GET", where)).json();
+      return rows[0]?.data ?? null;
+    },
+    async removeOwned(owner) {
+      await send("DELETE", { "data->>owner": `eq.${owner}` });
     },
   };
 }
@@ -108,10 +133,24 @@ function shelf(): Shelf {
 
 /** A consult with nothing approved. */
 export const createConsult = () => create(null);
-/** For /demo only: Mika already has the made-up plan from an earlier visit, and shared the made-up notes since. The new consult is as locked as any other. */
-export const createDemo = () => create(earlierPlan(Date.now()), EARLIER_NOTES);
+/**
+ * Mika already has the made-up plan from an earlier visit, and shared the made-up notes since. The new consult is as locked as any other.
+ * With a session, only that visitor can open it, on both sides.
+ */
+export const createDemo = (session?: Session) => create(earlierPlan(Date.now()), EARLIER_NOTES, session && { open: bothSides(session) });
 
-async function create(earlier: Consult["approved"], shared: Consult["shared"] = null): Promise<Consult> {
+const bothSides = ({ id }: Session) => ({ patient: [id], doctor: [id] });
+
+/** The one consult of a person who signed up, with the same made-up plan as Mika's. It is made the first time. */
+export async function consultOf(session: Session, name: string): Promise<Consult> {
+  return (await shelf().search("owner", session.id)) ?? create(earlierPlan(Date.now()), EARLIER_NOTES, { owner: session.id, name, open: bothSides(session) });
+}
+
+export const findOwned = (id: string) => shelf().search("owner", id);
+export const findByCode = (code: string) => shelf().search("code", code);
+export const removeOwned = (id: string) => shelf().removeOwned(id);
+
+async function create(earlier: Consult["approved"], shared: Consult["shared"] = null, whose: Pick<Consult, "open" | "owner" | "name"> = {}): Promise<Consult> {
   const now = Date.now();
   const consult: Consult = {
     patientKey: newKey(),
@@ -125,6 +164,7 @@ async function create(earlier: Consult["approved"], shared: Consult["shared"] = 
     pains: [],
     shared,
     calls: { all: 0, chat: 0 },
+    ...whose,
   };
   const place = shelf();
   await place.add(consult);
@@ -133,20 +173,32 @@ async function create(earlier: Consult["approved"], shared: Consult["shared"] = 
   return consult;
 }
 
-/** Each side has its own key, so one side's key finds nothing on the other. */
-export async function findConsult(side: Side, key: string): Promise<Consult | null> {
+/**
+ * For every page and route: the consult, if this visitor may open this side of it.
+ * One render asks for it once, even when the page and its frame both need it.
+ */
+export const findConsult = cache(async (side: Side, key: string): Promise<Consult | null> => {
+  const found = await loadConsult(side, key);
+  if (!found?.open) return found;
+  const session = await readSession();
+  return session && found.open[side].includes(session.id) ? found : null;
+});
+
+/** Without the check on who is asking, for work that goes on after a reply. Each side has its own key, so one side's key finds nothing on the other. */
+export async function loadConsult(side: Side, key: string): Promise<Consult | null> {
   if (!/^[\w-]{24}$/.test(key)) return null;
   const found = await shelf().find(side, key);
-  return found && Date.now() - found.createdAt < ONE_DAY ? found : null;
+  return found && (found.owner || Date.now() - found.createdAt < ONE_DAY) ? found : null;
 }
 
 /**
- * Runs one change from start to finish. If `change` throws, nothing is saved.
+ * Runs one change from start to finish. Routes call findConsult first, which checks who is asking.
+ * If `change` throws, nothing is saved.
  * If the other side saved in the meantime, it runs again on what they saved.
  */
 export async function changeConsult(side: Side, key: string, change: (consult: Consult) => void): Promise<Consult | null> {
   for (let tries = 1; tries <= TRIES; tries += 1) {
-    const consult = await findConsult(side, key);
+    const consult = await loadConsult(side, key);
     if (!consult) return null;
     const version = consult.version ?? 0;
     change(consult);

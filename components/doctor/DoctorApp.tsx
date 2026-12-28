@@ -14,6 +14,7 @@ import { AnsweredQuestions, SavedQuestions } from "./SavedQuestions";
 import { SummaryProvider } from "./SummaryProvider";
 
 export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: DoctorView }) {
+  const { name } = first;
   const { view, link, act } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
   if (link === "gone") return <DoctorGone />;
 
@@ -24,15 +25,15 @@ export function DoctorApp({ doctorKey, first }: { doctorKey: string; first: Doct
       {view.stage === "explain" && <DoctorExplain view={view} act={act} />}
       {view.stage === "review" && <DoctorReview view={view} act={act} />}
       {view.stage === "approved" && view.approved && (
-        <DoctorScreen title="Approved. Mika has the plan." sampleMode={view.sampleMode}>
+        <DoctorScreen title={`Approved. ${name} has the plan.`} sampleMode={view.sampleMode}>
           <section className="card mb-4 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
             <p className="text-[18px]">
               {!view.shared ? (
-                "Mika has not shared any notes yet."
+                `${name} has not shared any notes yet.`
               ) : view.shared.pains?.some((pain) => pain.urgent) ? (
-                <strong className="text-danger">Mika has shared an urgent pain note with you.</strong>
+                <strong className="text-danger">{name} has shared an urgent pain note with you.</strong>
               ) : (
-                "Mika has shared her notes with you."
+                `${name} has shared her notes with you.`
               )}
             </p>
             {view.shared && (
@@ -71,9 +72,10 @@ const BackHome = ({ doctorKey }: { doctorKey: string }) => (
 );
 
 function DoctorAgree({ view, doctorKey, agree }: { view: DoctorView; doctorKey: string; agree: () => void }) {
+  const { name } = view;
   if (view.patientAgreed === false) {
     return (
-      <DoctorScreen title="Mika would rather go without Doc Buddy today.">
+      <DoctorScreen title={`${name} would rather go without Doc Buddy today.`}>
         <p className="card text-[18px]">No notes were taken. You can carry on with the consult as usual.</p>
         <BackHome doctorKey={doctorKey} />
       </DoctorScreen>
@@ -83,16 +85,16 @@ function DoctorAgree({ view, doctorKey, agree }: { view: DoctorView; doctorKey: 
     <DoctorScreen title="Let Doc Buddy take notes for this consult?">
       <div className="card">
         <p className="text-[18px]">
-          Doc Buddy is an AI, not a doctor. She writes down what you say, passes on Mika’s questions, and asks Mika to explain the plan back. Nothing reaches Mika
+          Doc Buddy is an AI, not a doctor. She writes down what you say, passes on {name}’s questions, and asks {name} to explain the plan back. Nothing reaches {name}
           until you approve it.
         </p>
         <p className={`mt-5 mb-6 flex items-center gap-3 ${view.patientAgreed ? "" : "text-quiet"}`} aria-live="polite">
           <Tick done={view.patientAgreed === true} />
-          {view.patientAgreed ? "Mika has agreed" : "Waiting for Mika to agree"}
+          {view.patientAgreed ? `${name} has agreed` : `Waiting for ${name} to agree`}
         </p>
         {view.doctorAgreed ? (
           <p className="flex items-center gap-3">
-            <Tick /> You have agreed. Doc Buddy starts when Mika does too.
+            <Tick /> You have agreed. Doc Buddy starts when {name} does too.
           </p>
         ) : (
           <button type="button" className="btn-main" onClick={agree}>

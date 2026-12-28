@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Reminders } from "@/lib/types";
 import { firstSentence } from "@/lib/words";
 import { Face } from "../Face";
+import { useName } from "../NameProvider";
 import { PatientGone } from "./PatientGone";
 import { SettingsScreen } from "./SettingsScreen";
 import { Switch } from "./Switch";
@@ -12,6 +13,7 @@ import { Switch } from "./Switch";
 /** What Today shows. The card at the top changes with the switches. */
 export function RemindersPage({ patientKey, first, medicine }: { patientKey: string; first: Reminders; medicine: string }) {
   const router = useRouter();
+  const name = useName();
   const [now, setNow] = useState(first);
   const [busy, setBusy] = useState(false);
   const [lost, setLost] = useState(false);
@@ -44,7 +46,7 @@ export function RemindersPage({ patientKey, first, medicine }: { patientKey: str
         <div className="leading-[1.35]">
           <p className="text-[15px] text-quiet">On Home</p>
           <p aria-live="polite" className="mt-0.5 text-[18px] font-semibold wrap-anywhere">
-            {now.dose && !now.hide ? firstSentence(medicine)[0] : now.dose || now.mood ? "Hi Mika, do you have a moment?" : "No reminders"}
+            {now.dose && !now.hide ? firstSentence(medicine)[0] : now.dose || now.mood ? `Hi ${name}, do you have a moment?` : "No reminders"}
           </p>
         </div>
       </section>

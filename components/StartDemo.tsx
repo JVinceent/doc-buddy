@@ -1,17 +1,17 @@
 "use client";
 
-import { useStartDemo } from "./useStartDemo";
+import { useEnter } from "./useEnter";
 
-export function StartDemo({ label = "Start", className = "btn-main w-full", tips = false }: { label?: string; className?: string; tips?: boolean }) {
-  const { state, start } = useStartDemo();
+export function StartDemo({ label = "Start", className = "btn-main w-full" }: { label?: string; className?: string }) {
+  const { state, enter } = useEnter();
   return (
     <>
-      <button type="button" className={className} onClick={() => start({ tips })} disabled={state === "busy"}>
+      <button type="button" className={className} onClick={() => enter("/api/demo")} disabled={state === "busy"}>
         {state === "busy" ? "One moment…" : label}
       </button>
-      {state === "retry" && (
+      {state !== "busy" && state !== "ready" && (
         <p role="status" className="mt-2 text-[16px]">
-          I couldn’t open it. Please try again.
+          {state === "wrong" ? "You’re logged out. Please log in again." : "I couldn’t open it. Please try again."}
         </p>
       )}
     </>

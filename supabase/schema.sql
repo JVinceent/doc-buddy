@@ -19,6 +19,7 @@ revoke all on table public.consults from anon, authenticated;
 -- Only our own server, which holds the secret key.
 grant select, insert, update, delete on table public.consults to service_role;
 
--- Consults older than one day: the server never opens them, and it deletes them whenever a new demo starts.
--- To delete them by hand:
---   delete from public.consults where created_at < now() - interval '1 day';
+-- Demo consults older than one day: the server never opens them, and it deletes them whenever a new demo starts.
+-- The consult of a person who signed up has an owner, and stays until they delete their account.
+-- To delete the old demos by hand:
+--   delete from public.consults where created_at < now() - interval '1 day' and data->>'owner' is null;

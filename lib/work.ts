@@ -1,7 +1,8 @@
 import "server-only";
 import { type Spend, type ToCheck, NOT_CHECKED, checkOne, draftPlan, sampleDraft } from "./ai";
-import { ASKS, type CallKind, callSoFar, explained, goOnIfClear, takeCall } from "./consult";
-import { changeConsult, findConsult } from "./store";
+import { ASKS, type CallKind, callSoFar, explained, goOnIfClear, nameOf, takeCall } from "./consult";
+import { changeConsult, loadConsult } from "./store";
+import { named } from "./words";
 
 /**
  * AI work that goes on after a page has had its reply, so nobody waits on a frozen screen.
@@ -21,7 +22,7 @@ export const spendFrom =
   };
 
 export async function writeDraft(doctorKey: string): Promise<void> {
-  const c = await findConsult("doctor", doctorKey);
+  const c = await loadConsult("doctor", doctorKey);
   if (!c || c.draft) return;
   // The simulated call is always the sample one, so the saved plan can stand in. It is labelled.
   const draft = (await draftPlan(callSoFar(c), spendFrom("doctor", doctorKey, "text"))) ?? sampleDraft();
@@ -32,7 +33,7 @@ export async function writeDraft(doctorKey: string): Promise<void> {
 
 /** Checks Mika's newest answer, one at a time, so the doctor sees a mix-up while they are still talking about it. */
 export async function checkAnswer(patientKey: string): Promise<void> {
-  const c = await findConsult("patient", patientKey);
+  const c = await loadConsult("patient", patientKey);
   const last = c?.answers.at(-1);
   if (!c || last?.check.result !== "checking") return;
   const { part, round, text } = last;
@@ -45,7 +46,8 @@ export async function checkAnswer(patientKey: string): Promise<void> {
   await changeConsult("patient", patientKey, (now) => {
     const same = now.answers.findLast((a) => a.part === part && a.round === round);
     if (same?.check.result !== "checking") return;
-    same.check = check ?? NOT_CHECKED;
+    const name = nameOf(now);
+    same.check = check ? { ...check, title: check.title && named(check.title, name), suggestion: check.suggestion && named(check.suggestion, name) } : NOT_CHECKED;
     goOnIfClear(now);
   });
 }

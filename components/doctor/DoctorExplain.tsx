@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import { dangerIn } from "@/lib/safety";
 import type { DoctorView, Part, ReviewPart } from "@/lib/types";
+import { useName } from "../NameProvider";
 import { Face } from "../Face";
 import { Tick } from "../icons";
 import type { Live } from "../useLive";
@@ -25,6 +26,7 @@ const ABOUT: Record<Part, string> = {
  * with the doctor's words beside Mika's, while they are still talking about it.
  */
 export function DoctorExplain({ view, act }: { view: DoctorView; act: Act }) {
+  const name = useName();
   const { openQuestion: question, asking, review, visitWhen } = view;
   const labelled = !view.sampleMode;
   const about = review.find((item) => item.part === asking);
@@ -43,16 +45,16 @@ export function DoctorExplain({ view, act }: { view: DoctorView; act: Act }) {
   };
 
   const title = question
-    ? "Mika has a question."
+    ? `${name} has a question.`
     : item
       ? item.check.result === "checking"
-        ? "Checking what Mika said."
-        : (item.check.title ?? "Please compare Mika’s words with yours.")
+        ? `Checking what ${name} said.`
+        : (item.check.title ?? `Please compare ${name}’s words with yours.`)
       : about
-        ? "Doc Buddy is asking Mika once more."
+        ? `Doc Buddy is asking ${name} once more.`
         : cleared
           ? "Now it’s clear."
-          : "Mika is explaining the plan.";
+          : `${name} is explaining the plan.`;
 
   return (
     <DoctorScreen step={1} sampleMode={view.sampleMode} title={title}>
@@ -64,8 +66,8 @@ export function DoctorExplain({ view, act }: { view: DoctorView; act: Act }) {
         <>
           {cleared && (
             <div className="mb-8 grid gap-4 md:grid-cols-2">
-              <Said title="Mika said before" text={`“${cleared.before}”`} />
-              <Said title="Mika says now" text={`“${cleared.answer}”`}>
+              <Said title={`${name} said before`} text={`“${cleared.before}”`} />
+              <Said title={`${name} says now`} text={`“${cleared.answer}”`}>
                 <Tick />
                 {cleared.check.sample && labelled && <SampleTag />}
               </Said>
@@ -97,6 +99,7 @@ export function DoctorExplain({ view, act }: { view: DoctorView; act: Act }) {
 
 /** The doctor's words beside Mika's, and a line to clear it up. */
 function Compare({ item, labelled, act }: { item: ReviewPart; labelled: boolean; act: Act }) {
+  const name = useName();
   const { suggestion, result, sample } = item.check;
   const [line, setLine] = useState(suggestion ?? "");
   const words = line.trim();
@@ -105,7 +108,7 @@ function Compare({ item, labelled, act }: { item: ReviewPart; labelled: boolean;
     <>
       <div className="grid gap-4 md:grid-cols-2">
         <Said title="You said" text={item.said ? `“${item.said}”` : "Doc Buddy could not find your exact words for this part."} />
-        <Said title="Mika said back" text={`“${item.answer}”`}>
+        <Said title={`${name} said back`} text={`“${item.answer}”`}>
           {result === "unchecked" && <span className="rounded-full bg-page px-3 py-0.5 text-[14px] font-semibold">Not checked yet</span>}
           {sample && labelled && <SampleTag />}
         </Said>
@@ -136,7 +139,7 @@ function Compare({ item, labelled, act }: { item: ReviewPart; labelled: boolean;
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <button type="submit" className="btn-main" disabled={!words}>
-              Ask Mika again
+              Ask {name} again
             </button>
             <button type="button" className="btn-text" onClick={() => act("moveOn", { part: item.part })}>
               Move on

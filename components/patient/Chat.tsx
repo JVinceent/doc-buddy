@@ -11,13 +11,14 @@ import { Go } from "../Go";
 import { HelpButton, useHelp } from "../help/HelpProvider";
 import { Icon, Stop } from "../icons";
 import { Mascot } from "../mascot/Mascot";
+import { useName } from "../NameProvider";
 import { SampleMode } from "../SampleMode";
 import { chatFor, keepChat, type Reply, type Turn } from "./keptChat";
 import { PatientGone } from "./PatientGone";
 import { PatientNav } from "./PatientNav";
 import { useCanRecord, useVoice } from "./useVoice";
 
-const HELLO: Turn = { you: "", reply: { says: "Hi Mika. What do you want to ask about your plan?", feeling: "welcome" } };
+const greet = (name: string): Turn => ({ you: "", reply: { says: `Hi ${name}. What do you want to ask about your plan?`, feeling: "welcome" } });
 const HELPING = "Thank you for telling me. You are not alone. Help has people you can call now.";
 const HELPING_BODY = "Thank you for telling me. Don’t wait for Doc. Call 911 or go to the nearest ER.";
 const LATER = "I can’t answer right now. Please try again, or check Notes first.";
@@ -39,8 +40,9 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 export function Chat({ patientKey, ideas, sampleMode }: { patientKey: string; ideas: string[]; sampleMode: boolean }) {
   const router = useRouter();
+  const name = useName();
   const openHelp = useHelp();
-  const [turns, setTurns] = useState<Turn[]>(() => chatFor(patientKey) ?? [HELLO]);
+  const [turns, setTurns] = useState<Turn[]>(() => chatFor(patientKey) ?? [greet(name)]);
   const [text, setText] = useState("");
   const [gone, setGone] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
