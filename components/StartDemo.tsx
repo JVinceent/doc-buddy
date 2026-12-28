@@ -2,11 +2,14 @@
 
 import { useEnter } from "./useEnter";
 
-export function StartDemo({ label = "Start", className = "btn-main w-full" }: { label?: string; className?: string }) {
+type Props = { label?: string; className?: string; guest?: boolean };
+
+/** Starts a new demo. A guest has seen nothing yet, so the first tips open over Home. */
+export function StartDemo({ label = "Start", className = "btn-main w-full", guest = false }: Props) {
   const { state, enter } = useEnter();
   return (
     <>
-      <button type="button" className={className} onClick={() => enter("/api/demo")} disabled={state === "busy"}>
+      <button type="button" className={className} onClick={() => (guest ? enter("/api/guest", {}, { tips: true }) : enter("/api/demo"))} disabled={state === "busy"}>
         {state === "busy" ? "One moment…" : label}
       </button>
       {state !== "busy" && state !== "ready" && (

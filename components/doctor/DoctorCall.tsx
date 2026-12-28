@@ -3,6 +3,8 @@
 import type { CallView, DoctorView } from "@/lib/types";
 import { useName } from "../NameProvider";
 import { Face } from "../Face";
+import { markSeen, useSeen } from "../seen";
+import { Tour } from "../Tour";
 import type { Live } from "../useLive";
 import { DoctorScreen } from "./DoctorScreen";
 import { Reply } from "./Reply";
@@ -10,10 +12,20 @@ import { AnsweredQuestions, SavedQuestions } from "./SavedQuestions";
 
 type Act = Live<DoctorView>["act"];
 
+const SIMULATED = [
+  {
+    at: "words",
+    says: "Dra. Cruz’s words here are simulated.",
+    more: "This is a sample conversation, so nobody is really speaking. Tap Next to see the next line.",
+    room: [8, 8, 8],
+  },
+] as const;
+
 /** Beside the doctor's own video call: what was just said, the one next thing to do, and what Doc Buddy wrote down. */
 export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallView; act: Act }) {
   const name = useName();
   const question = view.openQuestion;
+  const seen = useSeen("words");
   if (question) {
     return (
       <DoctorScreen step={0} sampleMode={view.sampleMode} title={`${name} has a question.`}>
@@ -28,7 +40,7 @@ export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallVi
       sampleMode={view.sampleMode}
       title={view.paused ? `${name} has paused Doc Buddy.` : call.done ? `${name} said “Opo.” Let’s check.` : "Doc Buddy is taking notes."}
     >
-      <div aria-live="polite" className="card flex min-h-[208px] flex-col gap-5">
+      <div data-tip="words" aria-live="polite" className="card flex min-h-[208px] flex-col gap-5">
         <Words who="You" text={call.doctor} />
         {call.mia && <Words who={name} text={call.mia} />}
       </div>
@@ -69,6 +81,7 @@ export function DoctorCall({ view, call, act }: { view: DoctorView; call: CallVi
 
       <AnsweredQuestions answered={view.questions} />
       <SavedQuestions saved={view.saved} />
+      {!seen && <Tour tips={SIMULATED} close={() => markSeen("words")} />}
     </DoctorScreen>
   );
 }
