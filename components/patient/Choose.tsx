@@ -18,16 +18,18 @@ export function Choose({ patientKey }: { patientKey: string }) {
   const router = useRouter();
   const [state, setState] = useState<"ready" | "busy" | "retry" | "gone">("ready");
 
-  async function consult() {
+  /** `far` means the doctor is on another device, so the code for her comes first. */
+  async function consult(far = false) {
     setState("busy");
     try {
-      const answer = await fetch(`/api/p/${patientKey}`, {
+      const answer = await fetch(`/api/p/${patientKey}${far ? "/link" : ""}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "start" }),
       });
       if (answer.status === 404) return setState("gone");
       if (!answer.ok) throw new Error();
+      if (far) return router.push(`/p/${patientKey}/link`);
       // The tab that started the demo holds both keys, so it can show both sides.
       const keys = JSON.parse(readKeys() ?? "null") as DemoKeys | null;
       router.push(keys?.patientKey === patientKey ? "/demo" : `/p/${patientKey}`);
@@ -53,11 +55,14 @@ export function Choose({ patientKey }: { patientKey: string }) {
               <Face className="size-12" />
               <Words title="Doc Buddy" note="Ask about your plan" />
             </Go>
-            <button type="button" className={`${CHOICE} bg-pale text-press-dark`} disabled={state === "busy"} onClick={consult}>
+            <button type="button" className={`${CHOICE} bg-pale text-press-dark`} disabled={state === "busy"} onClick={() => consult()}>
               <span className="flex size-12 flex-none items-center justify-center rounded-full bg-white">
                 <Icon name="user" size={26} />
               </span>
               <Words title="Your doctor" note="Online consult with Dra. Cruz" />
+            </button>
+            <button type="button" className="btn-text self-center" disabled={state === "busy"} onClick={() => consult(true)}>
+              My doctor is on another device
             </button>
             {state === "retry" && (
               <p role="status" className="text-[16px]">

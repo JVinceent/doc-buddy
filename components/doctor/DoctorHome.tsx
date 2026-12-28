@@ -2,13 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import type { DoctorView } from "@/lib/types";
-import { forgetKeys, readKeys, type DemoKeys } from "../demoKeys";
+import { named } from "@/lib/words";
+import { readKeys, type DemoKeys } from "../demoKeys";
 import { Go } from "../Go";
 import { Icon, Tick } from "../icons";
+import { logOut } from "../logOut";
+import { withAge } from "../NameProvider";
 import { useLive } from "../useLive";
 import { DoctorGone } from "./DoctorGone";
 import { DoctorScreen } from "./DoctorScreen";
 import { fortnight, headline } from "./fortnight";
+import { JoinCode } from "./JoinCode";
 
 /** Where Dra. Cruz lands after logging in, and comes back to after a consult: today's one visit, and what to do next. */
 export function DoctorHome({ doctorKey, hello, first }: { doctorKey: string; hello: string; first: DoctorView }) {
@@ -16,7 +20,7 @@ export function DoctorHome({ doctorKey, hello, first }: { doctorKey: string; hel
   const router = useRouter();
   if (link === "gone") return <DoctorGone />;
 
-  const { shared } = view;
+  const { shared, name } = view;
   const done = view.stage === "approved";
   const alone = view.stage === "agree" && view.patientAgreed === false;
   const begun = view.stage !== "agree" || view.doctorAgreed;
@@ -28,34 +32,29 @@ export function DoctorHome({ doctorKey, hello, first }: { doctorKey: string; hel
     router.push(keys?.doctorKey === doctorKey ? "/demo?as=doctor" : `/d/${doctorKey}`);
   }
 
-  function logOut() {
-    forgetKeys();
-    router.replace("/login");
-  }
-
   return (
     <DoctorScreen
       title={hello}
       lead={done || alone ? "That was your only visit today." : "You have one visit today."}
       sampleMode={view.sampleMode}
       about={
-        <button type="button" className="btn-text" onClick={logOut}>
+        <button type="button" className="btn-text" onClick={() => void logOut()}>
           Log out
         </button>
       }
     >
-      <section aria-label="Mika’s visit" className="card">
+      <section aria-label={`${name}’s visit`} className="card">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
           <span className="flex size-14 flex-none items-center justify-center rounded-full bg-pale text-press-dark">
             <Icon name="user" size={28} />
           </span>
           <div className="flex-[1_1_200px]">
-            <h2 className="text-[22px] leading-[1.3]">Mika, 20</h2>
+            <h2 className="text-[22px] leading-[1.3]">{withAge(name)}</h2>
             <p className="text-quiet">Today at 4:00 PM, online</p>
           </div>
           {done ? (
             <p className="flex items-center gap-3 text-[18px] font-semibold" role="status">
-              <Tick /> Mika has her plan
+              <Tick /> {name} has her plan
             </p>
           ) : (
             !alone && (
@@ -76,20 +75,21 @@ export function DoctorHome({ doctorKey, hello, first }: { doctorKey: string; hel
               </Go>
             </>
           ) : alone ? (
-            <p className="text-[18px]">Mika chose to go without Doc Buddy today. No notes were taken.</p>
+            <p className="text-[18px]">{name} chose to go without Doc Buddy today. No notes were taken.</p>
           ) : shared ? (
             <>
               <h3 className="text-[16px] font-semibold text-quiet">Her last 14 days</h3>
-              <p className={`mt-1 text-[18px] ${urgent ? "font-semibold text-danger" : ""}`}>{headline(fortnight(shared), shared)}</p>
+              <p className={`mt-1 text-[18px] ${urgent ? "font-semibold text-danger" : ""}`}>{named(headline(fortnight(shared), shared), name)}</p>
               <Go href={`/d/${doctorKey}/summary?from=home`} className="btn-soft mt-4">
                 See the full summary
               </Go>
             </>
           ) : (
-            <p className="text-[18px]">Mika has not shared any notes yet.</p>
+            <p className="text-[18px]">{name} has not shared any notes yet.</p>
           )}
         </div>
       </section>
+      <JoinCode />
     </DoctorScreen>
   );
 }

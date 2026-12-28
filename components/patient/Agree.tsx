@@ -2,6 +2,7 @@
 
 import type { PatientView } from "@/lib/types";
 import { Tick } from "../icons";
+import { useName } from "../NameProvider";
 import type { Live } from "../useLive";
 import { Back } from "./Back";
 import { PatientScreen } from "./PatientScreen";
@@ -9,11 +10,12 @@ import { PatientScreen } from "./PatientScreen";
 const CLOSE = "528 -38 1051 1186";
 
 export function Agree({ patientKey, view, act }: { patientKey: string; view: PatientView; act: Live<PatientView>["act"] }) {
+  const name = useName();
   const back = <Back href={view.hasPlan ? `/p/${patientKey}/talk` : "/"} leave />;
   if (view.patientAgreed === false) {
     return (
       <PatientScreen start={back} viewBox={CLOSE}>
-        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Thank you for telling me, Mika.</h1>
+        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Thank you for telling me, {name}.</h1>
         <p className="mt-2.5 text-[18px]">I won’t listen, and I wrote nothing down. You can still talk to Dra. Cruz.</p>
       </PatientScreen>
     );
@@ -22,7 +24,7 @@ export function Agree({ patientKey, view, act }: { patientKey: string; view: Pat
   if (view.patientAgreed) {
     return (
       <PatientScreen start={back} viewBox={CLOSE} feeling="happy">
-        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Thank you, Mika!</h1>
+        <h1 className="text-[26px] leading-[1.24] tracking-[-0.01em]">Thank you, {name}!</h1>
         <p className="mt-2.5 text-[18px]" role="status">
           We’re just waiting for Dra. Cruz.
         </p>

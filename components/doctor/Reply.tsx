@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import type { DoctorView } from "@/lib/types";
+import { useName } from "../NameProvider";
 import { Face } from "../Face";
 import type { Live } from "../useLive";
 import { DangerNote } from "./DangerNote";
@@ -12,20 +13,21 @@ type Act = Live<DoctorView>["act"];
 
 /** Mika's exact words beside the doctor's answer, laid out like the review. What she types replaces the suggested line. */
 export function Reply({ question, act }: { question: NonNullable<DoctorView["openQuestion"]>; act: Act }) {
+  const name = useName();
   const [text, setText] = useState("");
   const typed = text.trim();
   const answer = typed || question.sampleAnswer;
 
   return (
     <form
-      aria-label="Mika’s question"
+      aria-label={`${name}’s question`}
       onSubmit={(event) => {
         event.preventDefault();
         if (answer) void act("reply", { id: question.id, text: answer });
       }}
     >
       <div className="grid gap-4 md:grid-cols-2">
-        <Said title="Mika asked" text={`“${question.text}”`} />
+        <Said title={`${name} asked`} text={`“${question.text}”`} />
         <div className="flex flex-col rounded-[28px] bg-white px-8 pt-7 pb-8 max-sm:px-6">
           <label htmlFor="answer" className="min-h-6 text-[16px] font-semibold text-quiet">
             Your answer
@@ -50,12 +52,12 @@ export function Reply({ question, act }: { question: NonNullable<DoctorView["ope
               You could say: <strong>“{question.sampleAnswer}”</strong>
             </>
           ) : (
-            "Mika will see your exact words."
+            `${name} will see your exact words.`
           )}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <button type="submit" className="btn-main" disabled={!answer}>
-            Send to Mika
+            Send to {name}
           </button>
           <button type="button" className="btn-text" onClick={() => act("later", { id: question.id })}>
             Save for later

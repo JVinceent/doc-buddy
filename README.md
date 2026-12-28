@@ -31,6 +31,7 @@ The demo is 1 min 30 s, with sound. If the player does not load, [watch it on th
 - [Features](#features)
 - [How it works](#how-it-works)
 - [Try the demo](#try-the-demo)
+- [Accounts and data](#accounts-and-data)
 - [AI models](#ai-models)
 - [Safety by design](#safety-by-design)
 - [Architecture](#architecture)
@@ -56,6 +57,7 @@ Some patients say "Opo" (yes) out of shyness when they have not understood, and 
 | Asks questions in a chat that quotes the approved plan | Gets a short list of what is worth asking |
 | Marks where it hurts and how strong it is | Sees the notes the patient chose to share |
 | Reaches Help from every screen | Sees a note when an answer mentions danger |
+| Signs up, logs in on any device and can delete the account | Joins a patient on another device with a code |
 
 Both sides have a light and a dark mode.
 
@@ -79,6 +81,27 @@ Open [doc-buddy.vercel.app](https://doc-buddy.vercel.app) and select "Log in". M
 
 A laptop shows both sides of a consult next to each other. On a phone, switch between them at the top. To begin again as Mika, open the menu on Home, then "More" and "Start over".
 
+Every log in as Mika or Dra. Cruz starts a private demo, so visitors never see each other's consult.
+
+**To use a phone and a laptop together:**
+
+1. On the phone, log in as Mika or with your own account. Open the Doc Buddy tab and select "My doctor is on another device". A six-character code appears.
+2. On the laptop, log in as Dra. Cruz and select "Join with a code" on her Home.
+3. Type the code. Both devices are now in the same consult.
+
+## Accounts and data
+
+The sign-up form is for patients. It asks for a nickname, an email and a password. A new person sees their own name and starts with the same made-up plan as Mika, so every screen works right away.
+
+- **Passwords** are checked on the server. Supabase Auth keeps the accounts, and the app never saves a password itself.
+- **A log in lasts seven days**, in a signed cookie that page scripts cannot read. "Log out" is in the menu, under "More".
+- **Only that person can open their pages.** The address alone is not enough.
+- **Codes** last ten minutes and work once. A new code also ends what an earlier doctor could open.
+- **What is saved:** the email, the nickname, the check-ins and the consult, until the person selects "Delete my account".
+- **The AI never receives** the nickname from the form or the email.
+
+This is a demo, so please do not enter real health information.
+
 ## AI models
 
 All models run on [Groq](https://groq.com) and are called from the server only.
@@ -97,7 +120,7 @@ Text requests use a temperature of 0 and a fixed answer format (JSON Schema), so
 - **The chat quotes, it does not advise.** The AI only picks which part of the approved plan fits the question, and the app shows that part word for word. If nothing fits, it says so and offers to save the question for the doctor.
 - **Danger words come first.** Fixed rules look for self-harm, chest pain, trouble breathing and fainting before the chat sends anything to the AI. A match opens Help, and the message is not sent.
 - **Feelings are met with listening.** A fixed rule swaps the reply for a safe line if it contains advice, medicine or promises. If the AI notices a hint of self-harm that the danger words missed, Help opens.
-- **Two separate keys.** The patient and the doctor have different random keys, and one key does not open the other side.
+- **Locked pages.** Every page and route checks who is logged in. The patient and the doctor also have different random keys, and one key does not open the other side.
 - **Clear labels.** Saved sample results are marked "Sample result". If the AI is unavailable, answers show as "Not checked yet".
 - **Nobody is alerted automatically.** A strong or dangerous pain report opens Help and is marked urgent, but the doctor sees it only after the patient shares it.
 
@@ -110,23 +133,24 @@ flowchart LR
   S --> R{"Fixed safety rules"}
   R -- "danger words" --> H["Help screen"]
   R -- "everything else" --> G["Groq: gpt-oss and Whisper"]
-  S --> DB[("Supabase")]
+  S --> DB[("Supabase: accounts and consults")]
 ```
 
-The diagram shows the path of a chat message. Without the Supabase settings, consults stay in memory.
+The diagram shows the path of a chat message. Without the Supabase settings, accounts and consults stay in memory.
 
 | Layer | Tool |
 |---|---|
 | Front end | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | Back end | Next.js route handlers |
 | Database | Supabase (Postgres, with Row Level Security on) |
+| Accounts | Supabase Auth, called from the server only |
 | AI | Groq |
 | Hosting | Vercel, Singapore region |
 
 ```text
 app/          Pages and API routes. p/ is the patient's side, d/ is the doctor's
 components/   Screens for the patient, the doctor, Help and the mascot
-lib/          Consult steps, AI calls, safety rules and storage
+lib/          Consult steps, AI calls, safety rules, accounts and storage
 supabase/     Database schema
 tests/        Tests that run against a started site
 ```
@@ -151,10 +175,10 @@ Copy `.env.example` to `.env.local` and fill in what you need. All values are re
 | Name | Needed for | Without it |
 |---|---|---|
 | `GROQ_API_KEY` | Checking answers, chat and speech to text | The app runs in sample mode and says so |
-| `SUPABASE_URL` | Saving consults | Consults stay in memory until the server stops |
-| `SUPABASE_SECRET_KEY` | Saving consults | Same as above |
+| `SUPABASE_URL` | Saving accounts and consults | Both stay in memory until the server stops |
+| `SUPABASE_SECRET_KEY` | Saving accounts and consults, and signing the log in cookie | Same as above |
 
-To use Supabase, run [`supabase/schema.sql`](supabase/schema.sql) in its SQL Editor first.
+To use Supabase, run [`supabase/schema.sql`](supabase/schema.sql) in its SQL Editor first. Accounts need no extra setup there.
 
 ### Commands
 
@@ -172,12 +196,16 @@ To use Supabase, run [`supabase/schema.sql`](supabase/schema.sql) in its SQL Edi
 - The danger-word rules will miss some phrases. In our last test with 21 new self-harm phrases they caught 10, and we then added the others. This is why Help is on every patient screen.
 - The app's text is in English for now. Patients can type or speak in Tagalog or Taglish, and the danger-word rules cover both.
 - Taglish speech to text has not been tested with real voices, and the AI can misjudge an answer. The doctor always sees the patient's exact words and decides.
-- There are no accounts. Anyone with a consult's link can open that side of it.
+- Emails are not verified, and there is no way to reset a forgotten password. Both need an email service.
+- The app cannot check if someone is a real doctor, so nobody can sign up as one. Dra. Cruz is a demo log in with a public password.
+- The doctor's pages say "she" and "her" for every patient.
+- The limit on repeated log in tries is counted by each server on its own.
+- "Start again" on the demo page also works without a log in. Those demos open for anyone who has their link.
 - Recordings go to Groq to be turned into text, and the app does not save them. Typed answers and questions also go to Groq to be checked.
-- Consults cannot be opened after one day. They are deleted the next time someone starts a demo.
+- Demo consults cannot be opened after one day. They are deleted the next time someone starts a demo. The consult of an account is kept.
 - Reminders appear inside the page only. There are no notifications.
 - Reading the plan aloud uses the phone's own voice. It uses an English voice, or says that the device has none.
-- Each demo has a limit of 40 AI calls, and the free AI service has its own daily limit.
+- Each demo has a limit of 40 AI calls, an account has 40 a day, and the free AI service has its own daily limit.
 
 ## Credits
 

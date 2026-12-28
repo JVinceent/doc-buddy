@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useRef, useState } from "react";
 import type { DoctorView } from "@/lib/types";
+import { useName } from "../NameProvider";
 import { SummaryScreen } from "./DoctorSummary";
 
 const OpenSummary = createContext<(() => void) | null>(null);
@@ -24,13 +25,13 @@ export function SummaryProvider({ view, children }: { view: DoctorView; children
   return (
     <>
       <OpenSummary value={offer ? show : null}>{children}</OpenSummary>
-      <dialog ref={box} aria-label="Mika’s last 14 days" onClose={() => setOpen(false)} className="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-page text-ink">
+      <dialog ref={box} aria-label={`${view.name}’s last 14 days`} onClose={() => setOpen(false)} className="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-page text-ink">
         {open && (
           <SummaryScreen
             view={view}
             corner={
               <button type="button" className="btn-main" onClick={() => box.current?.close()}>
-                {view.openQuestion ? "Mika has a question. Go back" : "Back to the consult"}
+                {view.openQuestion ? `${view.name} has a question. Go back` : "Back to the consult"}
               </button>
             }
           />
@@ -43,10 +44,11 @@ export function SummaryProvider({ view, children }: { view: DoctorView; children
 /** At the top of every consult page. */
 export function SummaryButton() {
   const show = useContext(OpenSummary);
+  const name = useName();
   return (
     show && (
       <button type="button" className="btn-soft bg-white" onClick={show}>
-        Mika’s last 14 days
+        {`${name}’s last 14 days`}
       </button>
     )
   );

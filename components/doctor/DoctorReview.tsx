@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MAX_TEXT } from "@/lib/limits";
 import { dangerIn } from "@/lib/safety";
 import { type DoctorView, type Draft, PARTS, type PlanText } from "@/lib/types";
+import { useName } from "../NameProvider";
 import type { Live } from "../useLive";
 import { DangerNote } from "./DangerNote";
 import { DoctorScreen } from "./DoctorScreen";
@@ -15,13 +16,14 @@ type Act = Live<DoctorView>["act"];
 
 /** The last step: any words to ask Mika about, then the whole plan and the one button that sends it. */
 export function DoctorReview({ view, act }: { view: DoctorView; act: Act }) {
+  const name = useName();
   return (
-    <DoctorScreen step={2} sampleMode={view.sampleMode} title="The plan Mika will get">
+    <DoctorScreen step={2} sampleMode={view.sampleMode} title={`The plan ${name} will get`}>
       {view.review
         .filter((item) => item.danger)
         .map((item) => (
           <section key={item.part} className="card mb-4 wrap-anywhere">
-            <p className="text-[16px] font-semibold text-quiet">Mika said</p>
+            <p className="text-[16px] font-semibold text-quiet">{name} said</p>
             <p className="text-[18px]">“{item.answer}”</p>
             <DangerNote expected={item.part === "help" && dangerIn(item.answer) === "self"} />
           </section>
@@ -40,6 +42,7 @@ export function DoctorReview({ view, act }: { view: DoctorView; act: Act }) {
 
 /** Nothing here reaches Mika until the doctor approves it. */
 function Plan({ draft, view, act }: { draft: Draft; view: DoctorView; act: Act }) {
+  const name = useName();
   const now = { ...draft.text, talked: draft.talked ?? "" };
   const [edit, setEdit] = useState<(PlanText & { talked: string }) | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,7 +52,7 @@ function Plan({ draft, view, act }: { draft: Draft; view: DoctorView; act: Act }
 
   return (
     <section className="card" aria-label="The plan">
-      <p className="flex flex-wrap items-center gap-2 text-[16px] text-quiet">Mika can’t see this until you approve it. {draft.sample && !view.sampleMode && <SampleTag />}</p>
+      <p className="flex flex-wrap items-center gap-2 text-[16px] text-quiet">{name} can’t see this until you approve it. {draft.sample && !view.sampleMode && <SampleTag />}</p>
 
       <dl className="mt-4 flex flex-col gap-4 text-[18px]">
         <div>
@@ -60,7 +63,7 @@ function Plan({ draft, view, act }: { draft: Draft; view: DoctorView; act: Act }
             ) : (
               draft.talked || <em>Left out.</em>
             )}
-            <p className="mt-0.5 text-[16px] text-quiet">Someone else may see Mika’s phone, so keep private things out. {edit && "Leave it empty to skip it."}</p>
+            <p className="mt-0.5 text-[16px] text-quiet">Someone else may see {name}’s phone, so keep private things out. {edit && "Leave it empty to skip it."}</p>
           </dd>
         </div>
         {PARTS.map((part) => (
@@ -86,13 +89,13 @@ function Plan({ draft, view, act }: { draft: Draft; view: DoctorView; act: Act }
                   Please check this part. Doc Buddy could not find these words in the call.
                 </p>
               )}
-              {unclear.includes(part) && <p className="mt-0.5 text-[16px] font-semibold text-press-dark">You moved on before Mika explained this part clearly.</p>}
+              {unclear.includes(part) && <p className="mt-0.5 text-[16px] font-semibold text-press-dark">You moved on before {name} explained this part clearly.</p>}
             </dd>
           </div>
         ))}
         {view.questions.map((item, i) => (
           <div key={i} className="wrap-anywhere">
-            <dt className="text-[16px] font-semibold text-quiet">Mika asked: “{item.text}”</dt>
+            <dt className="text-[16px] font-semibold text-quiet">{name} asked: “{item.text}”</dt>
             <dd>{item.answer}</dd>
           </div>
         ))}
@@ -120,7 +123,7 @@ function Plan({ draft, view, act }: { draft: Draft; view: DoctorView; act: Act }
         ) : (
           <>
             <button type="button" className="btn-main" disabled={!complete} onClick={() => act("approve")}>
-              Approve and send to Mika
+              Approve and send to {name}
             </button>
             <button type="button" className="btn-text" onClick={() => setEdit(now)}>
               Edit

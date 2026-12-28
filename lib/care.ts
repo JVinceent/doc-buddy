@@ -1,5 +1,5 @@
 import "server-only";
-import { NotNow, approvedPlan } from "./consult";
+import { NotNow, approvedPlan, nameOf } from "./consult";
 import { greeting, manilaDay } from "./day";
 import type { Consult, Day, Dose, Pain, Reminders, ShareChoice, Shared, TodayView } from "./types";
 import { nextVisit } from "./visit";
@@ -116,7 +116,7 @@ export function todayView(c: Consult, now = Date.now()): TodayView | null {
   const day = c.days.find((one) => one.day === manilaDay(now));
   const remind = remindersOf(c);
   return {
-    hello: `${greeting(now)}, Mika`,
+    hello: `${greeting(now)}, ${nameOf(c)}`,
     medicine: remind.hide ? null : (approved.story?.medicine ?? approved.plan.medicine),
     dose: day?.dose ?? null,
     mood: day?.mood ?? null,

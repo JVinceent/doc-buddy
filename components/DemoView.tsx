@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { type Side, turnOf } from "@/lib/turn";
 import type { DoctorView } from "@/lib/types";
+import { SAMPLE_NAME } from "@/lib/words";
 import { type DemoKeys, readKeys, watchKeys } from "./demoKeys";
 import { StartDemo } from "./StartDemo";
 import { useLive } from "./useLive";
@@ -32,7 +33,7 @@ function BothSides({ keys }: { keys: DemoKeys }) {
   const mia = `/p/${keys.patientKey}`;
   const doctor = `/d/${keys.doctorKey}`;
   const { view } = useLive<DoctorView | typeof NOTHING_YET>(`/api/d/${keys.doctorKey}`, NOTHING_YET);
-  const { stage } = view;
+  const { stage, name } = view;
   const router = useRouter();
   const wasOpen = useRef(false);
 
@@ -60,12 +61,12 @@ function BothSides({ keys }: { keys: DemoKeys }) {
 
   return (
     <div className="max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:z-10 max-lg:flex max-lg:h-dvh max-lg:flex-col max-lg:bg-page lg:mt-4">
-      {small && stage && stage !== "approved" && <Switch turn={turnOf(view)} side={side} pick={setSide} alone={side === "mia" ? mia : doctor} />}
+      {small && stage && stage !== "approved" && <Switch names={namesOf(name)} turn={turnOf(view)} side={side} pick={setSide} alone={side === "mia" ? mia : doctor} />}
       <div className="relative min-h-0 flex-1 lg:flex lg:gap-6">
-        <section aria-label="Mika's phone" className={`lg:w-[376px] lg:flex-none ${place("mia")}`}>
-          <SideTitle name="Mika" href={mia} />
+        <section aria-label={`${name}’s phone`} className={`lg:w-[376px] lg:flex-none ${place("mia")}`}>
+          <SideTitle name={name} href={mia} />
           <div className="max-lg:h-full lg:rounded-[36px] lg:bg-ink lg:p-2">
-            <iframe src={mia} title="Mika's phone" allow="microphone" className="block h-full w-full bg-pale lg:h-[740px] lg:w-[360px] lg:rounded-[28px]" />
+            <iframe src={mia} title={`${name}’s phone`} allow="microphone" className="block h-full w-full bg-pale lg:h-[740px] lg:w-[360px] lg:rounded-[28px]" />
           </div>
         </section>
         <section aria-label="Dra. Cruz's page" className={`min-w-0 lg:flex-1 ${place("doctor")}`}>
@@ -85,11 +86,11 @@ function watchWidth(tell: () => void) {
   return () => width.removeEventListener("change", tell);
 }
 
-const NAMES: Record<Side, string> = { mia: "Mika", doctor: "Dra. Cruz" };
-const NOTHING_YET: { stage?: undefined; nextInMs: null } = { nextInMs: null };
+const namesOf = (name: string): Record<Side, string> => ({ mia: name, doctor: "Dra. Cruz" });
+const NOTHING_YET: { stage?: undefined; name: string; nextInMs: null } = { name: SAMPLE_NAME, nextInMs: null };
 
 /** Two buttons, and a dot on the side the story is waiting for. */
-function Switch({ turn, side, pick, alone }: { turn: Side | null; side: Side; pick: (side: Side) => void; alone: string }) {
+function Switch({ names, turn, side, pick, alone }: { names: Record<Side, string>; turn: Side | null; side: Side; pick: (side: Side) => void; alone: string }) {
   return (
     <div className="flex-none bg-white px-3 pt-2">
       <div role="group" aria-label="Whose side are you on?" className="flex gap-1 rounded-[26px] bg-page p-1">
@@ -104,13 +105,13 @@ function Switch({ turn, side, pick, alone }: { turn: Side | null; side: Side; pi
               className={`flex min-h-12 flex-1 cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-[24px] font-title text-[14px] font-bold whitespace-nowrap ${side === one ? "bg-press text-white" : "text-press-dark"}`}
             >
               {called && <span aria-hidden="true" className="size-2.5 flex-none rounded-full bg-done" />}
-              {called ? `${NAMES[one]}’s turn` : NAMES[one]}
+              {called ? `${names[one]}’s turn` : names[one]}
             </button>
           );
         })}
       </div>
       <p role="status" className="sr-only">
-        {turn && turn !== side ? `${NAMES[turn]}’s turn` : ""}
+        {turn && turn !== side ? `${names[turn]}’s turn` : ""}
       </p>
       <div className="flex items-center justify-between gap-2">
         <a href={alone} target="_blank" rel="noopener" className="btn-text min-h-11! text-[14px]!">

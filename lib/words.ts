@@ -14,6 +14,10 @@ export function sameWords(a: string, b: string): boolean {
   return plain(a) === plain(b);
 }
 
+/** The sample story is written about Mika. For anyone who signed up, her name gives way to theirs. */
+export const SAMPLE_NAME = "Mika";
+export const named = (text: string, name: string) => (name === SAMPLE_NAME ? text : text.replace(/\bMika\b/g, () => name));
+
 const SHORT_FORMS = /\b(dra?|mrs?|ms|mg|ml|hal)$/i;
 
 /** The first sentence, then the rest. A short form like "Dra." does not end one. */
