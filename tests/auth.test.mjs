@@ -164,6 +164,11 @@ test("a guest gets a private demo with one tap, and an account is left as it was
   assert.match((await guest.ask(`/p/${mine.patientKey}/today`)).text, />Mika<\/span><\/h1>/);
   assert.equal((await guest.ask(`/api/d/${mine.doctorKey}`)).status, 200);
 
+  // The note that this is a demo opens once, right after coming in.
+  assert.match((await guest.ask(`/p/${mine.patientKey}/today?demo=1&tips=1`)).text, /This is a demo\./);
+  assert.match((await guest.ask(`/d/${mine.doctorKey}/home?demo=1`)).text, /This is a demo\./);
+  assert.doesNotMatch((await guest.ask(`/p/${mine.patientKey}/today`)).text, /This is a demo\./);
+
   const other = browser();
   const theirs = (await other.ask("/api/guest", {})).json;
   assert.notEqual(theirs.patientKey, mine.patientKey);

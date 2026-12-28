@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import type { DoctorView } from "@/lib/types";
 import { named } from "@/lib/words";
 import { readKeys, type DemoKeys } from "../demoKeys";
+import { DemoNote } from "../DemoNote";
 import { Go } from "../Go";
 import { Icon, Tick } from "../icons";
 import { logOut } from "../logOut";
@@ -15,9 +17,10 @@ import { fortnight, headline } from "./fortnight";
 import { JoinCode } from "./JoinCode";
 
 /** Where Dra. Cruz lands after logging in, and comes back to after a consult: today's one visit, and what to do next. */
-export function DoctorHome({ doctorKey, hello, first }: { doctorKey: string; hello: string; first: DoctorView }) {
+export function DoctorHome({ doctorKey, hello, first, note }: { doctorKey: string; hello: string; first: DoctorView; note: boolean }) {
   const { view, link } = useLive<DoctorView>(`/api/d/${doctorKey}`, first);
   const router = useRouter();
+  const [noting, setNoting] = useState(note);
   if (link === "gone") return <DoctorGone />;
 
   const { shared, name } = view;
@@ -25,6 +28,12 @@ export function DoctorHome({ doctorKey, hello, first }: { doctorKey: string; hel
   const alone = view.stage === "agree" && view.patientAgreed === false;
   const begun = view.stage !== "agree" || view.doctorAgreed;
   const urgent = !!shared?.pains?.some((pain) => pain.urgent);
+
+  function closeNote() {
+    setNoting(false);
+    // So it stays closed when she opens this page again.
+    window.history.replaceState(null, "", window.location.pathname);
+  }
 
   function open() {
     // The tab that logged in holds both keys, so it can show Mika's phone beside this page.
@@ -90,6 +99,7 @@ export function DoctorHome({ doctorKey, hello, first }: { doctorKey: string; hel
         </div>
       </section>
       <JoinCode />
+      {noting && <DemoNote close={closeNote} sampleMode={view.sampleMode} />}
     </DoctorScreen>
   );
 }

@@ -7,9 +7,9 @@ import { findConsult } from "@/lib/store";
 
 export const metadata: Metadata = { title: "Home, Dra. Cruz" };
 
-export default async function DoctorHomePage({ params }: PageProps<"/d/[key]/home">) {
+export default async function DoctorHomePage({ params, searchParams }: PageProps<"/d/[key]/home">) {
   const { key } = await params;
   const consult = await findConsult("doctor", key);
   if (!consult) notFound();
-  return <DoctorHome doctorKey={key} hello={`${greeting()}, Dra. Cruz`} first={doctorView(consult)} />;
+  return <DoctorHome doctorKey={key} hello={`${greeting()}, Dra. Cruz`} first={doctorView(consult)} note={(await searchParams).demo === "1"} />;
 }

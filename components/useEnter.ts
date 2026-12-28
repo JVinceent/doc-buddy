@@ -10,7 +10,7 @@ const REFUSED: Record<number, Refused> = { 401: "wrong", 409: "taken", 429: "wai
 
 /**
  * Logs in, signs up, lets a guest in or starts a new demo, and keeps the two keys in this tab.
- * Home opens next, with the first-run tips over it if asked. For the doctor, her own Home opens instead.
+ * Home opens next, or the doctor's own Home for her. Anyone who just came in first reads that this is a demo, then sees the tips if asked.
  */
 export function useEnter() {
   const router = useRouter();
@@ -25,7 +25,8 @@ export function useEnter() {
       if (!answer.ok) return setState(REFUSED[answer.status] ?? "retry");
       const { as, ...keys } = (await answer.json()) as Entered;
       saveKeys(keys);
-      open(() => router.push(as === "doctor" ? `/d/${keys.doctorKey}/home` : `/p/${keys.patientKey}/today${tips ? "?tips=1" : ""}`));
+      const first = path === "/api/demo" ? "" : `?demo=1${tips ? "&tips=1" : ""}`;
+      open(() => router.push((as === "doctor" ? `/d/${keys.doctorKey}/home` : `/p/${keys.patientKey}/today`) + first));
       setState("ready");
     } catch {
       setState("retry");
