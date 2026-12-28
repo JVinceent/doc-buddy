@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useName } from "../NameProvider";
 import { type Writing, WriteBox } from "./WriteBox";
 
 /** "Ask Doc a question": Doc Buddy passes on Mika's exact words. No AI rewrites them. */
@@ -22,9 +23,10 @@ export function AskDoc({ sample, voice, send, close }: { sample: string; voice: 
 
 /** What Mika sees while her question is with Dra. Cruz. */
 export function AskedCard({ text }: { text: string }) {
+  const name = useName();
   return (
     <div role="status">
-      <p className="text-[18px]">Doc, Mika has a question:</p>
+      <p className="text-[18px]">Doc, {name} has a question:</p>
       <p className="caption mt-1 max-h-[220px] overflow-y-auto">“{text}”</p>
       <p className="mt-3 text-quiet">We’re waiting for Doc’s answer.</p>
     </div>

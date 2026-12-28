@@ -1,6 +1,9 @@
+"use client";
+
 import { useId } from "react";
 import { Brand } from "../Brand";
 import { LookButtons } from "../LookButtons";
+import { useName, withAge } from "../NameProvider";
 import { SampleMode } from "../SampleMode";
 import { Steps } from "../Steps";
 import { SummaryButton } from "./SummaryProvider";
@@ -17,7 +20,9 @@ type Props = {
   children: React.ReactNode;
 };
 
-export function DoctorScreen({ title, about = "Consult with Mika, 20", lead, sampleMode, step, children }: Props) {
+const About = () => `Consult with ${withAge(useName())}`;
+
+export function DoctorScreen({ title, about = <About />, lead, sampleMode, step, children }: Props) {
   const look = useId();
   return (
     <main lang="en" className="desk min-h-svh px-[clamp(20px,4vw,48px)] pt-8 pb-12">

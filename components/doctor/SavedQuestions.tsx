@@ -1,4 +1,5 @@
 import type { DoctorView } from "@/lib/types";
+import { useName } from "../NameProvider";
 import { DangerNote } from "./DangerNote";
 
 export function SavedQuestions({ saved }: { saved: DoctorView["saved"] }) {
@@ -18,6 +19,7 @@ export function SavedQuestions({ saved }: { saved: DoctorView["saved"] }) {
 }
 
 export function AnsweredQuestions({ answered }: { answered: DoctorView["questions"] }) {
+  const name = useName();
   if (!answered.length) return null;
   return (
     <section className="card mt-4">
@@ -25,7 +27,7 @@ export function AnsweredQuestions({ answered }: { answered: DoctorView["question
       <ul className="mt-3 flex flex-col gap-4 text-[18px]">
         {answered.map((item, i) => (
           <li key={i} className="wrap-anywhere">
-            <p className="text-quiet">Mika: “{item.text}”</p>
+            <p className="text-quiet">{name}: “{item.text}”</p>
             <p>You: {item.answer}</p>
             {item.danger && <DangerNote />}
           </li>

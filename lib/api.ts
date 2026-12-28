@@ -15,6 +15,9 @@ export const badRequest = () => reply({ status: "bad request" }, 400);
 /** The consult is not at a point where this can happen. */
 export const notNow = () => reply({ status: "not now" }, 409);
 
+/** Logging in or signing up did not work. The page picks its words by `status`. */
+export const refused = (status: "wrong" | "taken" | "wait" | "logged out") => reply({ status }, { wrong: 401, taken: 409, wait: 429, "logged out": 401 }[status]);
+
 class BadText extends Error {}
 
 export type Body = Record<string, unknown>;
